@@ -21,18 +21,26 @@
 # Relicensed to GPL v3+ with explicit permission from original authors.
 # For relicensing documentation, see RELICENSING-PERMISSIONS.md
 #
-# MODERNIZED CROSS-PLATFORM MAKEFILE
 #
-# This modernized Makefile provides:
-# - Automatic platform detection
-# - Cross-platform compiler support (GCC, Clang, MSVC)
-# - Modern compiler flags and optimizations
-# - Improved dependency handling
-# - Better error handling and diagnostics
-# - Preserves all original functionality
+# CROSS-PLATFORM BUILD CONFIGURATION (GNU make required)
+#
+# Supported: Linux (glibc and musl), macOS, FreeBSD, OpenBSD, NetBSD,
+# DragonFly BSD, with GCC or Clang.  On the BSDs, use "gmake".
 #
 # To configure all of the Makefiles, first copy this file to
-# Makefile and then type "make Makefiles".
+# Makefile and then type "make Makefiles", followed by "make build".
+#
+# Useful variables (pass on the command line, e.g. "make BUILD=debug"):
+#   BUILD=release|debug   optimised + hardened (default) or debug build
+#   WERROR=1              treat compiler warnings as errors
+#   SANITIZE=1            debug build with ASan/UBSan (NEVER install these
+#                         binaries setuid: sanitizer runtimes trust the
+#                         environment and are not safe in setuid programs)
+#   PREFIX=/usr/local     installation prefix
+#   GAMEOWNER=games       user that owns the installed setuid binaries
+#   GAMEGROUP=games       group that owns the installed files
+#   CURSES_LIBS=...       override the detected curses library flags
+#   CRYPT_LIBS=...        override the detected crypt() library flags
 #
 # Current Maintainer: Juan Manuel Méndez Rey <vejeta@gmail.com>
 # Project Repository: https://github.com/vejeta/conquerv5
@@ -43,113 +51,88 @@
 # PLATFORM DETECTION
 # ================================================================
 
-UNAME_S := $(shell uname -s 2>/dev/null || echo Windows)
+UNAME_S := $(shell uname -s 2>/dev/null || echo unknown)
 UNAME_M := $(shell uname -m 2>/dev/null || echo unknown)
 
 ifeq ($(UNAME_S),Linux)
     PLATFORM = linux
     PLATFORM_FLAGS = -DPLATFORM_LINUX -DPLATFORM_UNIX -D_DEFAULT_SOURCE -D_GNU_SOURCE
-    PLATFORM_LIBS = -lcrypt
-endif
-
-ifeq ($(UNAME_S),Darwin)
+else ifeq ($(UNAME_S),Darwin)
     PLATFORM = macos
-    PLATFORM_FLAGS = -DPLATFORM_MACOS -DPLATFORM_UNIX
-    PLATFORM_LIBS =
-endif
-
-ifeq ($(UNAME_S),FreeBSD)
+    PLATFORM_FLAGS = -DPLATFORM_MACOS -DPLATFORM_UNIX -D_DARWIN_C_SOURCE
+else ifeq ($(UNAME_S),FreeBSD)
     PLATFORM = freebsd
     PLATFORM_FLAGS = -DPLATFORM_FREEBSD -DPLATFORM_UNIX
-    PLATFORM_LIBS = -lcrypt
-endif
-
-ifeq ($(UNAME_S),OpenBSD)
+else ifeq ($(UNAME_S),OpenBSD)
     PLATFORM = openbsd
     PLATFORM_FLAGS = -DPLATFORM_OPENBSD -DPLATFORM_UNIX
-    PLATFORM_LIBS =
-endif
-
-ifeq ($(UNAME_S),NetBSD)
+else ifeq ($(UNAME_S),NetBSD)
     PLATFORM = netbsd
-    PLATFORM_FLAGS = -DPLATFORM_NETBSD -DPLATFORM_UNIX
-    PLATFORM_LIBS = -lcrypt
-endif
-
-ifeq ($(UNAME_S),DragonFly)
+    PLATFORM_FLAGS = -DPLATFORM_NETBSD -DPLATFORM_UNIX -D_NETBSD_SOURCE
+else ifeq ($(UNAME_S),DragonFly)
     PLATFORM = dragonfly
     PLATFORM_FLAGS = -DPLATFORM_DRAGONFLY -DPLATFORM_UNIX
-    PLATFORM_LIBS = -lcrypt
+else
+    PLATFORM = unknown
+    PLATFORM_FLAGS = -DPLATFORM_UNIX
 endif
-
-# Fallback for unrecognized platforms: conservative defaults
-PLATFORM ?= unknown
-PLATFORM_FLAGS ?= -DPLATFORM_UNIX
-PLATFORM_LIBS ?=
-
-# ================================================================
-# LIBC DETECTION (for Alpine/musl compatibility)
-# ================================================================
-
-IS_ALPINE := $(shell test -f /etc/alpine-release && echo yes || echo no)
-
 
 # ================================================================
 # COMPILER DETECTION
 # ================================================================
 
-ifeq ($(CC),)
-    CC := $(shell which gcc 2>/dev/null || which clang 2>/dev/null || which cc 2>/dev/null || echo gcc)
-endif
+# GNU make defaults CC to "cc", which is the right choice everywhere.
+COMPILER := $(shell $(CC) -dM -E - </dev/null 2>/dev/null | grep -q __clang__ && echo clang || echo gcc)
 
-CC_VERSION := $(shell $(CC) --version 2>/dev/null | head -n1)
-
-ifneq ($(findstring gcc,$(CC_VERSION)),)
-    COMPILER = gcc
-    COMPILER_FLAGS = -Wall -Wextra -Wshadow -Wpointer-arith -Wcast-qual
-endif
-
-ifneq ($(findstring clang,$(CC_VERSION)),)
-    COMPILER = clang
-    COMPILER_FLAGS = -Wall -Wextra -Wshadow -Wpointer-arith -Wcast-qual
-endif
-
-ifeq ($(COMPILER_FLAGS),)
-    COMPILER_FLAGS = -Wall
+# Warnings: the code is expected to build cleanly with all of these.
+WARN_FLAGS = -Wall -Wextra -Wformat=2 -Wformat-security -Wshadow \
+	-Wpointer-arith -Wstrict-prototypes -Wold-style-definition \
+	-Wmissing-prototypes -Wimplicit-fallthrough
+ifeq ($(WERROR),1)
+    WARN_FLAGS += -Werror
 endif
 
 # ================================================================
-# ADMINISTRATOR CONFIGURATION (FIXED)
+# ADMINISTRATOR CONFIGURATION
 # ================================================================
 
-CURRENT_USER := $(shell whoami 2>/dev/null || echo $(USER) 2>/dev/null || echo "admin")
+CURRENT_USER := $(shell id -un 2>/dev/null || echo admin)
 LOGIN ?= $(CURRENT_USER)
 
 # ================================================================
 # BUILD CONFIGURATION
 # ================================================================
 
-BUILD ?= debug
+BUILD ?= release
+
+# Hardening that is safe on every supported platform.
+HARDEN_CFLAGS = -fstack-protector-strong -fPIE
+HARDEN_LDFLAGS = -pie
+ifneq ($(PLATFORM),macos)
+    # ELF platforms: full RELRO and non-executable stack
+    HARDEN_LDFLAGS += -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack
+endif
 
 ifeq ($(BUILD),release)
-    OPTIMIZATION = -O2 -DNDEBUG
+    OPTIMIZATION = -O2 -D_FORTIFY_SOURCE=2
     STRIP_BINARIES = yes
-else ifeq ($(BUILD),debug)
-    OPTIMIZATION = -g -O0 -DDEBUG
-    STRIP_BINARIES = no
 else
-    OPTIMIZATION = -O1 -g
+    OPTIMIZATION = -g -O0 -DDEBUG -fno-omit-frame-pointer
     STRIP_BINARIES = no
+    ifeq ($(SANITIZE),1)
+        OPTIMIZATION += -fsanitize=address,undefined
+        HARDEN_LDFLAGS += -fsanitize=address,undefined
+    endif
 endif
 
 # ================================================================
 # TOOLS AND UTILITIES
 # ================================================================
 
-MAKE = make
+# $(MAKE) is supplied by GNU make itself, so sub-makes use the same make.
 MKDPND = makedepend
 MKDIR = mkdir -p
-SHELL := $(shell which bash 2>/dev/null || which sh 2>/dev/null || echo /bin/sh)
+SHELL = /bin/sh
 CD = cd
 RM = rm -f
 CP = cp
@@ -161,107 +144,76 @@ NULL = 2>/dev/null
 ifeq ($(STRIP_BINARIES),yes)
     STRIP = strip
 else
-    STRIP = echo "Not stripping"
+    STRIP = true
 endif
 
 # ================================================================
-# SYSTEM FLAGS (FIXED)
+# SYSTEM FLAGS
 # ================================================================
 
-ifeq ($(PLATFORM),linux)
-    SYSFLG = -DBSD $(PLATFORM_FLAGS)
-else ifeq ($(PLATFORM),macos)
-    SYSFLG = -DBSD $(PLATFORM_FLAGS)
-else ifeq ($(PLATFORM),freebsd)
-    SYSFLG = -DBSD $(PLATFORM_FLAGS)
-else ifeq ($(PLATFORM),openbsd)
-    SYSFLG = -DBSD $(PLATFORM_FLAGS)
-else ifeq ($(PLATFORM),netbsd)
-    SYSFLG = -DBSD $(PLATFORM_FLAGS)
-else
-    SYSFLG = -DBSD -DPLATFORM_UNIX
-endif
+# "BSD" selects the BSD-style system interfaces in Include/sysconf.h;
+# every supported platform provides them.
+SYSFLG = -DBSD $(PLATFORM_FLAGS)
 
 # ================================================================
 # LIBRARY CONFIGURATION
 # ================================================================
 
-# Simple approach: detect common library locations
-HAS_NCURSES := $(shell test -f /usr/lib/libncurses.so -o -f /usr/lib/x86_64-linux-gnu/libncurses.so -o -f /lib/libncurses.so && echo yes || echo no)
-ifeq ($(HAS_NCURSES),yes)
-    BASE_LIBS = -lncurses
-else
-    BASE_LIBS = -lcurses
+PKG_CONFIG ?= pkg-config
+
+# Curses: prefer pkg-config, then fall back to the platform default.
+ifndef CURSES_LIBS
+    CURSES_LIBS := $(shell $(PKG_CONFIG) --libs ncurses 2>/dev/null)
+    ifeq ($(strip $(CURSES_LIBS)),)
+        ifeq ($(PLATFORM),linux)
+            CURSES_LIBS = -lncurses
+        else
+            CURSES_LIBS = -lcurses
+        endif
+    endif
 endif
+CURSES_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags ncurses 2>/dev/null)
 
-# Check if we're in a musl environment by looking for typical musl indicators
-IS_MUSL := $(shell $(CC) -dumpmachine 2>/dev/null | grep -q musl && echo yes || echo no)
-
-# Simple termcap availability check
-HAS_TERMCAP := $(shell test -f /usr/lib/libtermcap.so -o -f /usr/lib/x86_64-linux-gnu/libtermcap.so && echo yes || echo no)
-
-ifeq ($(PLATFORM),linux)
-    ifeq ($(IS_MUSL),yes)
-        LIBS = $(BASE_LIBS) $(PLATFORM_LIBS)
-    else ifeq ($(HAS_TERMCAP),yes)
-        LIBS = $(BASE_LIBS) -ltermcap $(PLATFORM_LIBS)
+# crypt(): in libc on macOS, OpenBSD and musl; in libcrypt elsewhere.
+ifndef CRYPT_LIBS
+    ifeq ($(PLATFORM),macos)
+        CRYPT_LIBS =
+    else ifeq ($(PLATFORM),openbsd)
+        CRYPT_LIBS =
     else
-        LIBS = $(BASE_LIBS) $(PLATFORM_LIBS)
+        CRYPT_LIBS := $(shell printf 'int main(void){return 0;}' | \
+            $(CC) -x c - -lcrypt -o /dev/null 2>/dev/null && echo -lcrypt)
     endif
-else ifeq ($(PLATFORM),macos)
-    LIBS = $(BASE_LIBS) -ltermcap $(PLATFORM_LIBS)
-else ifeq ($(PLATFORM),freebsd)
-    LIBS = $(BASE_LIBS) -ltermcap $(PLATFORM_LIBS)
-else ifeq ($(PLATFORM),openbsd)
-    LIBS = $(BASE_LIBS) -ltermcap $(PLATFORM_LIBS)
-else ifeq ($(PLATFORM),netbsd)
-    LIBS = $(BASE_LIBS) -ltermcap $(PLATFORM_LIBS)
-else ifeq ($(PLATFORM),dragonfly)
-    LIBS = $(BASE_LIBS) -ltermcap $(PLATFORM_LIBS)
-else
-    LIBS = $(BASE_LIBS) -ltermcap $(PLATFORM_LIBS)
 endif
 
+LIBS = $(HARDEN_LDFLAGS) $(CURSES_LIBS) $(CRYPT_LIBS)
+
 # ================================================================
-# COMPILER FLAGS (FIXED - NO LOGIN_FLAG)
+# COMPILER FLAGS
 # ================================================================
 
-BASE_CFLAGS = $(COMPILER_FLAGS) $(OPTIMIZATION) $(SYSFLG)
 STD_FLAGS = -std=gnu99
-
-ifeq ($(BUILD),release)
-    PERF_FLAGS = -fomit-frame-pointer -ffast-math
-    CFLAGS = $(BASE_CFLAGS) $(STD_FLAGS) $(PERF_FLAGS)
-else
-    DEBUG_FLAGS = -fno-omit-frame-pointer -fstack-protector-strong
-    ifeq ($(COMPILER),gcc)
-        DEBUG_FLAGS += -fsanitize=address -fsanitize=undefined
-    endif
-    CFLAGS = $(BASE_CFLAGS) $(STD_FLAGS) $(DEBUG_FLAGS)
-endif
-
+CFLAGS = $(STD_FLAGS) $(OPTIMIZATION) $(WARN_FLAGS) $(HARDEN_CFLAGS) \
+	$(CURSES_CFLAGS)
 CKFLAGS = $(CFLAGS)
-ifeq ($(COMPILER),gcc)
-    ifneq ($(findstring sparc,$(UNAME_M)),)
-        CKFLAGS = $(filter-out -O%,$(CFLAGS)) -O0
-    endif
-endif
 
 # ================================================================
 # INSTALLATION PATHS
 # ================================================================
 
+GAMEOWNER ?= games
+GAMEGROUP ?= games
+
 ifneq ($(shell id -u 2>/dev/null),0)
     CHOWN = echo "... ignore (not root)"
-    CHMOD = chmod
     PREFIX ?= $(HOME)/conquerv5
 else
-    CHOWN = chown games.games
-    CHMOD = chmod
+    CHOWN = chown $(GAMEOWNER):$(GAMEGROUP)
     PREFIX ?= /usr/local
 endif
+CHMOD = chmod
 
-TOPDIR = $(PWD)
+TOPDIR = $(CURDIR)
 DATADIR = $(PREFIX)/share/conquerv5
 BINDIR = $(PREFIX)/bin
 
@@ -275,8 +227,10 @@ CQRUN = conqrun
 CQSORT = conqsort
 CXTRACT = cextract
 
-NROFF = nroff
-TROFF = groff -Tps
+# Online help needs nroff (groff or mandoc's nroff); the PostScript
+# manual needs groff.  Both are skipped with a warning when missing.
+NROFF := $(shell command -v nroff 2>/dev/null)
+TROFF := $(shell command -v groff >/dev/null 2>&1 && echo groff -Tps)
 
 HEADER_DIST := $(INCDIR)/header.h.dist
 HEADER := $(INCDIR)/header.h
@@ -309,7 +263,7 @@ XOBJS = $(XFILS:.c=.o)
 .PHONY: all build install clean clobber Makefiles mkfiles makefiles info help
 
 all:
-	@echo "Conquer v5 Build System (Modernized)"
+	@echo "Conquer v5 Build System"
 	@echo "Platform: $(PLATFORM) ($(UNAME_S)/$(UNAME_M))"
 	@echo "Compiler: $(CC) ($(COMPILER))"
 	@echo "Build:    $(BUILD)"
@@ -326,19 +280,21 @@ info:
 	@echo "Build Configuration:"
 	@echo "  Platform:     $(PLATFORM)"
 	@echo "  System:       $(UNAME_S) $(UNAME_M)"
-	@echo "  Compiler:     $(CC)"
+	@echo "  Compiler:     $(CC) ($(COMPILER))"
 	@echo "  Build Type:   $(BUILD)"
 	@echo "  Login:        $(LOGIN)"
 	@echo "  Flags:        $(CFLAGS)"
 	@echo "  Libraries:    $(LIBS)"
+	@echo "  nroff:        $(if $(NROFF),$(NROFF),(not found - online help skipped))"
+	@echo "  groff:        $(if $(TROFF),$(TROFF),(not found - PostScript manual skipped))"
 
 # ================================================================
-# HEADER GENERATION (FIXED)
+# HEADER GENERATION
 # ================================================================
 
 $(HEADER): $(HEADER_DIST)
 	@echo "Generating $@ from $< (LOGIN=$(LOGIN))"
-	@awk -v login="$(LOGIN)" '/^[ \t]*#define[ \t]+LOGIN/ { print "#define LOGIN \"" login "\""; next } { print }' $< > $@
+	@awk -v login="$(LOGIN)" '/^[ \t]*#define[ \t]+LOGIN[ \t]/ { print "    #define LOGIN \"" login "\""; next } { print }' $< > $@
 
 # ================================================================
 # BUILD TARGETS
@@ -346,39 +302,39 @@ $(HEADER): $(HEADER_DIST)
 
 build:
 	@echo "Building Conquer v5 ($(BUILD) mode on $(PLATFORM))..."
-	($(CD) $(SRCDIR) && $(MAKE) build)
-	($(CD) $(AUXDIR) && $(MAKE) build)
-	($(CD) $(DOCDIR) && $(MAKE) build)
+	$(MAKE) -C $(SRCDIR) build
+	$(MAKE) -C $(AUXDIR) build
+	$(MAKE) -C $(DOCDIR) build
 	@echo "Build complete!"
 
 install:
 	@echo "Installing Conquer v5 to $(PREFIX)..."
 	-$(MKDIR) $(DATADIR) $(BINDIR)
-	($(CD) $(SRCDIR) && $(MAKE) install)
-	($(CD) $(AUXDIR) && $(MAKE) install)
-	($(CD) $(DOCDIR) && $(MAKE) install)
+	$(MAKE) -C $(SRCDIR) install
+	$(MAKE) -C $(AUXDIR) install
+	$(MAKE) -C $(DOCDIR) install
 	@echo "Installation complete!"
 
 clean:
 	@echo "Cleaning build files..."
-	-($(CD) $(INCDIR) && $(MAKE) clean $(NULL))
-	-($(CD) $(SRCDIR) && $(MAKE) clean $(NULL))
-	-($(CD) $(AUXDIR) && $(MAKE) clean $(NULL))
-	-($(CD) $(DOCDIR) && $(MAKE) clean $(NULL))
+	-$(MAKE) -C $(INCDIR) clean $(NULL)
+	-$(MAKE) -C $(SRCDIR) clean $(NULL)
+	-$(MAKE) -C $(AUXDIR) clean $(NULL)
+	-$(MAKE) -C $(DOCDIR) clean $(NULL)
 	-$(RM) *.o *~ \#* *.bak $(NULL)
 
 clobber:
 	@echo "Cleaning all generated files..."
-	-($(CD) $(INCDIR) && $(MAKE) clobber $(NULL))
-	-($(CD) $(SRCDIR) && $(MAKE) clobber $(NULL))
-	-($(CD) $(AUXDIR) && $(MAKE) clobber $(NULL))
-	-($(CD) $(DOCDIR) && $(MAKE) clobber $(NULL))
+	-$(MAKE) -C $(INCDIR) clobber $(NULL)
+	-$(MAKE) -C $(SRCDIR) clobber $(NULL)
+	-$(MAKE) -C $(AUXDIR) clobber $(NULL)
+	-$(MAKE) -C $(DOCDIR) clobber $(NULL)
 	-$(RM) $(INCDIR)/Makefile $(SRCDIR)/Makefile $(NULL)
 	-$(RM) $(AUXDIR)/Makefile $(DOCDIR)/Makefile $(NULL)
 	-$(RM) $(INCDIR)/header.h sed.out $(NULL)
 
 # ================================================================
-# MAKEFILE GENERATION (COMPLETELY FIXED)
+# MAKEFILE GENERATION
 # ================================================================
 
 mkfiles:

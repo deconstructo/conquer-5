@@ -90,25 +90,6 @@ all:
 	@${ECHO} "   make clobber     -- clean up all files"
 
 #
-build:
-	@${ECHO} "Build in Doc complete"
-
-#
-install:	indocs
-	@${ECHO} "Install in Doc complete"
-
-#	Cleaning things up
-clean:
-	${RM} *.o *~ *.bak \#* ${NULL}
-
-#	Really clean things up
-clobber:	clean clobber2
-	${RM} ${NCONV} indocs ${NULL}
-
-#
-#	Makefile specific variables
-#
-
 #	Name of the program to properly convert the nroff output
 NCONV	= ./ezconv
 
@@ -123,16 +104,38 @@ DHRD	= Conquer-Doc.ps
 
 #	List of output files for online build
 DONL	= ${DSRC:.nr=.doc}
-# === BROKEN MAKE ===
-#	(note: bad makes need this)
-#DONL	= Helpfiles.doc Overview.doc Functions.doc Display.doc \
-#Sectors.doc Nations.doc Economics.doc Movement.doc Warfare.doc \
-#Powers.doc Xchanges.doc Beginnings.doc God-Powers.doc Customize.doc \
-#Quickies.doc Version.doc
 
-#	List of dependencies for installation
-#	[if you do not have nroff, comment this out]
+#	The online help needs nroff, the PostScript manual needs groff.
+#	Either one is skipped (with a warning) when the tool is missing.
+ifneq ($(strip ${NROFF}),)
+BUILD_ONL = ${DONL}
 INDOCS	= ${DONL}
+endif
+ifneq ($(strip ${TROFF}),)
+BUILD_HRD = ${DHRD}
+endif
+
+#
+build:	${BUILD_ONL} ${BUILD_HRD}
+ifeq ($(strip ${NROFF}),)
+	@${ECHO} "WARNING: nroff not found; in-game help files were not built"
+endif
+ifeq ($(strip ${TROFF}),)
+	@${ECHO} "WARNING: groff not found; PostScript manual was not built"
+endif
+	@${ECHO} "Build in Doc complete"
+
+#
+install:	indocs
+	@${ECHO} "Install in Doc complete"
+
+#	Cleaning things up
+clean:
+	${RM} *.o *~ *.bak \#* ${NULL}
+
+#	Really clean things up
+clobber:	clean clobber2
+	${RM} ${NCONV} indocs ${NULL}
 
 #	Add to the suffixes list
 .SUFFIXES:	.nr .doc .ps
@@ -148,12 +151,16 @@ hardcopy:	${DHRD}
 
 docs:	${NCONV} online hardcopy
 
-indocs:	${DONL}
+indocs:	${INDOCS}
 	-${MKDIR} ${DATADIR}
 	${CHOWN} ${DATADIR}
 	${CHMOD} 700 ${DATADIR}
+ifneq ($(strip ${INDOCS}),)
 	${CP} ${INDOCS} ${DATADIR}
 	${CHOWN} ${DATADIR}/*
+else
+	@${ECHO} "WARNING: no help files to install (nroff was not found)"
+endif
 	${TOUCH} indocs
 
 clobber2:
@@ -161,25 +168,21 @@ clobber2:
 
 #
 #	how to create each of the online documents
-.nr.doc:	$<
+.nr.doc:
 	${NROFF} roff-mac.nr $*.nr | ${NCONV} > $*.doc
 
 #
 #	how to create the postscript documents
-.nr.ps:	$<
+.nr.ps:
 	${TROFF} $*.nr > $*.ps
 
 #
 #	quick conversion program
 ${NCONV}:	${NCONV}.c
-	${CC} -O ${SYSFLG} -o ${NCONV} ${NCONV}.c
-	${STRIP} ${NCONV}
+	${CC} ${CFLAGS} ${SYSFLG} -o ${NCONV} ${NCONV}.c
 
 #
 #	additional dependencies
 ${DONL}:	roff-mac.nr ${NCONV}
 #
 ${DHRD}:	roff-mac.nr ${DSRC}
-#
-build:	${DONL} ${DHRD}
-#

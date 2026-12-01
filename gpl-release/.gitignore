@@ -1,1 +1,23 @@
+# Generated configuration
 Include/header.h
+/Makefile
+Include/Makefile
+Src/Makefile
+Auxil/Makefile
+Docs/Makefile
+sed.out
+
+# Build products
+*.o
+Src/conquer
+Src/conqrun
+Src/inconquer
+Src/inconqrun
+Src/insupport
+Auxil/conqsort
+Auxil/inconqsort
+Docs/ezconv
+Docs/*.doc
+Docs/*.ps
+Docs/indocs
+*.dSYM/
