@@ -140,7 +140,7 @@ priority(void)
 {
   FILE *in;
   char line[LINE_LEN];
-  long clock_val;
+  time_t clock_val;
   struct tm *t;
   char *p, *day, *values;
   char c1, c2;

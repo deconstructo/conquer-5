@@ -5,7 +5,7 @@ SPDX-PackageDownloadLocation = "https://github.com/vejeta/conquerv5"
 
 # CI/CD and project infrastructure files
 [[annotations]]
-path = [".github/workflows/ci.yml", "gpl-release/.gitignore", ".reuseignore"]
+path = [".github/**", "gpl-release/.gitignore", ".reuseignore"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2025 Juan Manuel Méndez Rey <vejeta@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"

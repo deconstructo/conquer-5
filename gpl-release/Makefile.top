@@ -33,7 +33,7 @@
 # Useful variables (pass on the command line, e.g. "make BUILD=debug"):
 #   BUILD=release|debug   optimised + hardened (default) or debug build
 #   WERROR=1              treat compiler warnings as errors
-#   SANITIZE=1            debug build with ASan/UBSan (NEVER install these
+#   SANITIZE=1            build with ASan/UBSan (NEVER install these
 #                         binaries setuid: sanitizer runtimes trust the
 #                         environment and are not safe in setuid programs)
 #   PREFIX=/usr/local     installation prefix
@@ -118,18 +118,23 @@ endif
 ifeq ($(BUILD),release)
     OPTIMIZATION = -O2
     # some compilers (e.g. Ubuntu's gcc) predefine _FORTIFY_SOURCE, and
-    # distribution flags may set it as well: avoid redefinition warnings
-    ifeq ($(findstring _FORTIFY_SOURCE,$(EXTRA_CFLAGS)),)
+    # distribution flags may set it as well: avoid redefinition warnings;
+    # fortification is also left out of sanitizer builds
+    ifeq ($(findstring _FORTIFY_SOURCE,$(EXTRA_CFLAGS))$(SANITIZE),)
         OPTIMIZATION += -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
     endif
     STRIP_BINARIES = yes
 else
     OPTIMIZATION = -g -O0 -DDEBUG -fno-omit-frame-pointer
     STRIP_BINARIES = no
-    ifeq ($(SANITIZE),1)
-        OPTIMIZATION += -fsanitize=address,undefined
-        HARDEN_LDFLAGS += -fsanitize=address,undefined
-    endif
+endif
+
+# AddressSanitizer + UndefinedBehaviorSanitizer (any build type)
+ifeq ($(SANITIZE),1)
+    OPTIMIZATION += -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+	-fno-sanitize-recover=undefined
+    HARDEN_LDFLAGS += -fsanitize=address,undefined
+    STRIP_BINARIES = no
 endif
 
 # ================================================================

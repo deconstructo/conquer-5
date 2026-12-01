@@ -204,7 +204,7 @@ CRITICAL CONFIGURATION STEPS:
      when building as root, `$HOME/conquerv5` otherwise.
    - `BUILD`: `release` (default: optimized and hardened) or `debug`
    - `WERROR=1`: treat compiler warnings as errors
-   - `SANITIZE=1`: add AddressSanitizer/UBSan to a debug build.  Never
+   - `SANITIZE=1`: add AddressSanitizer/UBSan to the build.  Never
      install such binaries set-user-id: the sanitizer runtimes trust the
      environment.
    - `EXTRA_CFLAGS`, `EXTRA_LDFLAGS`: additional (e.g. distribution) flags

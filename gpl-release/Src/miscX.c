@@ -129,10 +129,10 @@ rand_val(int limit)
 char *
 mach_time(void)
 {
-  long timeval;
+  time_t timeval;
 
   /* first get the time */
-  timeval = time(0);
+  timeval = time(NULL);
 
   /* now find the string using ctime */
   return(ctime(&timeval));
@@ -268,7 +268,7 @@ num_bits_on(long lng_list)
 
   /* go through it */
   for (i = 0; i < 32; i++) {
-    if ((1 << i) & lng_list) {
+    if ((1L << i) & lng_list) {
       count++;
     }
   }

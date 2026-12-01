@@ -12,6 +12,11 @@
                  set keeplock to true to set lock after checking */
 extern int check_lock(char *filename, int keeplock);
 
+#ifdef DEBUG
+/* CHECKOUT -- display current location and verify data (debugging aid) */
+extern void checkout(char *file, int line);
+#endif /* DEBUG */
+
 /* GET_USERID -- Find the user name if possible */
 extern char * get_userid(char *outname, size_t len);
 

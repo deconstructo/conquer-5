@@ -11,6 +11,8 @@
 #   MAKEPROG      GNU make (default: gmake if present, else make)
 #   PYTHON        python 3 interpreter (default: found in PATH)
 #   WORKDIR       scratch directory (default: a new temporary directory)
+#   MAKEVARS      extra variables for "make Makefiles",
+#                 e.g. "BUILD=debug SANITIZE=1" for a sanitizer build
 #   UPDATE_EXPECTED=1  rewrite tests/expected from this run
 #
 # The binaries are built with a fixed random seed (CONQ_TEST_SEED), so
@@ -38,7 +40,7 @@ FAILED=0
 say()  { printf '\n=== %s\n' "$*"; }
 fail() { printf 'FAIL: %s\n' "$*"; FAILED=1; }
 
-say "configuration: $(uname -sm), CC=$CC, make=$MAKEPROG, python=${PYTHON:-none}"
+say "configuration: $(uname -sm), CC=$CC, make=$MAKEPROG, python=${PYTHON:-none} ${MAKEVARS:-}"
 "$CC" --version 2>&1 | head -1 || true
 
 # ------------------------------------------------------------------
@@ -46,8 +48,9 @@ say "build (warnings are errors)"
 cd "$TOP"
 "$MAKEPROG" clobber >/dev/null 2>&1 || true
 cp Makefile.top Makefile
+# shellcheck disable=SC2086 # MAKEVARS is a list of words
 "$MAKEPROG" Makefiles CC="$CC" WERROR=1 PREFIX="$PREFIX" CHOWN=true \
-  EXTRA_CFLAGS=-DCONQ_TEST_SEED=4242 >/dev/null
+  EXTRA_CFLAGS=-DCONQ_TEST_SEED=4242 ${MAKEVARS:-} >/dev/null
 "$MAKEPROG" info
 "$MAKEPROG" build
 "$MAKEPROG" install >/dev/null

@@ -35,6 +35,27 @@ jobs:
           CC: ${{ matrix.cc }}
         run: sh tests/run-tests.sh
 
+  sanitizers:
+    name: Linux (ASan + UBSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang libncurses-dev libcrypt-dev pkg-config \
+            ncompress python3
+      - name: Build and test with sanitizers
+        working-directory: gpl-release
+        env:
+          CC: clang
+          MAKEVARS: SANITIZE=1
+          # the game frees little at exit by design, so no leak checking
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: sh tests/run-tests.sh
+
   alpine:
     name: Linux musl (Alpine)
     runs-on: ubuntu-24.04
@@ -101,6 +122,7 @@ jobs:
       - name: Build and test
         uses: vmactions/netbsd-vm@v1
         with:
+          release: "10.1"
           usesh: true
           prepare: /usr/sbin/pkg_add gmake python312
           run: cd gpl-release && sh tests/run-tests.sh
