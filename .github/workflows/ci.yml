@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Build conquer with warnings as errors and run the regression tests
+# (gpl-release/tests/run-tests.sh) on Linux, macOS and the BSDs.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.cc }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang libncurses-dev libcrypt-dev pkg-config \
+            groff-base ncompress python3
+      - name: Build and test
+        working-directory: gpl-release
+        env:
+          CC: ${{ matrix.cc }}
+        run: sh tests/run-tests.sh
+
+  alpine:
+    name: Linux musl (Alpine)
+    runs-on: ubuntu-24.04
+    container: alpine:3.21
+    steps:
+      - name: Install dependencies
+        run: apk add --no-cache build-base ncurses-dev pkgconf groff gzip python3 git
+      - uses: actions/checkout@v4
+      - name: Build and test
+        working-directory: gpl-release
+        run: sh tests/run-tests.sh
+
+  macos:
+    name: macOS (${{ matrix.cc }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [clang, gcc]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: brew install groff
+      - name: Select compiler
+        run: |
+          if [ "${{ matrix.cc }}" = gcc ]; then
+            # the runner image ships Homebrew GCC as gcc-NN
+            GCC=$(ls "$(brew --prefix)"/bin/gcc-[0-9]* | sort -V | tail -1)
+            echo "CC=$GCC" >> "$GITHUB_ENV"
+          else
+            echo "CC=clang" >> "$GITHUB_ENV"
+          fi
+      - name: Build and test
+        working-directory: gpl-release
+        run: sh tests/run-tests.sh
+
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y gmake groff python3
+          run: cd gpl-release && sh tests/run-tests.sh
+
+  openbsd:
+    name: OpenBSD
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg_add -I gmake groff python%3
+          run: cd gpl-release && sh tests/run-tests.sh
+
+  netbsd:
+    name: NetBSD
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        uses: vmactions/netbsd-vm@v1
+        with:
+          usesh: true
+          prepare: /usr/sbin/pkg_add gmake groff python312
+          run: cd gpl-release && sh tests/run-tests.sh

@@ -19,7 +19,7 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 
 # GPL-licensed source files in gpl-release/ (relicensed with author permission)
 [[annotations]]
-path = ["gpl-release/Src/**", "gpl-release/Include/**", "gpl-release/Auxil/**"]
+path = ["gpl-release/Src/**", "gpl-release/Include/**", "gpl-release/Auxil/**", "gpl-release/tests/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = [
     "1987-1992 Ed Barlow <barlowedward@hotmail.com>",

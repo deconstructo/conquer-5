@@ -1,0 +1,42 @@
+
+Reading data...done
+
+=== Reading in User Commands
+  Updating nation lizard [9]...
+  Updating nation nomad [10]...
+  Updating nation pirate [11]...
+  Updating nation savage [12]...
+  Updating nation aereol [1]...
+    Enforce mode computer update being made (not fully implemented)
+  Updating nation calador [3]...
+    Mobile mode computer update being made (not fully implemented)
+  Updating nation horda [8]...
+    Mobile mode computer update being made (not fully implemented)
+  Updating nation balkar [2]...
+    Enforce mode computer update being made (not fully implemented)
+  Updating nation grayleth [7]...
+    Enforce mode computer update being made (not fully implemented)
+  Updating nation droik [4]...
+    Overt mode computer update being made (not fully implemented)
+  Updating nation findal [6]...
+    Overt mode computer update being made (not fully implemented)
+  Updating nation eldreth [5]...
+    Static mode computer update being made (not fully implemented)
+=== Checking For Spell Effects
+=== Relocating Roving Units
+=== Searching for Battles
+  initializing the combat system
+  gathering all troops into battle groups
+  checking for any battles
+  searching among distance attacks for battles (unimp)
+  recovering memory used during combat
+=== Checking Troops for Captures and Sieges
+=== Assigning sieges and devastation
+=== Gathering Produced Resources
+=== Distributing Consumed Resources
+=== Calculating World Military
+=== Recalculating National Attributes
+aligning data...done
+sorting nations...done
+
+Writing data...done
