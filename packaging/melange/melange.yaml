@@ -32,10 +32,6 @@ environment:
       - libc-dev
       - bash
       - gawk
-      - groff
-      - groff-doc
-      - ghostscript  # For PostScript processing
-      - ghostscript-fonts  # This provides the standard PostScript fonts      #
 
 pipeline:
   - uses: git-checkout

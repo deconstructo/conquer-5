@@ -28,7 +28,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential clang libncurses-dev libcrypt-dev pkg-config \
-            groff-base ncompress python3
+            ncompress python3
       - name: Build and test
         working-directory: gpl-release
         env:
@@ -41,7 +41,7 @@ jobs:
     container: alpine:3.21
     steps:
       - name: Install dependencies
-        run: apk add --no-cache build-base ncurses-dev pkgconf groff gzip python3 git
+        run: apk add --no-cache build-base ncurses-dev pkgconf gzip python3 git
       - uses: actions/checkout@v4
       - name: Build and test
         working-directory: gpl-release
@@ -56,8 +56,6 @@ jobs:
         cc: [clang, gcc]
     steps:
       - uses: actions/checkout@v4
-      - name: Install dependencies
-        run: brew install groff
       - name: Select compiler
         run: |
           if [ "${{ matrix.cc }}" = gcc ]; then
@@ -80,7 +78,7 @@ jobs:
         uses: vmactions/freebsd-vm@v1
         with:
           usesh: true
-          prepare: pkg install -y gmake groff python3
+          prepare: pkg install -y gmake python3
           run: cd gpl-release && sh tests/run-tests.sh
 
   openbsd:
@@ -92,7 +90,7 @@ jobs:
         uses: vmactions/openbsd-vm@v1
         with:
           usesh: true
-          prepare: pkg_add -I gmake groff python%3
+          prepare: pkg_add -I gmake python%3
           run: cd gpl-release && sh tests/run-tests.sh
 
   netbsd:
@@ -104,5 +102,5 @@ jobs:
         uses: vmactions/netbsd-vm@v1
         with:
           usesh: true
-          prepare: /usr/sbin/pkg_add gmake groff python312
+          prepare: /usr/sbin/pkg_add gmake python312
           run: cd gpl-release && sh tests/run-tests.sh

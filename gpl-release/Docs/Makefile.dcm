@@ -76,8 +76,6 @@ XFILS	= %%XFILS%%
 GOBJS	= %%GOBJS%%
 AOBJS	= %%AOBJS%%
 XOBJS	= %%XOBJS%%
-NROFF	= %%NROFF%%
-TROFF	= %%TROFF%%
 
 #
 #	Building and Installation Procedures
@@ -90,39 +88,20 @@ all:
 	@${ECHO} "   make clobber     -- clean up all files"
 
 #
-#	Name of the program to properly convert the nroff output
-NCONV	= ./ezconv
+#	Program converting the Markdown documentation into help files
+MDHELP	= ./mdhelp
 
-#	List of source files for documentation
-DSRC	= Helpfiles.nr Overview.nr Functions.nr Display.nr \
-Sectors.nr Nations.nr Economics.nr Movement.nr Warfare.nr \
-Powers.nr Xchanges.nr Beginnings.nr God-Powers.nr Customize.nr \
-Quickies.nr Version.nr
-
-#	List of output files for hardcopy build
-DHRD	= Conquer-Doc.ps
+#	List of source files for documentation (one help file each)
+DSRC	= Helpfiles.md Overview.md Functions.md Display.md \
+Sectors.md Nations.md Economics.md Movement.md Warfare.md \
+Powers.md Xchanges.md Beginnings.md God-Powers.md Customize.md \
+Quickies.md Version.md
 
 #	List of output files for online build
-DONL	= ${DSRC:.nr=.doc}
-
-#	The online help needs nroff, the PostScript manual needs groff.
-#	Either one is skipped (with a warning) when the tool is missing.
-ifneq ($(strip ${NROFF}),)
-BUILD_ONL = ${DONL}
-INDOCS	= ${DONL}
-endif
-ifneq ($(strip ${TROFF}),)
-BUILD_HRD = ${DHRD}
-endif
+DONL	= ${DSRC:.md=.doc}
 
 #
-build:	${BUILD_ONL} ${BUILD_HRD}
-ifeq ($(strip ${NROFF}),)
-	@${ECHO} "WARNING: nroff not found; in-game help files were not built"
-endif
-ifeq ($(strip ${TROFF}),)
-	@${ECHO} "WARNING: groff not found; PostScript manual was not built"
-endif
+build:	${DONL}
 	@${ECHO} "Build in Doc complete"
 
 #
@@ -134,11 +113,11 @@ clean:
 	${RM} *.o *~ *.bak \#* ${NULL}
 
 #	Really clean things up
-clobber:	clean clobber2
-	${RM} ${NCONV} indocs ${NULL}
+clobber:	clean
+	${RM} ${MDHELP} ${DONL} indocs ${NULL}
 
 #	Add to the suffixes list
-.SUFFIXES:	.nr .doc .ps
+.SUFFIXES:	.md .doc
 
 #
 #	Makefile specific rules and building information
@@ -146,43 +125,26 @@ clobber:	clean clobber2
 online:	${DONL}
 	@${ECHO} "== Online Documentation Updated =="
 
-hardcopy:	${DHRD}
-	@${ECHO} "== Hardcopy Documentation Updated =="
+docs:	online
 
-docs:	${NCONV} online hardcopy
-
-indocs:	${INDOCS}
+indocs:	${DONL}
 	-${MKDIR} ${DATADIR}
 	${CHOWN} ${DATADIR}
 	${CHMOD} 700 ${DATADIR}
-ifneq ($(strip ${INDOCS}),)
-	${CP} ${INDOCS} ${DATADIR}
+	${CP} ${DONL} ${DATADIR}
 	${CHOWN} ${DATADIR}/*
-else
-	@${ECHO} "WARNING: no help files to install (nroff was not found)"
-endif
 	${TOUCH} indocs
-
-clobber2:
-	${RM} ${DONL} ${DHRD} ${NULL}
 
 #
 #	how to create each of the online documents
-.nr.doc:
-	${NROFF} roff-mac.nr $*.nr | ${NCONV} > $*.doc
+.md.doc:
+	${MDHELP} $*.md $*.doc
 
 #
-#	how to create the postscript documents
-.nr.ps:
-	${TROFF} $*.nr > $*.ps
-
-#
-#	quick conversion program
-${NCONV}:	${NCONV}.c
-	${CC} ${CFLAGS} ${SYSFLG} -o ${NCONV} ${NCONV}.c
+#	the Markdown to help file converter
+${MDHELP}:	mdhelp.c
+	${CC} ${CFLAGS} -o ${MDHELP} mdhelp.c
 
 #
 #	additional dependencies
-${DONL}:	roff-mac.nr ${NCONV}
-#
-${DHRD}:	roff-mac.nr ${DSRC}
+${DONL}:	${MDHELP}

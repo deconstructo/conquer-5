@@ -16,8 +16,7 @@ Src/inconqrun
 Src/insupport
 Auxil/conqsort
 Auxil/inconqsort
-Docs/ezconv
+Docs/mdhelp
 Docs/*.doc
-Docs/*.ps
 Docs/indocs
 *.dSYM/

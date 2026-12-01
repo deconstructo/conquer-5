@@ -117,9 +117,9 @@ Key features include:
 - **NEW in v5**: Automatic data file conversion from earlier versions
 - **Enhanced**: Improved administrative interface and tools
 
-The documentation files txt[0-5] contain help information that is customized
-from data in the header files and converted to help[0-5] files during
-compilation. Use "make docs" to create documentation from current data.
+The documentation lives in Docs/*.md (Markdown, readable on GitHub or in
+any text viewer); during the build each file is converted into the help
+file shown by the in-game help system.  See Docs/README.md.
 
 -----------------------------------------------------------
 II  Installation Instructions
@@ -132,12 +132,10 @@ SYSTEM REQUIREMENTS:
 - curses library (ncurses, or the native curses of macOS/NetBSD)
 - crypt library (libcrypt/libxcrypt on Linux; built into libc elsewhere)
 - gzip at run time (the game data file is stored compressed)
-- nroff (groff or mandoc) to build the in-game help files, and groff to
-  build the PostScript manual; both are skipped with a warning if missing
 
 **FreeBSD / OpenBSD / NetBSD:**
 ```sh
-pkg install gmake groff          # FreeBSD (pkg_add / pkgin elsewhere)
+pkg install gmake                # FreeBSD (pkg_add / pkgin elsewhere)
 gmake Makefiles && gmake build
 ```
 

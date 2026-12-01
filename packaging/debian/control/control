@@ -12,7 +12,6 @@ Build-Depends: debhelper-compat (= 13),
                sed,
                coreutils,
                gawk,
-               groff,
                bash
 Standards-Version: 4.6.2
 Homepage: https://github.com/vejeta/conquerv5

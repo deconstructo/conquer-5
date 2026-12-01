@@ -234,11 +234,6 @@ CQRUN = conqrun
 CQSORT = conqsort
 CXTRACT = cextract
 
-# Online help needs nroff (groff or mandoc's nroff); the PostScript
-# manual needs groff.  Both are skipped with a warning when missing.
-NROFF := $(shell command -v nroff 2>/dev/null)
-TROFF := $(shell command -v groff >/dev/null 2>&1 && echo groff -Tps)
-
 HEADER_DIST := $(INCDIR)/header.h.dist
 HEADER := $(INCDIR)/header.h
 
@@ -292,8 +287,6 @@ info:
 	@echo "  Login:        $(LOGIN)"
 	@echo "  Flags:        $(CFLAGS)"
 	@echo "  Libraries:    $(LIBS)"
-	@echo "  nroff:        $(if $(NROFF),$(NROFF),(not found - online help skipped))"
-	@echo "  groff:        $(if $(TROFF),$(TROFF),(not found - PostScript manual skipped))"
 
 # ================================================================
 # HEADER GENERATION
@@ -378,8 +371,6 @@ mkfiles:
 	@echo 's:%%CQRUN%%:$(CQRUN):g' >> sed.out
 	@echo 's:%%CQSORT%%:$(CQSORT):g' >> sed.out
 	@echo 's:%%CXTRACT%%:$(CXTRACT):g' >> sed.out
-	@echo 's:%%NROFF%%:$(NROFF):g' >> sed.out
-	@echo 's:%%TROFF%%:$(TROFF):g' >> sed.out
 	@echo 's:%%GFILS%%:$(GFILS):g' >> sed.out
 	@echo 's:%%AFILS%%:$(AFILS):g' >> sed.out
 	@echo 's:%%XFILS%%:$(XFILS):g' >> sed.out

@@ -56,6 +56,8 @@ DATA=$PREFIX/share/conquerv5
 for p in conquer conqrun conqsort; do
   [ -x "$BIN/$p" ] || { echo "FAIL: $p was not installed"; exit 1; }
 done
+NDOCS=$(ls "$DATA"/*.doc 2>/dev/null | wc -l | tr -d ' ')
+[ "$NDOCS" = 16 ] || fail "expected 16 help files to be installed, found $NDOCS"
 
 # ------------------------------------------------------------------
 say "no unsafe library calls in the object files"
