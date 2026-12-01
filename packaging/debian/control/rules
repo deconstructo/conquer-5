@@ -1,8 +1,11 @@
 #!/usr/bin/make -f
 
-# Export environment variables for legacy C code compatibility
-export LEGACY_CFLAGS = -std=gnu99 -D_GNU_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L -Wno-implicit-function-declaration -Wno-incompatible-pointer-types -Wno-implicit-int -Wno-return-type -Wno-old-style-definition -Wno-unused-variable -Wno-unused-function -Wno-format -Wno-deprecated-declarations -fcommon
-export DEB_CFLAGS_APPEND = $(LEGACY_CFLAGS)
+# Debian's standard (hardening) flags are passed through EXTRA_CFLAGS and
+# EXTRA_LDFLAGS; Makefile.top supplies the C standard, warnings and its
+# own hardening flags.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+DPKG_CFLAGS := $(shell dpkg-buildflags --get CFLAGS) $(shell dpkg-buildflags --get CPPFLAGS)
+DPKG_LDFLAGS := $(shell dpkg-buildflags --get LDFLAGS)
 
 # ConquerV5 build configuration
 export LOGIN = games
@@ -25,7 +28,7 @@ override_dh_auto_configure:
 		PREFIX="/usr" \
 		DATADIR="/usr/share/conquerv5" \
 		BINDIR="/usr/bin" \
-		CHOWN="chown games.games" \
+		CHOWN="chown games:games" \
 		CHMOD="chmod" \
 		STRIP="strip" \
 		RM="rm -f" \
@@ -37,10 +40,8 @@ override_dh_auto_configure:
 		MKDIR="mkdir -p" \
 		MKDPND="makedepend" \
 		MAKE="make" \
-		CFLAGS="-O2 -DNDEBUG -DBSD -DPLATFORM_LINUX -DPLATFORM_UNIX -std=gnu99 -D_GNU_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L -fcommon -Wno-implicit-function-declaration" \
-		CKFLAGS="-O2 -DNDEBUG -DBSD -DPLATFORM_LINUX -DPLATFORM_UNIX -std=gnu99 -D_GNU_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L -fcommon -Wno-implicit-function-declaration"
-	# Compile ezconv
-	gcc -o Docs/ezconv Docs/ezconv.c
+		EXTRA_CFLAGS="$(DPKG_CFLAGS)" \
+		EXTRA_LDFLAGS="$(DPKG_LDFLAGS)"
 
 override_dh_auto_build:
 	# Build everything using the top-level Makefile
@@ -51,8 +52,8 @@ override_dh_auto_build:
 		PREFIX="$(PREFIX)" \
 		DATADIR="$(DATADIR)" \
 		BINDIR="$(BINDIR)" \
-		CFLAGS="-O2 -DNDEBUG -DBSD -DPLATFORM_LINUX -DPLATFORM_UNIX -std=gnu99 -D_GNU_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L -fcommon -Wno-implicit-function-declaration" \
-		CKFLAGS="-O2 -DNDEBUG -DBSD -DPLATFORM_LINUX -DPLATFORM_UNIX -std=gnu99 -D_GNU_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L -fcommon -Wno-implicit-function-declaration"
+		EXTRA_CFLAGS="$(DPKG_CFLAGS)" \
+		EXTRA_LDFLAGS="$(DPKG_LDFLAGS)"
 
 
 override_dh_auto_install:

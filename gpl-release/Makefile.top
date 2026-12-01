@@ -116,7 +116,12 @@ ifneq ($(PLATFORM),macos)
 endif
 
 ifeq ($(BUILD),release)
-    OPTIMIZATION = -O2 -D_FORTIFY_SOURCE=2
+    OPTIMIZATION = -O2
+    # some compilers (e.g. Ubuntu's gcc) predefine _FORTIFY_SOURCE, and
+    # distribution flags may set it as well: avoid redefinition warnings
+    ifeq ($(findstring _FORTIFY_SOURCE,$(EXTRA_CFLAGS)),)
+        OPTIMIZATION += -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
+    endif
     STRIP_BINARIES = yes
 else
     OPTIMIZATION = -g -O0 -DDEBUG -fno-omit-frame-pointer

@@ -125,13 +125,21 @@ compilation. Use "make docs" to create documentation from current data.
 II  Installation Instructions
 -----------------------------------------------------------
 SYSTEM REQUIREMENTS:
-- Unix-like operating system (Linux, BSD, macOS, Solaris)
-- C compiler (gcc recommended)
-- make utility (GNU make preferred)
-- curses library (ncurses recommended)
-- crypt library (for password hashing)
-- Standard Unix utilities (sed, etc.)
-- groff, ghostscript (To build documentation)
+- Linux (glibc or musl), macOS, FreeBSD, OpenBSD, NetBSD or DragonFly BSD
+- A C99 compiler: GCC or Clang (the code builds without warnings with
+  both, for every C standard from C99 to C23)
+- GNU make (called `gmake` on the BSDs)
+- curses library (ncurses, or the native curses of macOS/NetBSD)
+- crypt library (libcrypt/libxcrypt on Linux; built into libc elsewhere)
+- gzip at run time (the game data file is stored compressed)
+- nroff (groff or mandoc) to build the in-game help files, and groff to
+  build the PostScript manual; both are skipped with a warning if missing
+
+**FreeBSD / OpenBSD / NetBSD:**
+```sh
+pkg install gmake groff          # FreeBSD (pkg_add / pkgin elsewhere)
+gmake Makefiles && gmake build
+```
 
 **Debian/Ubuntu packages:**
 ```bash
@@ -145,13 +153,14 @@ sudo dnf install gcc make ncurses-devel libxcrypt-devel
 
 INSTALLATION PROCESS:
 1. Extract the source code to a directory
-2. **Copy configuration templates** (REQUIRED before building):
+2. **Copy the Makefile template** (REQUIRED before building):
    ```bash
    cp Makefile.top Makefile
-   cp Include/header.h.dist Include/header.h
    ```
-3. (Optional) Edit `Include/header.h` and `Makefile` for your environment
-4. Configure build system: `make Makefiles`
+3. (Optional) Edit `Makefile`, and `Include/header.h.dist` for game settings
+4. Configure build system: `make Makefiles` (this also generates
+   `Include/header.h` from `header.h.dist`, with `LOGIN` set to the
+   administrator)
 5. Compile: `make build`
 6. Install: `make install`
 7. Set up new game: `conqrun -m`
@@ -184,8 +193,10 @@ and help files when the program is compiled.
 CRITICAL CONFIGURATION STEPS:
 
 1. **Copy Makefile template**: `cp Makefile.top Makefile`
-2. **Copy header.h template**: `cp Include/header.h.dist Include/header.h`
-3. **Edit Include/header.h** and configure as needed:
+2. **header.h** is generated from `Include/header.h.dist` by
+   `make Makefiles` (do not copy it by hand: the copy would keep the
+   placeholder `LOGIN`, and conquer refuses to run without a valid one)
+3. **Edit Include/header.h.dist** and configure as needed:
    - `OWNER`: Administrator name and contact information
    - Game balance and timing parameters
 
@@ -193,13 +204,20 @@ CRITICAL CONFIGURATION STEPS:
    - `LOGIN`: Administrator login ID (defaults to current user via `whoami`)
    - `PREFIX`: Install root. FHS-compliant defaults are used: `/usr/local`
      when building as root, `$HOME/conquerv5` otherwise.
-   - `BUILD`: `debug` (default) or `release` for an optimized build
+   - `BUILD`: `release` (default: optimized and hardened) or `debug`
+   - `WERROR=1`: treat compiler warnings as errors
+   - `SANITIZE=1`: add AddressSanitizer/UBSan to a debug build.  Never
+     install such binaries set-user-id: the sanitizer runtimes trust the
+     environment.
+   - `EXTRA_CFLAGS`, `EXTRA_LDFLAGS`: additional (e.g. distribution) flags
+   - `CURSES_LIBS`, `CRYPT_LIBS`: override library detection
+   - `GAMEOWNER`, `GAMEGROUP`: owner of the installed files when
+     installing as root (default `games:games`)
    - `TOPDIR`, `DATADIR`, `BINDIR`: Derived from `PREFIX` (data files go to
      `$PREFIX/share/conquerv5`, executables to `$PREFIX/bin`). Override only
      if you want custom locations.
-   - `SYSFLG` and `LIBS` are auto-detected via `uname -s` for Linux, macOS,
-     FreeBSD, OpenBSD, NetBSD, and DragonFly BSD. Override these only on
-     unusual Unix variants where detection fails.
+   - The platform is detected via `uname -s`, curses via `pkg-config`
+     (with per-platform fallbacks), and libcrypt by a test link.
 
    Editing the Makefile once is the recommended approach — values set there
    apply to every subsequent `make` invocation in the build sequence
@@ -216,7 +234,8 @@ After configuring header.h and Makefile:
 
 **Basic Build Process:**
 ```bash
-# Configure all Makefiles
+# Configure all Makefiles (installation paths are fixed at this point,
+# e.g. "make Makefiles PREFIX=/usr/local")
 make Makefiles
 
 # Build everything
@@ -241,10 +260,31 @@ make clobber    # Remove all generated files (complete cleanup)
 - Object files (.o) are automatically cleaned from the source distribution
 
 TROUBLESHOOTING:
-- **Curses linking errors**: Add `-ltermcap` or `-lncurses` to LIBS in Makefile
-- **Make command errors**: Try `setenv SHELL /bin/sh` or use bash
+- **Curses linking errors**: set `CURSES_LIBS` (e.g. `make Makefiles CURSES_LIBS=-lncursesw`)
+- **Make syntax errors on BSD**: use GNU make (`gmake`), not the system make
 - **Permission errors**: Ensure all directory paths in header.h exist and are writable
-- **Compiler warnings**: Modern compilers may show warnings; these are usually safe to ignore
+- **Compiler warnings**: the code is expected to build without any warnings
+  with GCC and Clang; please report any you see
+
+SECURITY NOTES:
+`conquer` and `conqrun` are installed set-user-id so that players can
+update the shared game files.  To keep that safe:
+- the programs act as the player (not the game owner) whenever they touch
+  the player's own files (`~/.conqrc`, saved settings, `conqrun -o` output,
+  the system mailbox), and drop privileges permanently before running the
+  player's `$EDITOR`;
+- no shell is ever used to run helper programs (`gzip`, `conqsort`), and
+  `PATH` and other dangerous environment variables are reset;
+- players may only select campaigns by name (`-d NAME`, letters, digits,
+  `_` and `-`) below the installed data directory; absolute paths and the
+  `CONQ_DEFAULTDIR`, `CONQ_HELPDIR` and `CONQ_EXEDIR` variables are only
+  honoured for the game administrator (`LOGIN`) or unprivileged builds;
+- nation names are restricted to letters, digits, `_` and `-`.
+
+Nation passwords are still stored in the historical format (the first
+eight characters of a DES `crypt(3)` hash with a fixed salt), so that
+existing campaigns keep working; do not reuse valuable passwords for
+conquer nations.
 
 -----------------------------------------------------------
 V   Administration Instructions
@@ -334,6 +374,11 @@ Customize the timing based on your game's pace and player preferences.
 VI  Data Conversion and Upgrading
 -----------------------------------------------------------
 **NEW IN VERSION 5**: Automatic data file conversion system
+
+**Compressed data files:** the campaign data file is now written as
+`Data.gz` with gzip (previously `Data.Z` with compress(1), which most
+modern systems no longer ship).  An existing `Data.Z` is read
+automatically and replaced by `Data.gz` at the next save.
 
 If upgrading from an earlier version of Conquer:
 

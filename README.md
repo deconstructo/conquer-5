@@ -120,17 +120,18 @@ Use the **GPL version** in the `gpl-release/` folder:
 ```bash
 cd gpl-release/
 
-# Setup configuration files (required first-time step)
+# Setup configuration (required first-time step)
 cp Makefile.top Makefile
-cp Include/header.h.dist Include/header.h
 
-# Build and install
-make Makefiles
+# Configure (also generates Include/header.h), build and install
+make Makefiles        # e.g. make Makefiles PREFIX=/usr/local
 make build
 make install
 ```
 
-**Note:** The `header.h` file contains game configuration. For basic testing, the defaults work fine. For production servers, edit `Include/header.h` to customize the OWNER, directories, and game parameters before building.
+On FreeBSD, OpenBSD and NetBSD use `gmake` (GNU make) instead of `make`.
+
+**Note:** `Include/header.h` (game configuration) is generated from `Include/header.h.dist` by `make Makefiles`, with `LOGIN` set to the administrator. For basic testing the defaults work fine; for production servers, edit `Include/header.h.dist` to customize the OWNER, directories, and game parameters before building.
 
 ### For Historical Study
 The **original version** in the `original/` folder preserves the exact distribution as received, including build artifacts.
