@@ -182,8 +182,11 @@ main(int argc, char **argv)
     }
 
     /* realign the standard input and standard output */
-    freopen(NULL_INPUT, "r", stdin);
-    freopen(NULL_OUTPUT, "w", stdout);
+    if ((freopen(NULL_INPUT, "r", stdin) == NULL) ||
+	(freopen(NULL_OUTPUT, "w", stdout) == NULL)) {
+      fprintf(fupdate, "Error: unable to redirect standard input/output\n");
+      exit(1);
+    }
   }
 
   /* may now replace user identity */

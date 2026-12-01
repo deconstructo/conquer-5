@@ -7,14 +7,14 @@ Reading data...done
 
   Nation (Race)  Owner    Align      Class      Score Treasury Solds  Civs  Sct
  -------------- -------- ------- -------------- ----- -------- ----- ------ ---
- aereol     (E) yvain    Neutral NPC Magocracy    212  1358444   509  35888   4
- balkar     (D) yvain    Good    NPC Empire       260  1270904  1014  41183   6
- calador    (H) yvain    Evil    NPC Piracy       256  1557129  1014  39987   5
- droik      (O) yvain    Evil    NPC Feudality    199  1797312   761  41008   3
- eldreth    (E) yvain    Good    NPC Kingdom      292  1312519   518  43242   7
- findal     (D) yvain    Neutral NPC Feudality    207  1084966  1009  26768   5
- grayleth   (H) yvain    Neutral NPC Plutocracy   311  1513959  1016  40314   7
- horda      (O) yvain    Evil    NPC Dragocracy   230  1450535   761  43058   5
+ aereol     (E) LOGIN    Neutral NPC Magocracy    212  1358444   509  35888   4
+ balkar     (D) LOGIN    Good    NPC Empire       260  1270904  1014  41183   6
+ calador    (H) LOGIN    Evil    NPC Piracy       256  1557129  1014  39987   5
+ droik      (O) LOGIN    Evil    NPC Feudality    199  1797312   761  41008   3
+ eldreth    (E) LOGIN    Good    NPC Kingdom      292  1312519   518  43242   7
+ findal     (D) LOGIN    Neutral NPC Feudality    207  1084966  1009  26768   5
+ grayleth   (H) LOGIN    Neutral NPC Plutocracy   311  1513959  1016  40314   7
+ horda      (O) LOGIN    Evil    NPC Dragocracy   230  1450535   761  43058   5
  lizard     (L) -------- Other   Monster          ---   ------  ----  -----  --
  nomad      (N) -------- Other   Monster          ---   ------  ----  -----  --
  pirate     (P) -------- Other   Monster          ---   ------  ----  -----  --

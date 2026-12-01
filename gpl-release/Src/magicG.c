@@ -730,7 +730,7 @@ go_spell(Spelltype spl_number, int maxpts)
     }
 
     /* now find out desired amount */
-    mvprintw(LINES - 3, 0, "Transmute how much %s? [%d] ",
+    mvprintw(LINES - 3, 0, "Transmute how much %s? [%ld] ",
 	     mtrls_info[i].lname, maxamt);
     amount = get_number(FALSE);
     if (no_input == TRUE) {

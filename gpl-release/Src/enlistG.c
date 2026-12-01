@@ -285,9 +285,9 @@ enlist_army(void)
 	     ainfo_list[choice].name);
     if (is_god == FALSE) {
       if (a_ismerc(choice)) {
-	printw("[10 - %d] ", max_numunit(ntn_ptr, city_ptr, choice, 0));
+	printw("[10 - %ld] ", max_numunit(ntn_ptr, city_ptr, choice, 0));
       } else {
-	printw("[max %d] ", max_numunit(ntn_ptr, city_ptr, choice, 0));
+	printw("[max %ld] ", max_numunit(ntn_ptr, city_ptr, choice, 0));
       }
     }
     clrtoeol();

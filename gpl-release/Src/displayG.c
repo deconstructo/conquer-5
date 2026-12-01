@@ -1159,19 +1159,19 @@ s_sideshow(int move_ind)
       }
     }
     if (conq_infomode) {
-      mvprintw(LINES - 7, 0, "food: %d",
+      mvprintw(LINES - 7, 0, "food: %ld",
 	       distort_vision(XREAL, YREAL,
 			      tofood(sct_ptr, country),
 			      sct_ptr->people));
-      mvprintw(LINES - 7, 10 + (COLS - 80) / 3, "wood: %d",
+      mvprintw(LINES - 7, 10 + (COLS - 80) / 3, "wood: %ld",
 	       distort_vision(XREAL, YREAL, towood(sct_ptr, country),
 			      sct_ptr->people));
     } else {
-      mvprintw(LINES - 8, COLS - SCREEN_RIGHT, "food:%5d",
+      mvprintw(LINES - 8, COLS - SCREEN_RIGHT, "food:%5ld",
 	       distort_vision(XREAL, YREAL,
 			      tofood(sct_ptr, country),
 			      sct_ptr->people));
-      mvprintw(LINES - 8, COLS - 9, "wood:%3d",
+      mvprintw(LINES - 8, COLS - 9, "wood:%3ld",
 	       distort_vision(XREAL, YREAL, towood(sct_ptr, country),
 			      sct_ptr->people));
     }
@@ -1188,7 +1188,7 @@ s_sideshow(int move_ind)
 	  mvprintw(LINES - 6,
 		   (conq_infomode ? (19 + (2 * (COLS - 80)) / 3) :
 		    (COLS - SCREEN_RIGHT)),
-		   "jewel: %*d", (conq_infomode ? 0 : 3),
+		   "jewel: %*ld", (conq_infomode ? 0 : 3),
 		   distort_vision(XREAL, YREAL,
 				  jewel_value(sct_ptr),
 				  sct_ptr->people));
@@ -1196,7 +1196,7 @@ s_sideshow(int move_ind)
 	  mvprintw(LINES - 6,
 		   (conq_infomode ? (19 + (2 * (COLS - 80)) / 3) :
 		    (COLS - SCREEN_RIGHT)),
-		   "metal: %*d", (conq_infomode ? 0 : 3),
+		   "metal: %*ld", (conq_infomode ? 0 : 3),
 		   distort_vision(XREAL, YREAL,
 				  metal_value(sct_ptr),
 				  sct_ptr->people));
@@ -1204,7 +1204,7 @@ s_sideshow(int move_ind)
 	  mvprintw(LINES - 6,
 		   (conq_infomode ? (19 + (2 * (COLS - 80)) / 3) :
 		    (COLS - SCREEN_RIGHT)),
-		   "magic: %*d", (conq_infomode ? 0 : 3),
+		   "magic: %*ld", (conq_infomode ? 0 : 3),
 		   distort_vision(XREAL, YREAL,
 				  magic_value(sct_ptr),
 				  sct_ptr->people));

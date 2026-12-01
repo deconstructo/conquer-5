@@ -1057,10 +1057,10 @@ sect_info(void)
 
     /* show supply center specifics */
     if (c1_ptr->i_people >= 0) {
-      mvprintw(line++, col_val, "Recruits: %ld",
+      mvprintw(line++, col_val, "Recruits: %d",
 	       c1_ptr->i_people);
     } else {
-      mvprintw(line++, col_val, "Build: %ld mths", - c1_ptr->i_people);
+      mvprintw(line++, col_val, "Build: %d mths", - c1_ptr->i_people);
     }
     count = r10_region(n1_ptr, c1_ptr, s1_ptr);
     mvprintw(line++, col_val, "Range: %d.%d",

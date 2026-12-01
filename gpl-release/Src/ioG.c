@@ -979,7 +979,7 @@ copyscreen(void)
 
   standout();
   SPRINTF(string, "Conquer %s.%d", VERSION, PATCHLEVEL);
-  mvprintw(3, COLS / 2 - (strlen(string) + 2) / 2, string);
+  mvaddstr(3, COLS / 2 - ((int) strlen(string) + 2) / 2, string);
   standend();
   mvaddstr(5, COLS / 2 - 27,
 	   "Copyright (c) 1992 by Edward M Barlow and Adam Bryant");

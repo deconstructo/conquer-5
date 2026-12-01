@@ -8,16 +8,16 @@ Reading data...done
                        Army Units     Navy and Cargo  Cvns & Cargo num num
  Nation     Owner    ld/mo/nrm  avg   # avg ar/peopl   # avg peopl Cty Itm
  ---------- -------- --------------  ---------------  ------------ --- ---
- aereol     yvain     9/ 0/  6   83   0   0  0/    0   0   0    0    1   0
- balkar     yvain    14/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
- calador    yvain    14/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
- droik      yvain    11/ 0/  9   83   0   0  0/    0   0   0    0    1   0
- eldreth    yvain    18/ 0/  6   83   0   0  0/    0   0   0    0    1   0
- findal     yvain     9/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
- grayleth   yvain    16/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
- horda      yvain    11/ 0/  9   83   0   0  0/    0   0   0    0    1   0
- lizard     yvain     0/ 0/ 40 1465   0   0  0/    0   0   0    0   20   0
- nomad      yvain     0/ 0/ 30  591   0   0  0/    0   0   0    0    0   0
- pirate     yvain     0/ 0/ 15  768  15   6  0/    0   0   0    0   15   0
- savage     yvain     0/24/ 16  641   0   0  0/    0   0   0    0    0   0
+ aereol     LOGIN     9/ 0/  6   83   0   0  0/    0   0   0    0    1   0
+ balkar     LOGIN    14/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
+ calador    LOGIN    14/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
+ droik      LOGIN    11/ 0/  9   83   0   0  0/    0   0   0    0    1   0
+ eldreth    LOGIN    18/ 0/  6   83   0   0  0/    0   0   0    0    1   0
+ findal     LOGIN     9/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
+ grayleth   LOGIN    16/ 0/ 12   83   0   0  0/    0   0   0    0    1   0
+ horda      LOGIN    11/ 0/  9   83   0   0  0/    0   0   0    0    1   0
+ lizard     LOGIN     0/ 0/ 40 1465   0   0  0/    0   0   0    0   20   0
+ nomad      LOGIN     0/ 0/ 30  591   0   0  0/    0   0   0    0    0   0
+ pirate     LOGIN     0/ 0/ 15  768  15   6  0/    0   0   0    0   15   0
+ savage     LOGIN     0/24/ 16  641   0   0  0/    0   0   0    0    0   0
 

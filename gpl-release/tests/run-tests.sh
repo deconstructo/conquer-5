@@ -110,8 +110,11 @@ t=1; while [ $t -le 5 ]; do
     fail "update $t exited with status $?"
   t=$((t + 1))
 done
-"$BIN/conqrun" -nc -I -d $CAMPAIGN 2>&1 | grep -v 'Last Update' > "$OUT/stats.txt"
-"$BIN/conquer" -nc -s -d $CAMPAIGN 2>&1 | grep -v 'Last Update' > "$OUT/scores.txt"
+# the owner column shows whoever ran the test: replace it with "LOGIN"
+OWNER=$(printf '%-8.8s' "$(id -un)")
+normalize() { grep -v 'Last Update' | sed "s/ $OWNER/ LOGIN   /g"; }
+"$BIN/conqrun" -nc -I -d $CAMPAIGN 2>&1 | normalize > "$OUT/stats.txt"
+"$BIN/conquer" -nc -s -d $CAMPAIGN 2>&1 | normalize > "$OUT/scores.txt"
 for n in 000 001 002 003 004 005; do
   cp "$DATA/$CAMPAIGN/news.$n" "$OUT/news.$n" 2>/dev/null || fail "news.$n missing"
 done

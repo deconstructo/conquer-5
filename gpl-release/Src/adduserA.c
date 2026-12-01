@@ -1071,7 +1071,7 @@ newlogin(int makenpcs)
     clrtoeol();
     standout();
     mvprintw(0, COLS / 2 - 12 - strlen(AU_name) / 2,
-	     "< Building Country %s >", AU_name, country);
+	     "< Building Country %s >", AU_name);
     standend();
     clrtoeol();
 
