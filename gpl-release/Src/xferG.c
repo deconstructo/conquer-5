@@ -60,7 +60,7 @@ sct2xfer(int slot, int xloc, int yloc)
   xfer_ptr->site_class = XFER_SECTOR;
   s1_ptr = &(sct[xloc][yloc]);
   dval = major_desg(s1_ptr->designation);
-  sprintf(xfer_ptr->description, "%s [%d,%d]",
+  SPRINTF(xfer_ptr->description, "%s [%d,%d]",
 	  (dval == MAJ_NONE) ? "Sector" : maj_dinfo[dval].name,
 	  xloc_relative(xloc), yloc_relative(yloc));
   xfer_ptr->xloc = xloc;
@@ -155,7 +155,7 @@ city2xfer(int slot, CITY_PTR c1_ptr)
   /* set the description */
   s1_ptr = &(sct[c1_ptr->xloc][c1_ptr->yloc]);
   dval = major_desg(s1_ptr->designation);
-  sprintf(xfer_ptr->description, "%s %s",
+  SPRINTF(xfer_ptr->description, "%s %s",
 	  maj_dinfo[dval].name, c1_ptr->name);
   xfer_ptr->xloc = c1_ptr->xloc;
   xfer_ptr->yloc = c1_ptr->yloc;
@@ -301,7 +301,7 @@ navy2xfer(int slot, NAVY_PTR n1_ptr)
   xfer_ptr = &(xfer_sites[slot]);
 
   /* set the description */
-  sprintf(xfer_ptr->description, "Naval Fleet %d", n1_ptr->navyid);
+  SPRINTF(xfer_ptr->description, "Naval Fleet %d", n1_ptr->navyid);
   xfer_ptr->xloc = n1_ptr->xloc;
   xfer_ptr->yloc = n1_ptr->yloc;
 
@@ -425,7 +425,7 @@ cvn2xfer(int slot, CVN_PTR v1_ptr)
   xfer_ptr = &(xfer_sites[slot]);
 
   /* set the description */
-  sprintf(xfer_ptr->description, "Caravan %d", v1_ptr->cvnid);
+  SPRINTF(xfer_ptr->description, "Caravan %d", v1_ptr->cvnid);
   xfer_ptr->xloc = v1_ptr->xloc;
   xfer_ptr->yloc = v1_ptr->yloc;
 
@@ -927,7 +927,7 @@ xfer_xfer(int all_over)
     if (!xfer_unlimited(xfer_direction, xfer_selection) &&
 	(army_load(a1_ptr) >
 	 xfer_space(xfer_direction, xfer_selection))) {
-      strcpy(xfer_error, "That army does not fit onboard");
+      STRCPY(xfer_error, "That army does not fit onboard");
       return;
     }
 
@@ -953,11 +953,11 @@ xfer_xfer(int all_over)
 		     dstatus_number != DIP_ALLIED) {
 	    /* how about from here? */
 	    if (!a_assault(ARMY_TYPE)) {
-	      strcpy(xfer_error,
+	      STRCPY(xfer_error,
 		     "That unit may not disembark in someone else's land");
 	      return;
 	    } else if (ntn_ptr->dstatus[sown] % dstatus_number < DIP_WAR) {
-	      strcpy(xfer_error,
+	      STRCPY(xfer_error,
 		     "You must declare war before invading another nation");
 	      return;
 	    }
@@ -1093,7 +1093,7 @@ xfer_xfer(int all_over)
       } else {
 
 	/* can't board this ship */
-	strcpy(xfer_error, "This unit must be lead onto the ship");
+	STRCPY(xfer_error, "This unit must be lead onto the ship");
 	return;
 
       }
@@ -1117,7 +1117,7 @@ xfer_xfer(int all_over)
     if (!xfer_unlimited(xfer_direction, xfer_selection) &&
 	(cvn_load(v1_ptr) >
 	 xfer_space(xfer_direction, xfer_selection))) {
-      strcpy(xfer_error, "That caravan does not fit onboard");
+      STRCPY(xfer_error, "That caravan does not fit onboard");
       return;
     }
 
@@ -1247,7 +1247,7 @@ xfer_xfer(int all_over)
 
     /* check */
     if (value <= 0) {
-      strcpy(xfer_error, "You may not transfer any more crew");
+      STRCPY(xfer_error, "You may not transfer any more crew");
       return;
     }
 
@@ -1281,7 +1281,7 @@ xfer_xfer(int all_over)
 
     /* check */
     if (value <= 0) {
-      strcpy(xfer_error, "You may not transfer any more civilians");
+      STRCPY(xfer_error, "You may not transfer any more civilians");
       return;
     }
 
@@ -1325,7 +1325,7 @@ xfer_xfer(int all_over)
 
     /* check */
     if (value <= 0) {
-      strcpy(xfer_error, "You may not transfer any more of that raw material");
+      STRCPY(xfer_error, "You may not transfer any more of that raw material");
       return;
     }
 
@@ -1540,7 +1540,7 @@ xfer_assign(void)
     if (value == 0) {
       errormsg("You may only set some amount greater than zero");
     } else if ((value % xfer_civ_units) != 0) {
-      sprintf(string, "That was not divisible by %ld", xfer_civ_units);
+      SPRINTF(string, "That was not divisible by %ld", xfer_civ_units);
       errormsg(string);
     } else {
       xfer_xchanges[MTRLS_NUMBER] = value;
@@ -1556,7 +1556,7 @@ xfer_assign(void)
     if (value == 0) {
       errormsg("You may only set some amount greater than zero");
     } else if ((value % xfer_crew_units) != 0) {
-      sprintf(string, "That was not divisible by %ld", xfer_crew_units);
+      SPRINTF(string, "That was not divisible by %ld", xfer_crew_units);
       errormsg(string);
     } else {
       xfer_xchanges[MTRLS_NUMBER + 1] = value;
@@ -1650,7 +1650,7 @@ xfer_help(void)
 
 /* XFER_CAPSTR -- Build the capacity information into the string */
 static void
-xfer_capstr(int slot, int select_num, char *out_str)
+xfer_capstr(int slot, int select_num, char *out_str, size_t out_len)
 {
   long lval;
 
@@ -1664,25 +1664,25 @@ xfer_capstr(int slot, int select_num, char *out_str)
 
   /* check for unlimited entries */
   if (xfer_unlimited(slot, select_num)) {
-    strcpy(out_str, "unlimited");
+    cq_strlcpy(out_str, "unlimited", out_len);
     return;
   }
 
   /* now figure out what item is in use */
   if (select_num == xf_min_army) {
     lval = xfer_space(slot, select_num);
-    sprintf(out_str, "%ld %s", lval, (lval != 1) ? "men" : "man");
+    snprintf(out_str, out_len, "%ld %s", lval, (lval != 1) ? "men" : "man");
   } else if (select_num == xf_sel_cvn) {
     lval = xfer_space(slot, select_num);
-    sprintf(out_str, "%ld %s", lval, (lval != 1) ? "wagons" : "wagon");
+    snprintf(out_str, out_len, "%ld %s", lval, (lval != 1) ? "wagons" : "wagon");
   } else {
-    sprintf(out_str, "%ld", xfer_space(slot, select_num));
+    snprintf(out_str, out_len, "%ld", xfer_space(slot, select_num));
   }
 }
 
 /* XFER_STOSTR -- Build the storage information into the string */
 static void
-xfer_stostr(int slot, int select_num, char *out_str)
+xfer_stostr(int slot, int select_num, char *out_str, size_t out_len)
 {
   ARMY_PTR a1_ptr;
   CVN_PTR v1_ptr;
@@ -1698,31 +1698,31 @@ xfer_stostr(int slot, int select_num, char *out_str)
   if (select_num >= xf_min_army) {
     if ((a1_ptr = xfer_armyptr(slot, select_num)) != NULL) {
       if (a_isnormal(a1_ptr->unittype)) {
-	sprintf(out_str, "%s %d",
+	snprintf(out_str, out_len, "%s %d",
 		ainfo_list[a1_ptr->unittype].sname,
 		a1_ptr->armyid);
       } else {
-	sprintf(out_str, "%s %d", ainfo_list[a1_ptr->unittype].name,
+	snprintf(out_str, out_len, "%s %d", ainfo_list[a1_ptr->unittype].name,
 		a1_ptr->armyid);
       }
     }
   } else if (select_num == xf_sel_cvn) {
     if ((v1_ptr = xfer_cvnptr(slot)) != NULL) {
-      sprintf(out_str, "caravan %d", v1_ptr->cvnid);
+      snprintf(out_str, out_len, "caravan %d", v1_ptr->cvnid);
     }
   } else if (select_num == xf_sel_civ) {
-    sprintf(out_str, "%ld", xfer_sites[slot].civies);
+    snprintf(out_str, out_len, "%ld", xfer_sites[slot].civies);
   } else if (select_num == xf_sel_crew) {
-    sprintf(out_str, "%ld", xfer_sites[slot].crews);
+    snprintf(out_str, out_len, "%ld", xfer_sites[slot].crews);
   } else {
-    sprintf(out_str, "%.0f",
+    snprintf(out_str, out_len, "%.0f",
 	    (double) xfer_sites[slot].mtrls[select_num]);
   }
 }
 
 /* XFER_MIDSTR -- Build up the middle string */
 static void
-xfer_midstr(int select_num, char *out_str)
+xfer_midstr(int select_num, char *out_str, size_t out_len)
 {
   ARMY_PTR a1_ptr;
   CVN_PTR v1_ptr;
@@ -1739,22 +1739,22 @@ xfer_midstr(int select_num, char *out_str)
     if ((a1_ptr = xfer_armyptr(xfer_direction ^ 1,
 			       select_num)) != NULL) {
       lval = army_load(a1_ptr);
-      sprintf(out_str, "%ld %s", lval, (lval != 1) ? "men" : "man");
+      snprintf(out_str, out_len, "%ld %s", lval, (lval != 1) ? "men" : "man");
     }
   } else if (select_num == xf_sel_cvn) {
     if ((v1_ptr = xfer_cvnptr(xfer_direction ^ 1)) != NULL) {
       lval = cvn_load(v1_ptr);
-      sprintf(out_str, "%ld %s", lval, (lval != 1) ? "wagons" : "wagon");
+      snprintf(out_str, out_len, "%ld %s", lval, (lval != 1) ? "wagons" : "wagon");
     }
   } else if (select_num == xf_sel_civ) {
     /* just show the transfer amount */
-    sprintf(out_str, "%ld", xfer_xchanges[MTRLS_NUMBER]);
+    snprintf(out_str, out_len, "%ld", xfer_xchanges[MTRLS_NUMBER]);
   } else if (select_num == xf_sel_crew) {
     /* just show the transfer amount */
-    sprintf(out_str, "%ld", xfer_xchanges[MTRLS_NUMBER + 1]);
+    snprintf(out_str, out_len, "%ld", xfer_xchanges[MTRLS_NUMBER + 1]);
   } else {
     /* just show the transfer amounts */
-    sprintf(out_str, "%ld", xfer_xchanges[select_num]);
+    snprintf(out_str, out_len, "%ld", xfer_xchanges[select_num]);
   }
 }
 
@@ -1767,6 +1767,10 @@ xfer_show(void)
 
   /* calculate the width of the information squares */
   width = (COLS - (XF_INDENT + XF_SPACING)) / 5;
+
+  /* the column strings are built in LINELTH buffers */
+  if (width > LINELTH / 2) width = LINELTH / 2;
+  if (width < 1) width = 1;
 
   /* start with the bottom title */
   errorbar("Transfer Mode", "Hit '?' for Bindings");
@@ -1812,9 +1816,9 @@ xfer_show(void)
     bpt = xloc + (3 * width + 1) / 2 + 2;
 
     /* build the items */
-    strcpy((i == 0) ? astr : bstr, "Capacity");
+    cq_strlcpy((i == 0) ? astr : bstr, "Capacity", LINELTH);
     apt -= strlen(astr) / 2;
-    strcpy((i == 0) ? bstr : astr, "Storage");
+    cq_strlcpy((i == 0) ? bstr : astr, "Storage", LINELTH);
     bpt -= strlen(bstr) / 2;
 
     /* now position */
@@ -1836,7 +1840,7 @@ xfer_show(void)
 
   /* provide the title of the amount column */
   xloc = XF_INDENT + (5 * width + 1) / 2 + 4;
-  strcpy(astr, "Amounts");
+  STRCPY(astr, "Amounts");
   xloc -= strlen(astr) / 2;
   mvaddstr(yloc + 1, xloc, astr);
 
@@ -1846,21 +1850,22 @@ xfer_show(void)
 
     /* Build up the strings for the first site */
     xloc = XF_INDENT;
-    xfer_capstr(0, i, astr);
-    xfer_stostr(0, i, bstr);
+    xfer_capstr(0, i, astr, sizeof(astr));
+    xfer_stostr(0, i, bstr, sizeof(bstr));
     mvprintw(yloc, xloc, "|%*s|%*s|",
 	     width, astr, width, bstr);
 
     /* now build up the middle string */
     xloc += (2 * width + 3);
-    xfer_midstr(i, astr);
-    apt = (width - strlen(astr) + 1) / 2;
+    xfer_midstr(i, astr, sizeof(astr));
+    apt = (width - (int) strlen(astr) + 1) / 2;
     if (apt < 0) apt = 0;
+    if (apt > width) apt = width;
     if (i == xfer_selection) {
-      sprintf(bstr, "%c%*s%-*s%c",
+      SPRINTF(bstr, "%c%*s%-*.*s%c",
 	      xfer_indicator[xfer_direction],
 	      apt, "",
-	      width - apt, astr,
+	      width - apt, width - apt, astr,
 	      xfer_indicator[xfer_direction]);
       standout();
       mvaddstr(yloc, xloc, bstr);
@@ -1871,8 +1876,8 @@ xfer_show(void)
 
     /* now conclude with the second site */
     xloc += (width + 2);
-    xfer_capstr(1, i, bstr);
-    xfer_stostr(1, i, astr);
+    xfer_capstr(1, i, bstr, sizeof(bstr));
+    xfer_stostr(1, i, astr, sizeof(astr));
     mvprintw(yloc++, xloc, "|%*s|%*s|",
 	     width, astr, width, bstr);
 

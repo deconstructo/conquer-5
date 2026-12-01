@@ -127,7 +127,7 @@ desg_ok(int x, int y, int dtype, int verbal)
   if (sptr->altitude == ELE_WATER) {
     if (dtype != MAJ_BRIDGE) {
       if (verbal) {
-	sprintf(string, "You may not build a %s underwater",
+	SPRINTF(string, "You may not build a %s underwater",
 		maj_dinfo[dtype].name);
 	errormsg(string);
       }
@@ -336,7 +336,7 @@ desg_ok(int x, int y, int dtype, int verbal)
     for (count = 0; count < MTRLS_NUMBER; count++) {
       if (ITEMT_MTRLS[count] < cost_ptr->mtrls[count]) {
 	if (verbal) {
-	  sprintf(string, "You do not have %.0f %s available\n",
+	  SPRINTF(string, "You do not have %.0f %s available\n",
 		  (double) cost_ptr->mtrls[count],
 		  mtrls_info[count].lname);
 	  errormsg(string);
@@ -602,7 +602,7 @@ mindesg_ok(int x, int y, int mdtype, int verbal)
     for (i = 0; i < MTRLS_NUMBER; i++) {
       if (cost_ptr->mtrls[i] > item_tptr->mtrls[i]) {
 	if (verbal) {
-	  sprintf(string, "You do not have %.0f %s available",
+	  SPRINTF(string, "You do not have %.0f %s available",
 		  (double) cost_ptr->mtrls[i],
 		  mtrls_info[i].lname);
 	  errormsg(string);

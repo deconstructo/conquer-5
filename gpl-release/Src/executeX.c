@@ -61,7 +61,7 @@ exec_army(void)
 
     /* verify army */
     if (army_ptr == NULL) {
-      sprintf(string, "Error(%s): Cmd #%d, Army #%d does not exist",
+      SPRINTF(string, "Error(%s): Cmd #%d, Army #%d does not exist",
 	      exe_ntnname, cmdnum, idnum);
       errormsg(string);
       return;
@@ -73,7 +73,7 @@ exec_army(void)
   case EX_ARMYLOC:
     /* set the army location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): A_LOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): A_LOC, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -85,7 +85,7 @@ exec_army(void)
   case EX_ARMYOLOC:
     /* set the army location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): A_OLOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): A_OLOC, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -96,7 +96,7 @@ exec_army(void)
   case EX_ARMYTYPE:
     /* change the army type */
     if (ival1 < 0 || ival1 >= num_armytypes) {
-      sprintf(string, "Error(%s): A_TYPE, type %d invalid",
+      SPRINTF(string, "Error(%s): A_TYPE, type %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -110,7 +110,7 @@ exec_army(void)
   case EX_ARMYMOVE:
     /* change a units movement */
     if (ival1 < 0 || ival1 > 200) {
-      sprintf(string, "Error(%s): A_MOVE, movement of %d invalid",
+      SPRINTF(string, "Error(%s): A_MOVE, movement of %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -122,15 +122,15 @@ exec_army(void)
     if (ival1 == EMPTY_HOLD) {
       ARMY_LEAD = EMPTY_HOLD;
     } else if (ARMY_ID == ival1) {
-      sprintf(string, "Error(%s): A_LEAD, lead value %d equals id of unit",
+      SPRINTF(string, "Error(%s): A_LEAD, lead value %d equals id of unit",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if ((army_tptr = armybynum(ival1)) == NULL) {
-      sprintf(string, "Error(%s): A_LEAD, unit %d non-existant",
+      SPRINTF(string, "Error(%s): A_LEAD, unit %d non-existant",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (!a_isleader(ARMYT_TYPE)) {
-      sprintf(string, "Error(%s): A_LEAD, unit %d not a leader",
+      SPRINTF(string, "Error(%s): A_LEAD, unit %d not a leader",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -140,7 +140,7 @@ exec_army(void)
   case EX_ARMYSIZE:
     /* set the unit size */
     if (lval1 < 0) {
-      sprintf(string, "Error(%s): A_SIZE, size %ld invalid",
+      SPRINTF(string, "Error(%s): A_SIZE, size %ld invalid",
 	      exe_ntnname, lval1);
       errormsg(string);
     } else {
@@ -150,11 +150,11 @@ exec_army(void)
   case EX_ARMYID:
     /* change a unit id number */
     if (ival1 < 0 || ival1 > MAX_IDTYPE || ival1 == EMPTY_HOLD) {
-      sprintf(string, "Error(%s): A_ID, id number %d invalid",
+      SPRINTF(string, "Error(%s): A_ID, id number %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (armybynum(ival1) != NULL) {
-      sprintf(string, "Error(%s): A_ID, id number %d already in use",
+      SPRINTF(string, "Error(%s): A_ID, id number %d already in use",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -165,7 +165,7 @@ exec_army(void)
   case EX_ARMYSPLY:
     /* set the army supply */
     if (ival1 < 0 || ival1 > MAXSUPPLIES) {
-      sprintf(string, "Error(%s): A_SPLY, supply value %d invalid",
+      SPRINTF(string, "Error(%s): A_SPLY, supply value %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -175,7 +175,7 @@ exec_army(void)
   case EX_ARMYSPTS:
     /* set the army spell points */
     if (ival1 < 0 || ival1 > 200) {
-      sprintf(string, "Error(%s): A_SPTS, spell points %d really big",
+      SPRINTF(string, "Error(%s): A_SPTS, spell points %d really big",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -185,7 +185,7 @@ exec_army(void)
   case EX_ARMYEFF:
     /* set the army efficiency */
     if (ival1 < 0 || ival1 > ARMY_MAXEFF + 5) {
-      sprintf(string, "Error(%s): A_EFF, efficiency %d > %d",
+      SPRINTF(string, "Error(%s): A_EFF, efficiency %d > %d",
 	      exe_ntnname, ival1, ARMY_MAXEFF + 5);
       errormsg(string);
     } else {
@@ -195,7 +195,7 @@ exec_army(void)
   case EX_ARMYMAXEFF:
     /* set the army maximum efficiency */
     if (ival1 < 0 || ival1 > 200) {
-      sprintf(string, "Error(%s): A_EFF, max efficiency %d quite amazing",
+      SPRINTF(string, "Error(%s): A_EFF, max efficiency %d quite amazing",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -205,19 +205,19 @@ exec_army(void)
   case EX_ARMYCREATE:
     /* build a new army unit */
     if (ival1 < 0 || ival1 >= num_armytypes) {
-      sprintf(string, "Error(%s): A_CREATE, unit type %d invalid",
+      SPRINTF(string, "Error(%s): A_CREATE, unit type %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
       army_ptr = crt_army(ival1);
       if (idnum != ARMY_ID) {
 	if (armybynum(idnum) != NULL) {
-	  sprintf(string, "Error(%s): A_CREATE, id %d != %d",
+	  SPRINTF(string, "Error(%s): A_CREATE, id %d != %d",
 		  exe_ntnname, idnum, ARMY_ID);
 	  errormsg(string);
 	} else {
 #ifdef NOT_DONE
-	  sprintf(string, "Warning(%s): A_CREATE, id %d != %d (fixed)",
+	  SPRINTF(string, "Warning(%s): A_CREATE, id %d != %d (fixed)",
 		  exe_ntnname, idnum, ARMY_ID);
 	  errormsg(string);
 #endif /* NOT_DONE */
@@ -245,7 +245,7 @@ exec_army(void)
     break;
   default:
     /* uh oh! */
-    sprintf(string, "Error(%s): unknown army command #%d",
+    SPRINTF(string, "Error(%s): unknown army command #%d",
 	    exe_ntnname, cmdnum);
     errormsg(string);
     break;
@@ -264,7 +264,7 @@ exec_navy(void)
 
     /* verify navy */
     if (navy_ptr == NULL) {
-      sprintf(string, "Error(%s): Cmd #%d, Navy #%d does not exist",
+      SPRINTF(string, "Error(%s): Cmd #%d, Navy #%d does not exist",
 	      exe_ntnname, cmdnum, idnum);
       errormsg(string);
       return;
@@ -276,7 +276,7 @@ exec_navy(void)
   case EX_NAVYLOC:
     /* set the navy location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): N_LOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): N_LOC, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -287,7 +287,7 @@ exec_navy(void)
   case EX_NAVYOLOC:
     /* set the navy location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): N_OLOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): N_OLOC, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -298,11 +298,11 @@ exec_navy(void)
   case EX_NAVYSHIP:
     /* adjust the warship configuration */
     if (ival1 < 0 || ival1 >= NSHP_NUMBER) {
-      sprintf(string, "Error(%s): N_SHIP, ship class %d invalid",
+      SPRINTF(string, "Error(%s): N_SHIP, ship class %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (ival2 < 0 || ival2 >= 1<<16) {
-      sprintf(string, "Error(%s): N_SHIP, ship value %d invalid",
+      SPRINTF(string, "Error(%s): N_SHIP, ship value %d invalid",
 	      exe_ntnname, ival2);
       errormsg(string);
     } else {
@@ -316,7 +316,7 @@ exec_navy(void)
   case EX_NAVYMOVE:
     /* change the movement */
     if (ival1 < 0 || ival1 > 200) {
-      sprintf(string, "Error(%s): N_MOVE, movement of %d invalid",
+      SPRINTF(string, "Error(%s): N_MOVE, movement of %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -326,11 +326,11 @@ exec_navy(void)
   case EX_NAVYID:
     /* change a unit id number */
     if (ival1 < 0 || ival1 > MAX_IDTYPE) {
-      sprintf(string, "Error(%s): N_ID, id number %d invalid",
+      SPRINTF(string, "Error(%s): N_ID, id number %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (navybynum(ival1) != NULL) {
-      sprintf(string, "Error(%s): N_ID, id number %d already in use",
+      SPRINTF(string, "Error(%s): N_ID, id number %d already in use",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -341,7 +341,7 @@ exec_navy(void)
   case EX_NAVYCREW:
     /* fix the crew for the navy */
     if (ival1 < 0 || ival1 > 100) {
-      sprintf(string, "Error(%s): N_CREW percentage %d out of range",
+      SPRINTF(string, "Error(%s): N_CREW percentage %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -351,7 +351,7 @@ exec_navy(void)
   case EX_NAVYPEOP:
     /* adjust number of people carried per hold */
     if (ival1 < 0 || ival1 > 255) {
-      sprintf(string, "Error(%s): N_PEOP value %d out of range",
+      SPRINTF(string, "Error(%s): N_PEOP value %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -362,11 +362,11 @@ exec_navy(void)
     /* adjust raw materials */
     ival1 = (int) dval1;
     if ((ival1 < 0) || (ival1 >= MTRLS_NUMBER)) {
-      sprintf(string, "Error(%s): N_MTRLS, invalid material type %d",
+      SPRINTF(string, "Error(%s): N_MTRLS, invalid material type %d",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (dval2 < (itemtype) 0) {
-      sprintf(string, "Error(%s): N_MTRLS, negative %s value",
+      SPRINTF(string, "Error(%s): N_MTRLS, negative %s value",
 	      exe_ntnname, mtrls_info[ival1].name);
       errormsg(string);
     } else {
@@ -376,7 +376,7 @@ exec_navy(void)
   case EX_NAVYSPLY:
     /* set the navy supply */
     if (ival1 < 0 || ival1 > MAXSUPPLIES * 4) {
-      sprintf(string, "Error(%s): N_SPLY, supply value %d invalid",
+      SPRINTF(string, "Error(%s): N_SPLY, supply value %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -387,7 +387,7 @@ exec_navy(void)
     /* change the army unit being carried */
     if ((ival1 != EMPTY_HOLD) &&
 	(armybynum(ival1) == NULL)) {
-      sprintf(string, "Error(%s): N_ARMY, army unit %d non-existent",
+      SPRINTF(string, "Error(%s): N_ARMY, army unit %d non-existent",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -398,7 +398,7 @@ exec_navy(void)
     /* change the army unit being carried */
     if ((ival1 != EMPTY_HOLD) &&
 	(cvnbynum(ival1) == NULL)) {
-      sprintf(string, "Error(%s): N_CVN, navy unit %d non-existent",
+      SPRINTF(string, "Error(%s): N_CVN, navy unit %d non-existent",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -408,11 +408,11 @@ exec_navy(void)
   case EX_NAVYEFF:
     /* change the efficiency */
     if ((ival1 < 0) || (ival1 > 100)) {
-      sprintf(string, "Error(%s): N_EFF, efficiency %d overly impressive",
+      SPRINTF(string, "Error(%s): N_EFF, efficiency %d overly impressive",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if ((ival2 < 0) || (ival2 >= NSHP_NUMBER)) {
-      sprintf(string, "Error(%s): N_EFF, no ship class %d",
+      SPRINTF(string, "Error(%s): N_EFF, no ship class %d",
 	      exe_ntnname, ival2);
       errormsg(string);
     } else {
@@ -424,11 +424,11 @@ exec_navy(void)
     navy_ptr = crt_navy();
     if (idnum != NAVY_ID) {
       if (navybynum(idnum) != NULL) {
-	sprintf(string, "Error(%s): N_CREATE, id %d != %d",
+	SPRINTF(string, "Error(%s): N_CREATE, id %d != %d",
 		exe_ntnname, idnum, NAVY_ID);
 	errormsg(string);
       } else {
-	sprintf(string, "Warning(%s): N_CREATE, id %d != %d (fixed)",
+	SPRINTF(string, "Warning(%s): N_CREATE, id %d != %d (fixed)",
 		exe_ntnname, idnum, NAVY_ID);
 	errormsg(string);
 	NAVY_ID = idnum;
@@ -439,7 +439,7 @@ exec_navy(void)
   case EX_NAVYDESTROY:
     /* remove a unit */
     if (navybynum(idnum) == NULL) {
-      sprintf(string, "Error(%s): N_DESTROY, unit #%d non-existent",
+      SPRINTF(string, "Error(%s): N_DESTROY, unit #%d non-existent",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -449,7 +449,7 @@ exec_navy(void)
     break;
   default:
     /* uh oh! */
-    sprintf(string, "Error(%s): unknown navy command #%d",
+    SPRINTF(string, "Error(%s): unknown navy command #%d",
 	    exe_ntnname, cmdnum);
     errormsg(string);
     break;
@@ -468,7 +468,7 @@ exec_cvn(void)
 
     /* verify caravan */
     if (cvn_ptr == NULL) {
-      sprintf(string, "Error(%s): Cmd #%d, Caravan #%d does not exist",
+      SPRINTF(string, "Error(%s): Cmd #%d, Caravan #%d does not exist",
 	      exe_ntnname, cmdnum, idnum);
       errormsg(string);
       return;
@@ -480,7 +480,7 @@ exec_cvn(void)
   case EX_CVNLOC:
     /* set the caravan location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): V_LOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): V_LOC, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -491,7 +491,7 @@ exec_cvn(void)
   case EX_CVNOLOC:
     /* set the caravan location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): V_OLOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): V_OLOC, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -502,7 +502,7 @@ exec_cvn(void)
   case EX_CVNSIZE:
     /* adjust the size of the caravan */
     if (ival1 < 0 || ival1 > 255) {
-      sprintf(string, "Error(%s): V_SIZE, size %d out of range",
+      SPRINTF(string, "Error(%s): V_SIZE, size %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -516,7 +516,7 @@ exec_cvn(void)
   case EX_CVNMOVE:
     /* change the movement */
     if (ival1 < 0 || ival1 > 200) {
-      sprintf(string, "Error(%s): V_MOVE, movement of %d invalid",
+      SPRINTF(string, "Error(%s): V_MOVE, movement of %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -526,11 +526,11 @@ exec_cvn(void)
   case EX_CVNID:
     /* change a unit id number */
     if (ival1 < 0 || ival1 > MAX_IDTYPE) {
-      sprintf(string, "Error(%s): V_ID, id number %d invalid",
+      SPRINTF(string, "Error(%s): V_ID, id number %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (cvnbynum(ival1) != NULL) {
-      sprintf(string, "Error(%s): V_ID, id number %d already in use",
+      SPRINTF(string, "Error(%s): V_ID, id number %d already in use",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -541,7 +541,7 @@ exec_cvn(void)
   case EX_CVNCREW:
     /* fix the crew for the caravan */
     if (ival1 < 0 || ival1 > 100) {
-      sprintf(string, "Error(%s): V_CREW percentage %d out of range",
+      SPRINTF(string, "Error(%s): V_CREW percentage %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -551,7 +551,7 @@ exec_cvn(void)
   case EX_CVNPEOP:
     /* adjust number of people carried per hold */
     if (ival1 < 0 || ival1 > 255) {
-      sprintf(string, "Error(%s): V_PEOP value %d out of range",
+      SPRINTF(string, "Error(%s): V_PEOP value %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -562,11 +562,11 @@ exec_cvn(void)
     /* adjust raw materials */
     ival1 = (int) dval1;
     if ((ival1 < 0) || (ival1 >= MTRLS_NUMBER)) {
-      sprintf(string, "Error(%s): V_MTRLS, invalid material type %d",
+      SPRINTF(string, "Error(%s): V_MTRLS, invalid material type %d",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (dval2 < (itemtype) 0) {
-      sprintf(string, "Error(%s): V_MTRLS, negative %s value",
+      SPRINTF(string, "Error(%s): V_MTRLS, negative %s value",
 	      exe_ntnname, mtrls_info[ival1].name);
       errormsg(string);
     } else {
@@ -576,7 +576,7 @@ exec_cvn(void)
   case EX_CVNSPLY:
     /* set the caravan supply */
     if (ival1 < 0 || ival1 > MAXSUPPLIES * 2) {
-      sprintf(string, "Error(%s): V_SPLY, supply value %d invalid",
+      SPRINTF(string, "Error(%s): V_SPLY, supply value %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -586,7 +586,7 @@ exec_cvn(void)
   case EX_CVNEFF:
     /* set the caravan efficiency */
     if (ival1 < 0 || ival1 > 100) {
-      sprintf(string, "Error(%s): V_EFF, efficiency value %d invalid",
+      SPRINTF(string, "Error(%s): V_EFF, efficiency value %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -598,11 +598,11 @@ exec_cvn(void)
     cvn_ptr = crt_cvn();
     if (idnum != CVN_ID) {
       if (cvnbynum(idnum) != NULL) {
-	sprintf(string, "Error(%s): V_CREATE, id %d != %d",
+	SPRINTF(string, "Error(%s): V_CREATE, id %d != %d",
 		exe_ntnname, idnum, CVN_ID);
 	errormsg(string);
       } else {
-	sprintf(string, "Warning: V_CREATE, id %d != %d (fixed)",
+	SPRINTF(string, "Warning: V_CREATE, id %d != %d (fixed)",
 		idnum, CVN_ID);
 	errormsg(string);
 	CVN_ID = idnum;
@@ -613,7 +613,7 @@ exec_cvn(void)
   case EX_CVNDESTROY:
     /* remove a unit */
     if (cvnbynum(idnum) == NULL) {
-      sprintf(string, "Error(%s): V_DESTROY, unit #%d non-existent",
+      SPRINTF(string, "Error(%s): V_DESTROY, unit #%d non-existent",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -623,7 +623,7 @@ exec_cvn(void)
     break;
   default:
     /* uh oh! */
-    sprintf(string, "Error(%s): unknown caravan command #%d",
+    SPRINTF(string, "Error(%s): unknown caravan command #%d",
 	    exe_ntnname, cmdnum);
     errormsg(string);
     break;
@@ -643,7 +643,7 @@ exec_city(void)
 
     /* verify city */
     if (city_ptr == NULL) {
-      sprintf(string, "Error(%s): Cmd #%d, City %s does not exist",
+      SPRINTF(string, "Error(%s): Cmd #%d, City %s does not exist",
 	      exe_ntnname, cmdnum, str1);
       errormsg(string);
       return;
@@ -655,7 +655,7 @@ exec_city(void)
   case EX_CITYLOC:
     /* set the city location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): C_LOC [%s], location %d, %d off map",
+      SPRINTF(string, "Error(%s): C_LOC [%s], location %d, %d off map",
 	      exe_ntnname, CITY_NAME, ival1, ival2);
       errormsg(string);
     } else {
@@ -666,23 +666,23 @@ exec_city(void)
   case EX_CITYNAME:
     /* change the name */
     if (strlen(str2) == 0) {
-      sprintf(string, "Error(%s): C_NAME, no name specified",
+      SPRINTF(string, "Error(%s): C_NAME, no name specified",
 	      exe_ntnname);
       errormsg(string);
     } else if ((citybyname(str2) != NULL) &&
 	       (citybyname(str2) != city_ptr)) {
-      sprintf(string, "Error(%s): C_NAME, name %s already in use",
+      SPRINTF(string, "Error(%s): C_NAME, name %s already in use",
 	      exe_ntnname, str2);
       errormsg(string);
     } else {
-      strcpy(CITY_NAME, str2);
+      STRCPY(CITY_NAME, str2);
       city_sort();
     }
     break;
   case EX_CITYPEOP:
     /* adjust number of people in the city */
     if (ival1 < -50) {
-      sprintf(string, "Error(%s): C_PEOP [%s] value %d out of range",
+      SPRINTF(string, "Error(%s): C_PEOP [%s] value %d out of range",
 	      exe_ntnname, CITY_NAME, ival1);
       errormsg(string);
     } else {
@@ -692,7 +692,7 @@ exec_city(void)
   case EX_CITYWEIGHT:
     /* adjust distribution weighting */
     if ((ival1 < 0) || (ival1 > 255)) {
-      sprintf(string, "Error(%s): C_WEIGHT [%s] value %d out of range",
+      SPRINTF(string, "Error(%s): C_WEIGHT [%s] value %d out of range",
 	      exe_ntnname, CITY_NAME, ival1);
       errormsg(string);
     } else {
@@ -703,12 +703,12 @@ exec_city(void)
   case EX_CITYMTRLS:
     /* adjust raw materials */
     if ((idnum < 0) || (idnum >= MTRLS_NUMBER)) {
-      sprintf(string, "Error(%s): C_MTRLS [%s], invalid material type %d",
+      SPRINTF(string, "Error(%s): C_MTRLS [%s], invalid material type %d",
 	      exe_ntnname, CITY_NAME, ival1);
       errormsg(string);
     } else if ((idnum != MTRLS_TALONS) &&
 	       (dval1 < (itemtype) 0)) {
-      sprintf(string, "Error(%s): C_MTRLS [%s], negative %s value",
+      SPRINTF(string, "Error(%s): C_MTRLS [%s], negative %s value",
 	      exe_ntnname, CITY_NAME, mtrls_info[idnum].name);
       errormsg(string);
     } else {
@@ -722,12 +722,12 @@ exec_city(void)
   case EX_CITYIMTRLS:
     /* adjust incremental raw materials */
     if ((idnum < 0) || (idnum >= MTRLS_NUMBER)) {
-      sprintf(string, "Error(%s): C_MTRLS [%s], invalid material type %d",
+      SPRINTF(string, "Error(%s): C_MTRLS [%s], invalid material type %d",
 	      exe_ntnname, CITY_NAME, ival1);
       errormsg(string);
     } else if ((idnum != MTRLS_TALONS) &&
 	       (dval1 < (itemtype) 0)) {
-      sprintf(string, "Error(%s): C_MTRLS [%s], negative %s value",
+      SPRINTF(string, "Error(%s): C_MTRLS [%s], negative %s value",
 	      exe_ntnname, CITY_NAME, mtrls_info[idnum].name);
       errormsg(string);
     } else {
@@ -737,7 +737,7 @@ exec_city(void)
   case EX_CITYFORT:
     /* adjust the city fortification */
     if (ival1 < 0 || ival1 > MAXFORTVAL) {
-      sprintf(string, "Error(%s), C_FORT [%s], fort value %d out of range",
+      SPRINTF(string, "Error(%s), C_FORT [%s], fort value %d out of range",
 	      exe_ntnname, CITY_NAME, ival1);
       errormsg(string);
     } else {
@@ -747,7 +747,7 @@ exec_city(void)
   case EX_CITYCREATE:
     /* build a new city unit */
     if (citybyname(str1) != NULL) {
-      sprintf(string, "Error(%s): C_CREATE, name of %s in use",
+      SPRINTF(string, "Error(%s): C_CREATE, name of %s in use",
 	      exe_ntnname, str1);
       errormsg(string);
     } else {
@@ -762,7 +762,7 @@ exec_city(void)
     break;
   default:
     /* uh oh! */
-    sprintf(string, "Error(%s): unknown city command #%d",
+    SPRINTF(string, "Error(%s): unknown city command #%d",
 	    exe_ntnname, cmdnum);
     errormsg(string);
     break;
@@ -781,7 +781,7 @@ exec_item(void)
 
     /* verify item */
     if (item_ptr == NULL) {
-      sprintf(string, "Error(%s): Cmd #%d, Item #%d does not exist",
+      SPRINTF(string, "Error(%s): Cmd #%d, Item #%d does not exist",
 	      exe_ntnname, cmdnum, idnum);
       errormsg(string);
       return;
@@ -793,7 +793,7 @@ exec_item(void)
   case EX_ITEMLOC:
     /* set the item location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): I_LOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): I_LOC, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -804,11 +804,11 @@ exec_item(void)
   case EX_ITEMID:
     /* change the name */
     if (ival1 < 0 || ival1 > MAX_IDTYPE) {
-      sprintf(string, "Error(%s): I_ID, number %d out of range",
+      SPRINTF(string, "Error(%s): I_ID, number %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (itembynum(ival1) != NULL) {
-      sprintf(string, "Error(%s): I_ID, number %d already in use",
+      SPRINTF(string, "Error(%s): I_ID, number %d already in use",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -820,12 +820,12 @@ exec_item(void)
     /* adjust raw materials */
     ival1 = (int) dval1;
     if ((ival1 < 0) || (ival1 >= MTRLS_NUMBER)) {
-      sprintf(string, "Error(%s): I_MTRLS, invalid material type %d",
+      SPRINTF(string, "Error(%s): I_MTRLS, invalid material type %d",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if ((ival1 != MTRLS_TALONS) &&
 	       (dval2 < (itemtype) 0)) {
-      sprintf(string, "Error(%s): I_MTRLS, negative %s value",
+      SPRINTF(string, "Error(%s): I_MTRLS, negative %s value",
 	      exe_ntnname, mtrls_info[ival1].name);
       errormsg(string);
     } else {
@@ -837,11 +837,11 @@ exec_item(void)
     item_ptr = crt_item();
     if (idnum != ITEM_ID) {
       if (itembynum(idnum) != NULL) {
-	sprintf(string, "Error(%s): I_CREATE, id %d != %d",
+	SPRINTF(string, "Error(%s): I_CREATE, id %d != %d",
 		exe_ntnname, idnum, ITEM_ID);
 	errormsg(string);
       } else {
-	sprintf(string, "Warning: I_CREATE, id %d != %d (fixed)",
+	SPRINTF(string, "Warning: I_CREATE, id %d != %d (fixed)",
 		idnum, ITEM_ID);
 	errormsg(string);
 	ITEM_ID = idnum;
@@ -852,7 +852,7 @@ exec_item(void)
   case EX_ITEMMEN:
     /* number of men needed */
     if (lval1 < 0) {
-      sprintf(string, "Error(%s): I_MEN(%d), Negative value %ld",
+      SPRINTF(string, "Error(%s): I_MEN(%d), Negative value %ld",
 	      exe_ntnname, idnum, lval1);
       errormsg(string);
     } else {
@@ -870,7 +870,7 @@ exec_item(void)
   case EX_ITEMARMY:
     /* army unit */
     if (armybynum(ival1) == NULL) {
-      sprintf(string, "Error(%s): I_ARMY(%d), No such army %d",
+      SPRINTF(string, "Error(%s): I_ARMY(%d), No such army %d",
 	      exe_ntnname, idnum, ival1);
       errormsg(string);
     } else {
@@ -880,7 +880,7 @@ exec_item(void)
   case EX_ITEMNAVY:
     /* navy unit */
     if (navybynum(ival1) == NULL) {
-      sprintf(string, "Error(%s): I_NAVY(%d), No such navy %d",
+      SPRINTF(string, "Error(%s): I_NAVY(%d), No such navy %d",
 	      exe_ntnname, idnum, ival1);
       errormsg(string);
     } else {
@@ -890,7 +890,7 @@ exec_item(void)
   case EX_ITEMCVN:
     /* caravan unit */
     if (cvnbynum(ival1) == NULL) {
-      sprintf(string, "Error(%s): I_CVN(%d), No such caravan %d",
+      SPRINTF(string, "Error(%s): I_CVN(%d), No such caravan %d",
 	      exe_ntnname, idnum, ival1);
       errormsg(string);
     } else {
@@ -904,7 +904,7 @@ exec_item(void)
     break;
   default:
     /* uh oh! */
-    sprintf(string, "Error(%s): unknown commodity command #%d",
+    SPRINTF(string, "Error(%s): unknown commodity command #%d",
 	    exe_ntnname, cmdnum);
     errormsg(string);
     break;
@@ -921,14 +921,14 @@ exec_take(void)
   /* check input */
   if (cmdnum != EX_TAKESTART) {
     if (cost_ptr == NULL) {
-      sprintf(string, "Error(%s): cost_ptr not set for command #%d",
+      SPRINTF(string, "Error(%s): cost_ptr not set for command #%d",
 	      exe_ntnname, cmdnum);
       errormsg(string);
       return;
     }
   } else {
     if (cost_ptr != NULL) {
-      sprintf(string, "Warning(%s): cost_ptr already set for take start",
+      SPRINTF(string, "Warning(%s): cost_ptr already set for take start",
 	      exe_ntnname);
       errormsg(string);
     }
@@ -946,13 +946,13 @@ exec_take(void)
     break;
   case EX_TAKEFINISH:
     if ((ival1 != cost_ptr->xloc) || (ival2 != cost_ptr->yloc)) {
-      sprintf(string, "Error(%s): T_FINISH, non-matching sectors",
+      SPRINTF(string, "Error(%s): T_FINISH, non-matching sectors",
 	      exe_ntnname);
       errormsg(string);
       break;
     }
     if (take_resources(ival1, ival2, cost_ptr, idnum)) {
-      sprintf(string, "Error(%s): T_FINISH, resource take failed",
+      SPRINTF(string, "Error(%s): T_FINISH, resource take failed",
 	      exe_ntnname);
       errormsg(string);
     }
@@ -962,14 +962,14 @@ exec_take(void)
   case EX_TAKEMTRLS:
   default:
     if ((idnum != cost_ptr->xloc) || (lval1 != cost_ptr->yloc)) {
-      sprintf(string, "Error(%s): T_MTRLS, non-matching sectors",
+      SPRINTF(string, "Error(%s): T_MTRLS, non-matching sectors",
 	      exe_ntnname);
       errormsg(string);
       break;
     } else if ((cmdnum < EX_TAKEMTRLS) ||
 	       (cmdnum >= EX_TAKEMTRLS + MTRLS_NUMBER)) {
       /* uh oh! */
-      sprintf(string, "Error(%s): unknown take command #%d",
+      SPRINTF(string, "Error(%s): unknown take command #%d",
 	      exe_ntnname, cmdnum);
       errormsg(string);
     } else {
@@ -989,14 +989,14 @@ exec_give(void)
   /* check input */
   if (cmdnum != EX_GIVESTART) {
     if (give_ptr == NULL) {
-      sprintf(string, "Error(%s): give_ptr not set for command #%d",
+      SPRINTF(string, "Error(%s): give_ptr not set for command #%d",
 	      exe_ntnname, cmdnum);
       errormsg(string);
       return;
     }
   } else {
     if (give_ptr != NULL) {
-      sprintf(string, "Warning(%s): give_ptr already set for take start",
+      SPRINTF(string, "Warning(%s): give_ptr already set for take start",
 	      exe_ntnname);
       errormsg(string);
     }
@@ -1014,13 +1014,13 @@ exec_give(void)
     break;
   case EX_GIVEFINISH:
     if ((ival1 != give_ptr->xloc) || (ival2 != give_ptr->yloc)) {
-      sprintf(string, "Error(%s): G_FINISH, non-matching sectors",
+      SPRINTF(string, "Error(%s): G_FINISH, non-matching sectors",
 	      exe_ntnname);
       errormsg(string);
       break;
     }
     if (send_resources(ival1, ival2, give_ptr, idnum)) {
-      sprintf(string, "Error(%s): G_FINISH, resource redistribution failed",
+      SPRINTF(string, "Error(%s): G_FINISH, resource redistribution failed",
 	      exe_ntnname);
       errormsg(string);
     }
@@ -1030,14 +1030,14 @@ exec_give(void)
   case EX_GIVEMTRLS:
   default:
     if ((idnum != give_ptr->xloc) || (lval1 != give_ptr->yloc)) {
-      sprintf(string, "Error(%s): G_MTRLS, non-matching sectors",
+      SPRINTF(string, "Error(%s): G_MTRLS, non-matching sectors",
 	      exe_ntnname);
       errormsg(string);
       break;
     } else if ((cmdnum < EX_GIVEMTRLS) ||
 	       (cmdnum >= EX_GIVEMTRLS + MTRLS_NUMBER)) {
       /* uh oh! */
-      sprintf(string, "Error(%s): unknown give command #%d",
+      SPRINTF(string, "Error(%s): unknown give command #%d",
 	      exe_ntnname, cmdnum);
       errormsg(string);
     } else {
@@ -1059,11 +1059,11 @@ exec_misc(void)
     /* set the group location */
     if (((army_ptr = armybynum(idnum)) == NULL) ||
 	!unit_leading(ARMY_STAT)) {
-      sprintf(string, "Error(%s): G_LOC, unknown group leader number %d",
+      SPRINTF(string, "Error(%s): G_LOC, unknown group leader number %d",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): G_LOC, location %d,%d off map",
+      SPRINTF(string, "Error(%s): G_LOC, location %d,%d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -1074,15 +1074,15 @@ exec_misc(void)
     /* set the group movement */
     if (((army_ptr = armybynum(idnum)) == NULL) ||
 	!unit_leading(ARMY_STAT)) {
-      sprintf(string, "Error(%s): G_MOVE, unknown group leader number %d",
+      SPRINTF(string, "Error(%s): G_MOVE, unknown group leader number %d",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else if (ival1 < SPD_MINIMUM || ival1 > SPD_MINIMUM + SPD_STUCK) {
-      sprintf(string, "Error(%s): G_MOVE, speed %d out of range",
+      SPRINTF(string, "Error(%s): G_MOVE, speed %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (ival2 < 0 || ival2 > 255) {
-      sprintf(string, "Error(%s): G_MOVE, movement %d out of range",
+      SPRINTF(string, "Error(%s): G_MOVE, movement %d out of range",
 	      exe_ntnname, ival2);
       errormsg(string);
     } else {
@@ -1093,12 +1093,16 @@ exec_misc(void)
     /* set the nation name */
     if ((ntnbyname(str1) != NULL) &&
 	(ntnbyname(str1) != ntn_ptr)) {
-      sprintf(string, "Error(%s): X_NAME, name %s in use",
+      SPRINTF(string, "Error(%s): X_NAME, name %s in use",
 	      exe_ntnname, str1);
       errormsg(string);
     } else if ((str1[0] == '\0') || (strlen(str1) > NAMELTH)) {
-      sprintf(string, "Error(%s): X_NAME, invalid namelength of %zu",
+      SPRINTF(string, "Error(%s): X_NAME, invalid namelength of %zu",
 	      exe_ntnname, strlen(str1));
+      errormsg(string);
+    } else if (!cq_name_ok(str1, NAMELTH)) {
+      SPRINTF(string, "Error(%s): X_NAME, invalid characters in name",
+	      exe_ntnname);
       errormsg(string);
     } else {
       if (is_update == TRUE) {
@@ -1106,19 +1110,19 @@ exec_misc(void)
 		ntn_ptr->name, str1);
 	fprintf(fupdate, "==> Renaming Nation %s to %s\n",
 		ntn_ptr->name, str1);
-	sprintf(string, "%s.%s", ntn_ptr->name, msgtag);
-	sprintf(buf, "%s.%s", str1, msgtag);
+	SPRINTF(string, "%s.%s", ntn_ptr->name, msgtag);
+	SPRINTF(buf, "%s.%s", str1, msgtag);
 	if (move_file(string, buf) != 0) {
 	  fprintf(fupdate, "   (could not find a mail file to move)\n");
 	}
       }
-      strcpy(ntn_ptr->name, str1);
+      STRCPY(ntn_ptr->name, str1);
     }
     break;
   case EX_NTNLOGIN:
     /* set the user name */
     if (user_exists(str1) == FALSE) {
-      sprintf(string, "Error(%s): X_LOGIN, no user %s on system",
+      SPRINTF(string, "Error(%s): X_LOGIN, no user %s on system",
 	      exe_ntnname, str1);
       errormsg(string);
     } else {
@@ -1130,33 +1134,33 @@ exec_misc(void)
 	fprintf(fupdate, "==> Changing user of %s from %s to %s\n",
 		exe_ntnname, ntn_ptr->login, str1);
       }
-      strcpy(ntn_ptr->login, str1);
+      STRCPY(ntn_ptr->login, str1);
     }
     break;
   case EX_NTNPASSWD:
     /* set the password */
     if ((str1[0] == '\0') || (strlen(str1) > PASSLTH)) {
-      sprintf(string, "Error(%s): X_PASSWD, invalid password length of %zu",
+      SPRINTF(string, "Error(%s): X_PASSWD, invalid password length of %zu",
 	      exe_ntnname, strlen(str1));
       errormsg(string);
     } else {
-      strcpy(ntn_ptr->passwd, str1);
+      STRCPY(ntn_ptr->passwd, str1);
     }
     break;
   case EX_NTNLEADER:
     /* change the leader name */
     if ((str1[0] == '\0') || (strlen(str1) > LEADERLTH)) {
-      sprintf(string, "Error(%s): X_LEADER, invalid leader length of %zu",
+      SPRINTF(string, "Error(%s): X_LEADER, invalid leader length of %zu",
 	      exe_ntnname, strlen(str1));
       errormsg(string);
     } else {
-      strcpy(ntn_ptr->leader, str1);
+      STRCPY(ntn_ptr->leader, str1);
     }
     break;
   case EX_NTNLOC:
     /* change the capital location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): X_LOC, location %d, %d off map",
+      SPRINTF(string, "Error(%s): X_LOC, location %d, %d off map",
 	     exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -1175,15 +1179,15 @@ exec_misc(void)
   case EX_NTNACTIVE:
     /* change the nation activity */
     if (idnum < 0 || idnum >= MAXNTN) {
-      sprintf(string, "Error(%s): X_ACTIVE, nation number %d out of range",
+      SPRINTF(string, "Error(%s): X_ACTIVE, nation number %d out of range",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else if (ival1 < 0 || ival1 > ACT_MAXIMUM) {
-      sprintf(string, "Error(%s): X_ACTIVE, value %d out of range",
+      SPRINTF(string, "Error(%s): X_ACTIVE, value %d out of range",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if ((ntn_tptr = world.np[idnum]) == NULL) {
-      sprintf(string, "Error(%s): X_ACTIVE, NULL nation number %d",
+      SPRINTF(string, "Error(%s): X_ACTIVE, NULL nation number %d",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1205,11 +1209,11 @@ exec_misc(void)
     /* change the diplomacy value */
     if ((ival1 < 0) || (ival1 >= ABSMAXNTN) ||
 	(world.np[ival1] == NULL)) {
-      sprintf(string, "Error(%s): X_DIPLO, invalid nation #%d",
+      SPRINTF(string, "Error(%s): X_DIPLO, invalid nation #%d",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else if (ival2 < 0 || ival2 >= dstatus_number * dstatus_number) {
-      sprintf(string, "Error(%s): X_DIPLO, status %d out of range",
+      SPRINTF(string, "Error(%s): X_DIPLO, status %d out of range",
 	      exe_ntnname, ival2);
       errormsg(string);
     } else {
@@ -1243,12 +1247,12 @@ exec_misc(void)
   case EX_NTNBUTE:
     /* change the charity level */
     if (idnum < 0 || idnum >= BUTE_NUMBER) {
-      sprintf(string, "Error(%s): X_BUTE, unknown attribute type %d",
+      SPRINTF(string, "Error(%s): X_BUTE, unknown attribute type %d",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else if ((ival1 < bute_info[idnum].min_base) ||
 	       (ival1 > bute_info[idnum].max_base)) {
-      sprintf(string, "Error(%s): X_BUTE, value %d out of range for %s",
+      SPRINTF(string, "Error(%s): X_BUTE, value %d out of range for %s",
 	      exe_ntnname, ival1, bute_info[idnum].name);
       errormsg(string);
     } else {
@@ -1258,7 +1262,7 @@ exec_misc(void)
   case EX_NTNRLOC:
     /* change the capital location */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): X_RLOC, location [%d,%d] off map",
+      SPRINTF(string, "Error(%s): X_RLOC, location [%d,%d] off map",
 	     exe_ntnname, ival1, ival2);
       errormsg(string);
     } else {
@@ -1269,7 +1273,7 @@ exec_misc(void)
   case EX_NTNREPRO:
     /* change the reproduction value of the nation */
     if ((ival1 < 0) || (ival1 > 15)) {
-      sprintf(string, "Error(%s): X_REPRO, repro of %d invalid",
+      SPRINTF(string, "Error(%s): X_REPRO, repro of %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1278,7 +1282,7 @@ exec_misc(void)
     break;
   case EX_NTNRACE:
     if ((ival1 < 0) || (ival1 >= RACE_NUMBER)) {
-      sprintf(string, "Error(%s): X_RACE, race of %d invalid",
+      SPRINTF(string, "Error(%s): X_RACE, race of %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1287,7 +1291,7 @@ exec_misc(void)
     break;
   case EX_NTNMARK:
     if (!markok(ival1, (ntn_ptr != NULL)?ntn_ptr->race:UNOWNED, FALSE)) {
-      sprintf(string, "Error(%s): X_MARK, mark of %d[%c] invalid",
+      SPRINTF(string, "Error(%s): X_MARK, mark of %d[%c] invalid",
 	      exe_ntnname, ival1, isprint(ival1)?ival1:' ');
       errormsg(string);
     } else {
@@ -1296,7 +1300,7 @@ exec_misc(void)
     break;
   case EX_NTNLEDGE:
     if ((ival1 > MAPX) || (ival1 < - MAPX)) {
-      sprintf(string, "Error(%s): X_LEDGE, X location %d off map",
+      SPRINTF(string, "Error(%s): X_LEDGE, X location %d off map",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1305,7 +1309,7 @@ exec_misc(void)
     break;
   case EX_NTNREDGE:
     if ((ival1 > MAPX) || (ival1 < - MAPX)) {
-      sprintf(string, "Error(%s): X_REDGE, X location %d off map",
+      SPRINTF(string, "Error(%s): X_REDGE, X location %d off map",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1314,7 +1318,7 @@ exec_misc(void)
     break;
   case EX_NTNBEDGE:
     if ((ival1 > MAPY) || (ival1 < 0)) {
-      sprintf(string, "Error(%s): X_BEDGE, Y location %d off map",
+      SPRINTF(string, "Error(%s): X_BEDGE, Y location %d off map",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1323,7 +1327,7 @@ exec_misc(void)
     break;
   case EX_NTNTEDGE:
     if ((ival1 > MAPY) || (ival1 < 0)) {
-      sprintf(string, "Error(%s): X_TEDGE, Y location %d off map",
+      SPRINTF(string, "Error(%s): X_TEDGE, Y location %d off map",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1333,7 +1337,7 @@ exec_misc(void)
   case EX_NTNCLASS:
     /* adjust national class */
     if ((ival1 < 0) || (ival1 >= nclass_number)) {
-      sprintf(string, "Error(%s): X_CLASS, class type %d invalid",
+      SPRINTF(string, "Error(%s): X_CLASS, class type %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1347,7 +1351,7 @@ exec_misc(void)
   case EX_NTNMOVE:
     /* adjustment of national movement */
     if ((ival1 < 4) || (ival1 > 50)) {
-      sprintf(string, "Error(%s): X_NMOVE, movement value of %d invalid",
+      SPRINTF(string, "Error(%s): X_NMOVE, movement value of %d invalid",
 	      exe_ntnname, ival1);
       errormsg(string);
     } else {
@@ -1357,11 +1361,11 @@ exec_misc(void)
   case EX_BRIBE:
     /* bribery */
     if ((idnum < 0) || (idnum >= ABSMAXNTN)) {
-      sprintf(string, "Error(%s): X_BRIBE, invalid country %d",
+      SPRINTF(string, "Error(%s): X_BRIBE, invalid country %d",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else if (world.np[idnum] == NULL) {
-      sprintf(string, "Error(%s): X_BRIBE, no country %d",
+      SPRINTF(string, "Error(%s): X_BRIBE, no country %d",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1388,11 +1392,11 @@ exec_misc(void)
   case EX_SCTDESG:
     /* change the sector designation */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): S_DESG, location %d, %d off map",
+      SPRINTF(string, "Error(%s): S_DESG, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else if (idnum < 0 || idnum > 0xFFFF) {
-      sprintf(string, "Error(%s): S_DESG, invalid designation %d",
+      SPRINTF(string, "Error(%s): S_DESG, invalid designation %d",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1402,11 +1406,11 @@ exec_misc(void)
   case EX_SCTPEOPLE:
     /* change the population */
     if (!XY_ONMAP(idnum, lval1)) {
-      sprintf(string, "Error(%s): S_DESG, location %d, %ld off map",
+      SPRINTF(string, "Error(%s): S_DESG, location %d, %ld off map",
 	      exe_ntnname, idnum, lval1);
       errormsg(string);
     } else if (lval2 < 0L) {
-      sprintf(string, "Error(%s): S_DESG, population %ld invalid",
+      SPRINTF(string, "Error(%s): S_DESG, population %ld invalid",
 	      exe_ntnname, lval2);
       errormsg(string);
     } else {
@@ -1416,12 +1420,12 @@ exec_misc(void)
   case EX_SCTOWN:
     /* change the owner */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): S_OWN, location %d, %d off map",
+      SPRINTF(string, "Error(%s): S_OWN, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else if ((idnum < 0) || (idnum >= ABSMAXNTN) ||
 	       ((idnum != UNOWNED) && (world.np[idnum] == NULL))) {
-      sprintf(string, "Error(%s): S_OWN, owner #%d invalid",
+      SPRINTF(string, "Error(%s): S_OWN, owner #%d invalid",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1431,11 +1435,11 @@ exec_misc(void)
   case EX_SCTALT:
     /* change the altitude */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): S_ALT, location %d, %d off map",
+      SPRINTF(string, "Error(%s): S_ALT, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else if ((idnum < 0) || (idnum > ELE_PEAK)) {
-      sprintf(string, "Error(%s): S_ALT, altitude #%d invalid",
+      SPRINTF(string, "Error(%s): S_ALT, altitude #%d invalid",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1445,11 +1449,11 @@ exec_misc(void)
   case EX_SCTVEG:
     /* change the vegetation */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): S_VEG, location %d, %d off map",
+      SPRINTF(string, "Error(%s): S_VEG, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else if ((idnum < 0) || (idnum > VEG_NONE)) {
-      sprintf(string, "Error(%s): S_VEG, vegetation #%d invalid",
+      SPRINTF(string, "Error(%s): S_VEG, vegetation #%d invalid",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1459,11 +1463,11 @@ exec_misc(void)
   case EX_SCTTGOOD:
     /* change the tradegood */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): S_TGOOD, location %d, %d off map",
+      SPRINTF(string, "Error(%s): S_TGOOD, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else if ((idnum < 0) || (idnum >= tgoods_number)) {
-      sprintf(string, "Error(%s): S_TGOOD, tradegood #%d invalid",
+      SPRINTF(string, "Error(%s): S_TGOOD, tradegood #%d invalid",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1473,11 +1477,11 @@ exec_misc(void)
   case EX_SCTMNRLS:
     /* change the minerals value */
     if (!XY_ONMAP(ival1, ival2)) {
-      sprintf(string, "Error(%s): S_MNRLS, location %d, %d off map",
+      SPRINTF(string, "Error(%s): S_MNRLS, location %d, %d off map",
 	      exe_ntnname, ival1, ival2);
       errormsg(string);
     } else if ((idnum < 0) || (idnum > 255)) {
-      sprintf(string, "Error(%s): S_MNRLS, minerals value %d invalid",
+      SPRINTF(string, "Error(%s): S_MNRLS, minerals value %d invalid",
 	      exe_ntnname, idnum);
       errormsg(string);
     } else {
@@ -1488,13 +1492,13 @@ exec_misc(void)
     /* set the magic powers */
     if ((idnum < 0) ||
 	(idnum >= MAG_NUMBER)) {
-      sprintf(string, "Warning(%s): M_ADJ, power class %d out of range",
+      SPRINTF(string, "Warning(%s): M_ADJ, power class %d out of range",
 	      exe_ntnname, idnum);
       errormsg(string);
       break;
     } 
     if (lval2 != ntn_ptr->powers[idnum]) {
-      sprintf(string, "Warning(%s): M_ADJ, %s power checksum doesn't match",
+      SPRINTF(string, "Warning(%s): M_ADJ, %s power checksum doesn't match",
 	      exe_ntnname, mclass_list[idnum].name);
       errormsg(string);
     }
@@ -1511,13 +1515,13 @@ exec_misc(void)
     if ((idnum < 0) ||
 	(idnum >= num_armytypes) ||
 	!a_ismonster(idnum)) {
-      sprintf(string, "Error(%s): M_SEND: %d not a monster unit",
+      SPRINTF(string, "Error(%s): M_SEND: %d not a monster unit",
 	      exe_ntnname, idnum);
       errormsg(string);
       break;
     }
     if (world.np[ival1] == NULL) {
-      sprintf(string, "Error(%s): M_SEND: %d is invalid nation target",
+      SPRINTF(string, "Error(%s): M_SEND: %d is invalid nation target",
 	      exe_ntnname, ival1);
       errormsg(string);
       break;
@@ -1536,7 +1540,7 @@ exec_misc(void)
     }
     if (make_madunit(((ival1 != country) && (country != UNOWNED))
 		     ? country : -1, idnum, 1, global_int, global_long)) {
-      sprintf(string, "Error(%s): M_SEND: failed without savage nation",
+      SPRINTF(string, "Error(%s): M_SEND: failed without savage nation",
 	      exe_ntnname);
       errormsg(string);
     } else {
@@ -1569,7 +1573,7 @@ exec_misc(void)
     break;
   default:
     /* uh oh! */
-    sprintf(string, "Error(%s): unknown miscellaneous command #%d",
+    SPRINTF(string, "Error(%s): unknown miscellaneous command #%d",
 	    exe_ntnname, cmdnum);
     errormsg(string);
     break;
@@ -1613,11 +1617,11 @@ execute(int cntry)
 
   /* open the file */
   if (cntry == UNOWNED) {
-    sprintf(string, "god.%s", exetag);
-    strcpy(exe_ntnname, "god");
+    SPRINTF(string, "god.%s", exetag);
+    STRCPY(exe_ntnname, "god");
   } else {
-    sprintf(string, "%s.%s", ntn_ptr->name, exetag);
-    strcpy(exe_ntnname, ntn_ptr->name);
+    SPRINTF(string, "%s.%s", ntn_ptr->name, exetag);
+    STRCPY(exe_ntnname, ntn_ptr->name);
   }
   if ((fexe = fopen(string, "r")) != NULL) {
 
@@ -1633,10 +1637,10 @@ execute(int cntry)
 	/* parse the input */
 	numlines++;
 	if (line[1] != '_') {
-	  sprintf(string, "Misformatted line #%d in file %s.%s",
+	  SPRINTF(string, "Misformatted line #%d in file %s.%s",
 		  numlines, exe_ntnname, exetag);
 	  errormsg(string);
-	  sprintf(string, "Line: %s", line);
+	  SPRINTF(string, "Line: %.400s", line);
 	  errormsg(string);
 	  hold++;
 	  continue;
@@ -1668,10 +1672,10 @@ execute(int cntry)
 
 	/* report any problems */
 	if (err == TRUE) {
-	  sprintf(string, "Misformatted line #%d in file %s.%s",
+	  SPRINTF(string, "Misformatted line #%d in file %s.%s",
 		  numlines, exe_ntnname, exetag);
 	  errormsg(string);
-	  sprintf(string, "Line: %s", line);
+	  SPRINTF(string, "Line: %.400s", line);
 	  errormsg(string);
 	  hold++;
 	  continue;

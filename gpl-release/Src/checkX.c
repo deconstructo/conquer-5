@@ -88,7 +88,7 @@ verify_ntn(char *__file__, int __line__)
 	fprintf(fupdate,
 		"%s[%d] Warning: Nation %s login name of %s not a user\n",
 		__file__, __line__, ntn_ptr->name, ntn_ptr->login);
-	strcpy(ntn_ptr->login, LOGIN);
+	STRCPY(ntn_ptr->login, LOGIN);
       }
 
       /* check the repro rate */
@@ -646,29 +646,31 @@ store_user(int fdval)
 
     /* build up the user and host information */
 #ifdef UNAME
-    if (uname(&name))
-      strcpy(hname, "[unknown]");
-    strcpy(hname, name.sysname);
+    if (uname(&name) != 0) {
+      STRCPY(hname, "[unknown]");
+    } else {
+      STRCPY(hname, name.nodename);
+    }
 #else
     if (gethostname(hname, BIGLTH - 1) != 0) {
-      strcpy(hname, "[unknown]");
+      STRCPY(hname, "[unknown]");
     }
 #endif /* UNAME */
-    sprintf(infostr, "%s@%s", loginname, hname);
-    strcpy(hname, infostr);
+    SPRINTF(infostr, "%.32s@%.64s", loginname, hname);
+    STRCPY(hname, infostr);
 
     /* build up the terminal information */
     if (ttyname(0) != NULL) {
-      strcpy(termname, ttyname(0));
+      STRCPY(termname, ttyname(0));
     } else {
-      strcpy(termname, "[none]");
+      STRCPY(termname, "[none]");
     }
 
     /* now find the date */
-    strcpy(dstr, mach_time());
+    STRCPY(dstr, mach_time());
 
     /* finally, compse the whole thing */
-    sprintf(infostr, "%-18.18s %-12.12s %s", hname, termname, dstr);
+    SPRINTF(infostr, "%-18.18s %-12.12s %.60s", hname, termname, dstr);
 
     /* now output it */
     numchars = (strlen(infostr) + 1) * sizeof(char);
@@ -699,9 +701,13 @@ show_user(int fdval)
     }
 
     /* now read in the proper amount of data */
+    if ((numchars <= 0) || (numchars > (int) sizeof(infostr))) {
+      return;
+    }
     if (read(fdval, &(infostr[0]), numchars) != numchars) {
       return;
     }
+    infostr[numchars - 1] = '\0';
 
     /* now send out the retrieved data */
     printf("%s", infostr);
@@ -731,22 +737,23 @@ who_is_on(void)
 
   /* inform what is being checked */
   printf("\nCampaign: %s\n", datadirname);
-  roman_number( string, YEAR(TURN) );
+  roman_number(string, sizeof(string), YEAR(TURN) );
   printf("Turn %d: %s of Year %s\n",
 	 TURN - START_TURN + 1, PMONTH(TURN),
 	 string);
 
   /* show the time if it is there */
   if ((timefp = fopen(timefile, "r")) != NULL) {
-    fgets(string, 50, timefp);
-    string[strlen(string) - 1] = '\0';
-    printf("Last Update: %s\n", string);
+    if (fgets(string, 50, timefp) != NULL) {
+      string[strcspn(string, "\n")] = '\0';
+      printf("Last Update: %s\n", string);
+    }
     fclose(timefp);
   }
   printf("\n");
 
   /* check for update in progress */
-  sprintf(filename, "godup.%s", isontag);
+  SPRINTF(filename, "godup.%s", isontag);
   if (check_lock(filename, FALSE) == -1) {
 
 #ifdef LISTUSERS
@@ -768,7 +775,7 @@ who_is_on(void)
   }
 
   /* check for player addition in progress */
-  sprintf(filename, "godadd.%s", isontag);
+  SPRINTF(filename, "godadd.%s", isontag);
   if (check_lock(filename, FALSE) == -1) {
 
 #ifdef LISTUSERS
@@ -796,8 +803,8 @@ who_is_on(void)
 	(world.np[ntnnum] != NULL)) {
 
       /* now check who is logged on */
-      ntn_realname(ntnstr, ntnnum);
-      sprintf(filename, "%s.%s", ntnstr, isontag);
+      ntn_realname(ntnstr, sizeof(ntnstr), ntnnum);
+      SPRINTF(filename, "%s.%s", ntnstr, isontag);
       if (check_lock(filename, FALSE) == -1) {
 
 #ifdef LISTUSERS
@@ -931,28 +938,20 @@ user_exists(char *who)
 
 /* GET_USERID -- Find the user name if possible */
 char *
-get_userid(char *outname)
+get_userid(char *outname, size_t len)
 {
-#ifndef CUSERID
   struct passwd *pwtemp = NULL;
 
-  /* retrieve from the user id under Unix */
-  if ((pwtemp = getpwuid(getuid())) == NULL) {
-    strcpy(outname, "");
+  /* always use the password database entry for the real user id;
+     the environment ($USER, $LOGNAME) is under the user's control */
+  if ((outname == NULL) || (len == 0)) {
     return ((char *) NULL);
-  } else {
-    /* store the loginname */
-    if (outname == NULL) {
-      if ((outname = (char *) malloc(sizeof(char) * 12)) == NULL) {
-	fprintf(fupdate, "Malloc Failure");
-	abrt();
-      }
-    }
-    strcpy(outname, pwtemp->pw_name);
   }
+  if (((pwtemp = getpwuid(getuid())) == NULL) ||
+      (strlen(pwtemp->pw_name) >= len)) {
+    outname[0] = '\0';
+    return ((char *) NULL);
+  }
+  cq_strlcpy(outname, pwtemp->pw_name, len);
   return(outname);
-#else
-  /* use this as a preference */
-  return(cuserid(outname));
-#endif /* CUSERID */
 }

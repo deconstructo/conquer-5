@@ -85,9 +85,9 @@
 /* PRIMARY ADJUSTMENTS - preserved exactly from original v5 */
 #define COMPRESS            /* use compression when storing the data file */
 #ifdef COMPRESS
-    #define COMP_NAME "compress"    /* file compression program */
-    #define COMP_READ "zcat"        /* how to read compressed files */
-    #define COMP_SFX ".Z"           /* compressed file suffix */
+    #define COMP_NAME "gzip"        /* file compression program (in PATH) */
+    #define COMP_SFX ".gz"          /* compressed file suffix */
+    #define COMP_OLD_SFX ".Z"       /* older compress(1) data is also read */
 #endif
 
 #define MANY_UNITS          /* allow more than 255 army, navy, cvan units */
@@ -97,24 +97,17 @@
 /* System Dependencies */
 #define DEFAULT_UMASK 077
 #define CUSTOM_UMASK  066
-#define FULLWRITE_UMASK 000
 #define ALLOW_EDIT_FORK
 #define DO_TIME_CHECK
 
 #ifdef PLATFORM_UNIX
     #define SYSMAIL
-    #ifdef PLATFORM_MACOS
-        #define SPOOLDIR "/var/mail/"
-    #else
-        #define SPOOLDIR "/usr/spool/mail/"
-    #endif
+    #define SPOOLDIR "/var/mail/"    /* system mailboxes (Linux, BSD, macOS) */
 #endif
 
 #define LOCKF
-#define REMOVE_NAME "/bin/rm -f"
 #define MAIL_TIME 60
 #define TIMETOBOOT 120
-#define TMP_FILE_FMT "/tmp/%s.%d"
 #define TMP_DIR "/tmp"
 #define ENV_EDITOR "EDITOR"
 #define DEFAULT_EDITOR "/usr/bin/vi"

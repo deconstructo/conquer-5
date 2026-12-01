@@ -41,6 +41,8 @@
 #   GAMEGROUP=games       group that owns the installed files
 #   CURSES_LIBS=...       override the detected curses library flags
 #   CRYPT_LIBS=...        override the detected crypt() library flags
+#   EXTRA_CFLAGS=...      additional compiler flags (e.g. distribution flags)
+#   EXTRA_LDFLAGS=...     additional linker flags
 #
 # Current Maintainer: Juan Manuel Méndez Rey <vejeta@gmail.com>
 # Project Repository: https://github.com/vejeta/conquerv5
@@ -186,7 +188,7 @@ ifndef CRYPT_LIBS
     endif
 endif
 
-LIBS = $(HARDEN_LDFLAGS) $(CURSES_LIBS) $(CRYPT_LIBS)
+LIBS = $(HARDEN_LDFLAGS) $(EXTRA_LDFLAGS) $(CURSES_LIBS) $(CRYPT_LIBS)
 
 # ================================================================
 # COMPILER FLAGS
@@ -194,7 +196,7 @@ LIBS = $(HARDEN_LDFLAGS) $(CURSES_LIBS) $(CRYPT_LIBS)
 
 STD_FLAGS = -std=gnu99
 CFLAGS = $(STD_FLAGS) $(OPTIMIZATION) $(WARN_FLAGS) $(HARDEN_CFLAGS) \
-	$(CURSES_CFLAGS)
+	$(CURSES_CFLAGS) $(EXTRA_CFLAGS)
 CKFLAGS = $(CFLAGS)
 
 # ================================================================
@@ -250,7 +252,7 @@ updateA.c
 
 XFILS = dataX.c datamagX.c datamilX.c checkX.c computeX.c convertX.c \
 customX.c executeX.c hexmapX.c ioX.c iodataX.c magicX.c mailX.c \
-memoryX.c miscX.c moveX.c sectorX.c selectX.c unitsX.c
+memoryX.c miscX.c moveX.c secureX.c sectorX.c selectX.c unitsX.c
 
 GOBJS = $(GFILS:.c=.o)
 AOBJS = $(AFILS:.c=.o)
@@ -307,9 +309,10 @@ build:
 	$(MAKE) -C $(DOCDIR) build
 	@echo "Build complete!"
 
+# (the installation directories were fixed by "make Makefiles"; the
+#  sub-makes create them, so PREFIX need not be given again here)
 install:
-	@echo "Installing Conquer v5 to $(PREFIX)..."
-	-$(MKDIR) $(DATADIR) $(BINDIR)
+	@echo "Installing Conquer v5..."
 	$(MAKE) -C $(SRCDIR) install
 	$(MAKE) -C $(AUXDIR) install
 	$(MAKE) -C $(DOCDIR) install

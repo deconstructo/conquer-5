@@ -74,10 +74,10 @@ email_lock(int lnum, int who)
     return(FALSE);
   } else {
     /* supply it */
-    if (ntn_realname(&(buf[0]), who)) return(FALSE);
-    sprintf(tfname, "%s%s.%s", buf, msgtag, isontag);
+    if (ntn_realname(buf, sizeof(buf), who)) return(FALSE);
+    SPRINTF(tfname, "%s%s.%s", buf, msgtag, isontag);
     if ((em_locks[lnum] = check_lock(tfname, TRUE)) == -1) {
-      sprintf(string,
+      SPRINTF(string,
 	      "Nation %s's mail file is in use; Try again later...",
 	      buf);
       if (global_int == TRUE) next_char();
@@ -98,8 +98,8 @@ email_unlock(int lnum)
   if (em_locks[lnum] > -1) {
 
     /* kill the lock */
-    if (!ntn_realname(&(buf[0]), cur_message->to_whom[lnum])) {
-      sprintf(tfname, "%s%s.%s", buf, msgtag, isontag);
+    if (!ntn_realname(buf, sizeof(buf), cur_message->to_whom[lnum])) {
+      SPRINTF(tfname, "%s%s.%s", buf, msgtag, isontag);
       kill_lock(em_locks[lnum], tfname);
     }
 
@@ -596,8 +596,8 @@ em_newline(void)
     }
 
     /* copy it */
-    strcpy(cur_line->next->line_data,
-	   &(cur_line->line_data[char_position]));
+    cq_strlcpy(cur_line->next->line_data,
+	       &(cur_line->line_data[char_position]), email_collim + 1);
 
     /* now adjust location */
     cur_line->line_data[char_position] = '\0';
@@ -792,7 +792,7 @@ email_show(void)
 
   /* build/display the To: line */
   count1 = 4;
-  strcpy(tostr, "To: ");
+  STRCPY(tostr, "To: ");
   for (count2 = 0; count2 < EM_MAXLOCKS; count2++) {
 
     /* check for the end of it */
@@ -807,13 +807,13 @@ email_show(void)
 
     /* add it on */
     if (count2 != 0) {
-      strcat(tostr, ", ");
+      STRCAT(tostr, ", ");
       count1 += 2;
     }
-    (void) ntn_realname(&(nstr[0]), cur_message->to_whom[count2]);
+    (void) ntn_realname(nstr, sizeof(nstr), cur_message->to_whom[count2]);
     if (count1 + (int) strlen(nstr) + 2 > COLS - 8) {
       mvaddstr(tolines - 1, 0, tostr);
-      strcpy(tostr, "    ");
+      STRCPY(tostr, "    ");
       count1 = 4;
       tolines++;
     }
@@ -826,7 +826,7 @@ email_show(void)
     }
 
     /* now tag it on */
-    strcat(tostr, nstr);
+    STRCAT(tostr, nstr);
     count1 += strlen(nstr);
   }
 
@@ -929,7 +929,7 @@ email_prep(void)
       errormsg("MAJOR ERROR: Memory Allocation Error");
       abrt();
     }
-    strcpy(cur_message->sender, nationname);
+    cq_strlcpy(cur_message->sender, nationname, NAMELTH + 1);
   }
   if (cur_message->nickname == NULL) {
     /* allocate the space */
@@ -941,17 +941,17 @@ email_prep(void)
     if (country == UNOWNED) {
       switch (rand_val(3)) {
       case 0:
-	strcpy(cur_message->nickname, "The All Knowing");
+	cq_strlcpy(cur_message->nickname, "The All Knowing", LINELTH);
 	break;
       case 1:
-	strcpy(cur_message->nickname, "The All Mighty");
+	cq_strlcpy(cur_message->nickname, "The All Mighty", LINELTH);
 	break;
       case 2:
-	strcpy(cur_message->nickname, "The All Powerful");
+	cq_strlcpy(cur_message->nickname, "The All Powerful", LINELTH);
 	break;
       }
     } else {
-      strcpy(cur_message->nickname, ntn_ptr->leader);
+      cq_strlcpy(cur_message->nickname, ntn_ptr->leader, LINELTH);
     }
   }
 
@@ -1016,7 +1016,7 @@ email_toedit(char *fname)
   for (i = 0; i < EM_MAXLOCKS; i++) {
     if (cur_message->to_whom[i] == ABSMAXNTN) break;
     if (i > 0) fprintf(fpout, ", ");
-    (void) ntn_realname(&(temp_str[0]), cur_message->to_whom[i]);
+    (void) ntn_realname(temp_str, sizeof(temp_str), cur_message->to_whom[i]);
     fputs(temp_str, fpout);
   }
   fprintf(fpout, "\nSubject: %s\n\n", cur_message->subj);
@@ -1093,7 +1093,7 @@ email_fromedit(char *fname)
 	  nname[j] = '\0';
 	  if ((ntnbyname(nname) == NULL) &&
 	      (global_int == MAXNTN)) {
-	    sprintf(string, "Unknown nation name <%s> encountered", nname);
+	    SPRINTF(string, "Unknown nation name <%s> encountered", nname);
 	    errormsg(string);
 	    continue;
 	  }
@@ -1204,7 +1204,7 @@ em_spawnedit(void)
   }
 
   /* build the file name */
-  sprintf(tmp_edit_filename, "%s.etmp", (ntn_ptr != NULL) ?
+  SPRINTF(tmp_edit_filename, "%s.etmp", (ntn_ptr != NULL) ?
 	  ntn_ptr->name : "god");
   
   /* first translate the mail message to normal text */

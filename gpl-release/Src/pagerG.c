@@ -143,7 +143,7 @@ pg_init(void)
 
   /* no search string as yet */
   exp_len = 0;
-  strcpy(search_str, "");
+  STRCPY(search_str, "");
 
   /* clear out the "file" */
   for (i = 0; i < MAX_FILE_LINES; i++) {
@@ -181,8 +181,8 @@ pg_status(void)
 
   /* show what the bottom line is */
   i = max(0, cur_line - pager_offset) + LINES - 1;
-  sprintf(string,
-	  "bottom = %d/%d; search = \"%s\"; mark = %d; tab = %d; scroll = %d",
+  SPRINTF(string,
+	  "bottom = %d/%d; search = \"%.60s\"; mark = %d; tab = %d; scroll = %d",
 	  i, max_line, search_str,
 	  (marked_line == -1) ? 0 : marked_line,
 	  pager_tab, pager_scroll);
@@ -205,7 +205,7 @@ pg_bottom(void)
 {
   /* provide a quick help listing */
   clear_bottom(1);
-  sprintf(string,
+  SPRINTF(string,
 	  "'q' to exit; ' ' to advance; '/' or '?' to search; 'h' for help");
   standout();
   mvaddstr(LINES - 1, (COLS - strlen(string)) / 2, string);
@@ -252,7 +252,7 @@ pg_lineout(int d_line, int loc)
 {
   if (file_line[d_line].highlight) {
     /* easiest to assume headers are properly formatted */
-    strcpy(string, file_line[d_line].line);
+    STRCPY(string, file_line[d_line].line);
     move(loc, 0);
     clrtoeol();
     standout();
@@ -502,7 +502,7 @@ pg_readfile(FILE *fpin, int newsread)
 	  errormsg("Unable to allocate memory");
 	  abrt();
 	}
-	strcpy(file_line[lcount].line, string);
+	cq_strlcpy(file_line[lcount].line, string, len + 1);
 	file_line[lcount++].highlight = TRUE;
 	last_header = 0;
 
@@ -536,7 +536,7 @@ pg_readfile(FILE *fpin, int newsread)
         errormsg("Serious Error: unable to allocated memory");
 	abrt();
       }
-      strcpy(file_line[lcount].line, string);
+      cq_strlcpy(file_line[lcount].line, string, len + 1);
       lcount++;
 
     }
@@ -703,7 +703,7 @@ page_file(char *fname, int news)
 	  }
 #endif /* REGEXP */
 	}
-	strcpy(search_str, string);
+	STRCPY(search_str, string);
       }
       FALLTHROUGH;
     case 'N':
@@ -752,7 +752,7 @@ page_file(char *fname, int news)
 	  
 #endif /* REGEXP */
 	}
-	strcpy(search_str, string);
+	STRCPY(search_str, string);
       }
       FALLTHROUGH;
     case 'n':

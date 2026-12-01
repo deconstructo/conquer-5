@@ -73,15 +73,15 @@ upgrade_army(void)
   set_upgcosts(ntn_ptr, army_ptr, &(cost_mtrls[0]), choice);
   if (conq_expert == FALSE) {
     char bufstr[LINELTH];
-    sprintf(bufstr, "Cost to upgrade:");
+    SPRINTF(bufstr, "Cost to upgrade:");
     for (i = 0; i < MTRLS_NUMBER; i++) {
       if (cost_mtrls[i] > 0) {
-	sprintf(string, " %.0f %s", (double) cost_mtrls[i],
+	SPRINTF(string, " %.0f %s", (double) cost_mtrls[i],
 		mtrls_info[i].name);
-	strcat(bufstr, string);
+	STRCAT(bufstr, string);
       }
     }
-    strcat(bufstr, "; Continue? ");
+    STRCAT(bufstr, "; Continue? ");
     bottommsg(bufstr);
     if (y_or_n() == FALSE) {
       return;
@@ -164,7 +164,7 @@ remote_enlist(void)
     okval = TRUE;
     for (count = 0; count < MTRLS_NUMBER; count++) {
       if (ITEM_MTRLS[count] < cost_mtrls[count]) {
-	sprintf(string, "You do not have %.0f %s available",
+	SPRINTF(string, "You do not have %.0f %s available",
 		(double) cost_mtrls[count],
 		mtrls_info[count].lname);
 	errormsg(string);
@@ -175,16 +175,16 @@ remote_enlist(void)
 
     /* query them */
     if (conq_expert == FALSE) {
-      sprintf(bufstr, "Cost (%d %s):", 1, ainfo_list[choice].name);
+      SPRINTF(bufstr, "Cost (%d %s):", 1, ainfo_list[choice].name);
       for (count = 0; count < MTRLS_NUMBER; count++) {
 	if (cost_mtrls[count] > 0) {
-	  sprintf(string, " %.0f %s",
+	  SPRINTF(string, " %.0f %s",
 		  (double) cost_mtrls[count],
 		  mtrls_info[count].name);
-	  strcat(bufstr, string);
+	  STRCAT(bufstr, string);
 	}
       }
-      strcat(bufstr, "; Continue? ");
+      STRCAT(bufstr, "; Continue? ");
       bottommsg(bufstr);
       if (y_or_n() == FALSE) {
 	return;
@@ -203,7 +203,7 @@ remote_enlist(void)
   ARMY_YLOC = YREAL;
   ARMY_XLOC = XREAL;
   AADJLOC;
-  sprintf(string, "Creating new army number %d", ARMY_ID);
+  SPRINTF(string, "Creating new army number %d", ARMY_ID);
   bottommsg(string);
   sleep(2);
 
@@ -328,7 +328,7 @@ enlist_army(void)
     okval = TRUE;
     for (count = 0; count < MTRLS_NUMBER; count++) {
       if (CITY_MTRLS[count] < cost_mtrls[count]) {
-	sprintf(string, "You do not have %.0f %s available",
+	SPRINTF(string, "You do not have %.0f %s available",
 		(double) cost_mtrls[count],
 		mtrls_info[count].lname);
 	errormsg(string);
@@ -339,17 +339,17 @@ enlist_army(void)
 
     /* query them */
     if (conq_expert == FALSE) {
-      sprintf(bufstr, "Cost (%ld %s):",
+      SPRINTF(bufstr, "Cost (%ld %s):",
 	      unitsize, ainfo_list[choice].name);
       for (count = 0; count < MTRLS_NUMBER; count++) {
 	if (cost_mtrls[count] > 0) {
-	  sprintf(string, " %.0f %s",
+	  SPRINTF(string, " %.0f %s",
 		  (double) cost_mtrls[count],
 		  mtrls_info[count].name);
-	  strcat(bufstr, string);
+	  STRCAT(bufstr, string);
 	}
       }
-      strcat(bufstr, "; Continue? ");
+      STRCAT(bufstr, "; Continue? ");
       bottommsg(bufstr);
       if (y_or_n() == FALSE) {
 	return;
@@ -401,7 +401,7 @@ enlist_army(void)
     ARMY_YLOC = YREAL;
     ARMY_XLOC = XREAL;
     AADJLOC;
-    sprintf(string, "Creating new army number %d", ARMY_ID);
+    SPRINTF(string, "Creating new army number %d", ARMY_ID);
     bottommsg(string);
     sleep(2);
 
@@ -422,7 +422,7 @@ enlist_army(void)
     }
     set_status(ARMY_STAT, start_stat);
   } else {
-    sprintf(string, "Joining with army number %d", ARMY_ID);
+    SPRINTF(string, "Joining with army number %d", ARMY_ID);
     bottommsg(string);
     sleep(2);
   }
@@ -627,12 +627,12 @@ enlist_navy(void)
 	(sct_ptr->people < lvalue)) {
       lvalue = min(CITY_PEOPLE, sct_ptr->people);
       if (lvalue / ((size + 1) * number) <= 0) {
-	sprintf(string, "There are no volunteers for your crew");
+	SPRINTF(string, "There are no volunteers for your crew");
 	errormsg(string);
 	return;
       } else {
 	lvalue /= ((size + 1) * number);
-	sprintf(string, "You could only get %ld volunteers per hold; Cont?",
+	SPRINTF(string, "You could only get %ld volunteers per hold; Cont?",
 		lvalue);
 	bottommsg(string);
 	if (y_or_n() == FALSE) return;
@@ -660,13 +660,13 @@ enlist_navy(void)
     for (j = 0; j < MTRLS_NUMBER; j++) {
       if (CITY_MTRLS[j] < cost_mtrls[j]) {
 	if (j != MTRLS_FOOD) {
-	  sprintf(string, "You do not have %.0f %s available",
+	  SPRINTF(string, "You do not have %.0f %s available",
 		  (double) cost_mtrls[j],
 		  mtrls_info[j].lname);
 	  errormsg(string);
 	  okval = FALSE;
 	} else {
-	  sprintf(string,
+	  SPRINTF(string,
 		  "There is only enough food for %.0f supplies; Continue?",
 		  (double) CITY_MTRLS[j] / food_limit);
 	  bottommsg(string);
@@ -686,7 +686,7 @@ enlist_navy(void)
     if (CITY_MTRLS[j] < cost_mtrls[j] + spt_talons) {
       food_limit = (CITY_MTRLS[j] - cost_mtrls[j]) /
 	(NAVYMAINT * (size + 1) * number);
-      sprintf(string,
+      SPRINTF(string,
 	      "There is only enough talons for %d supplies; Continue?",
 	      food_limit);
       bottommsg(string);
@@ -701,7 +701,7 @@ enlist_navy(void)
       mvprintw(LINES - 2, 0, "Building %d %s %s...",
 	       number, shipsize[size], ninfo_list[type].name);
       clrtoeol();
-      sprintf(string,
+      SPRINTF(string,
 	      "Cost: %d Recruits %.0f Talons %.0f Wood %.0f Food; Continue?",
 	      crew_limit * (size + 1) * number,
 	      (double) cost_mtrls[MTRLS_TALONS],
@@ -738,7 +738,7 @@ enlist_navy(void)
     NAVY_YLOC = YREAL;
     NADJLOC;
     NAVY_STAT = ST_SUPPLY;
-    sprintf(string, "Creating new naval fleet #%d...", NAVY_ID);
+    SPRINTF(string, "Creating new naval fleet #%d...", NAVY_ID);
     bottommsg(string);
     sleep(2);
 
@@ -850,12 +850,12 @@ enlist_cvn(void)
 	(sct_ptr->people < lvalue)) {
       lvalue = min(sct_ptr->people, CITY_PEOPLE);
       if (lvalue / number <= 0) {
-	sprintf(string, "There are no volunteers for your crew");
+	SPRINTF(string, "There are no volunteers for your crew");
 	errormsg(string);
 	return;
       } else {
 	lvalue /= number;
-	sprintf(string, "You could only get %ld volunteers per caravan; Cont?",
+	SPRINTF(string, "You could only get %ld volunteers per caravan; Cont?",
 		lvalue);
 	bottommsg(string);
 	if (y_or_n() == FALSE) return;
@@ -881,13 +881,13 @@ enlist_cvn(void)
     for (i = 0; i < MTRLS_NUMBER; i++) {
       if (CITY_MTRLS[i] < cost_mtrls[i]) {
 	if (i != MTRLS_FOOD) {
-	  sprintf(string, "You do not have %.0f %s available",
+	  SPRINTF(string, "You do not have %.0f %s available",
 		  (double) cost_mtrls[i],
 		  mtrls_info[i].lname);
 	  errormsg(string);
 	  okval = FALSE;
 	} else {
-	  sprintf(string,
+	  SPRINTF(string,
 		  "There is only enough food for %.0f supplies; Continue?",
 		  (double) CITY_MTRLS[i] / food_limit);
 	  bottommsg(string);
@@ -907,7 +907,7 @@ enlist_cvn(void)
     if (CITY_MTRLS[i] < cost_mtrls[i] + spt_talons) {
       food_limit = (CITY_MTRLS[i] - cost_mtrls[i]) /
 	(CVNMAINT * number);
-      sprintf(string,
+      SPRINTF(string,
 	      "There is only enough talons for %d supplies; Continue?",
 	      food_limit);
       bottommsg(string);
@@ -922,7 +922,7 @@ enlist_cvn(void)
       mvprintw(LINES - 1, 0, "Building %d Wagons...",
 	       number * WAGONS_IN_CVN);
       clrtoeol();
-      sprintf(string,
+      SPRINTF(string,
 	      "Cost: %d Recruits %.0f Talons %.0f Wood %.0f Food; Continue?",
 	      crew_limit * number,
 	      (double) cost_mtrls[MTRLS_TALONS],
@@ -978,7 +978,7 @@ enlist_cvn(void)
     } else {
       CVN_STAT = ST_SUPPLY;
     }
-    sprintf(string, "Creating new caravan #%d...", CVN_ID);
+    SPRINTF(string, "Creating new caravan #%d...", CVN_ID);
     set_speed(CVN_STAT, SPD_SLOW);
     bottommsg(string);
     sleep(2);
@@ -1098,7 +1098,7 @@ enlist(void)
 		      a1_ptr->strength)) {
 
 	/* do they want to? */
-	sprintf(string, "Do you wish to upgrade your %s %d? ",
+	SPRINTF(string, "Do you wish to upgrade your %s %d? ",
 		ainfo_list[a1_ptr->unittype].name,
 		a1_ptr->armyid);
 	bottommsg(string);

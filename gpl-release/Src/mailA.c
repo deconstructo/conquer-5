@@ -49,7 +49,7 @@ msg_ginit(char *str)
   }
 
   /* initial info */
-  strcpy(gmsg_header, str);
+  STRCPY(gmsg_header, str);
   gmsg_during = TRUE;
   for (i = 0; i < ABSMAXNTN; i++) {
     gmsg_target[i] = FALSE;
@@ -72,19 +72,19 @@ msg_grouped(ntntype to, int xloc, int yloc, char *msgstr)
 
   /* check if it is to the deity */
   if (to == UNOWNED) {
-    strcpy(tname, "god");
+    STRCPY(tname, "god");
   } else {
     if (((n1_ptr = world.np[to]) == NULL) ||
 	!n_ispc(n1_ptr->active)) {
       return;
     }
-    strcpy(tname, n1_ptr->name);
+    STRCPY(tname, n1_ptr->name);
   }
 
   /* open the output file */
-  sprintf(fname, "%s.%s", tname, msgtag);
+  SPRINTF(fname, "%s.%s", tname, msgtag);
   if ((mailfp = fopen(fname, "a")) == NULL) {
-    sprintf(string, "Could not open mail file %s\n", fname);
+    SPRINTF(string, "Could not open mail file %s\n", fname);
     errormsg(string);
     return;
   }
@@ -145,7 +145,7 @@ msg_cinit(char *headstr)
   }
 
   /* otherwise, initialize settings properly */
-  strcpy(cmsg_header, headstr);
+  STRCPY(cmsg_header, headstr);
   cmsg_target = country;
 }
 
@@ -158,7 +158,7 @@ msg_cadjust(int ntarget, char *nheader)
     msg_cinit("This and that...");
   }
   cmsg_target = ntarget;
-  strcpy(cmsg_header, nheader);
+  STRCPY(cmsg_header, nheader);
 }
 
 /* MSG_CONQUER -- Add a line to the pending message */
@@ -189,7 +189,7 @@ msg_conquer(char *str)
     errormsg("Memory allocation error");
     abrt();
   }
-  strcpy(tmp_cmsg->data, str);
+  memcpy(tmp_cmsg->data, str, strlen(str) + 1);
 
   /* find the position of the new item */
   if (cmsg_mail == NULL) {
@@ -256,7 +256,7 @@ msg_creturn(char *str)
       errormsg("Memory allocation error");
       abrt();
     }
-    strcpy(tmp_cmsg->data, str);
+    memcpy(tmp_cmsg->data, str, strlen(str) + 1);
 
     /* clear out the mark */
     tmp_cmsg->line_info = CMG_NORMAL;
@@ -330,20 +330,20 @@ msg_csend(void)
 
   /* check if it is an npc */
   if (cmsg_target == UNOWNED) {
-    strcpy(tname, "god");
+    STRCPY(tname, "god");
   } else {
     if (((n1_ptr = world.np[cmsg_target]) == NULL) ||
 	!n_ispc(ntn_ptr->active)) {
       return;
     } else {
-      strcpy(tname, n1_ptr->name);
+      STRCPY(tname, n1_ptr->name);
     }
   }
 
   /* open the output file */
-  sprintf(fname, "%s.%s", tname, msgtag);
+  SPRINTF(fname, "%s.%s", tname, msgtag);
   if ((mailfp = fopen(fname, "a")) == NULL) {
-    sprintf(string, "Could not open mail file %s\n", fname);
+    SPRINTF(string, "Could not open mail file %s\n", fname);
     errormsg(string);
     return;
   }
@@ -410,7 +410,7 @@ sorted_news(int cntry, char *line)
     abrt();
   }
   snews_tmp->country = cntry;
-  strcpy(snews_tmp->newsitem, line);
+  STRCPY(snews_tmp->newsitem, line);
 
   /* find the position */
   if (snews_list == NULL) {

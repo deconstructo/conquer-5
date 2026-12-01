@@ -67,7 +67,7 @@ send_keys(FILE *fp, KEYSYS_STRUCT key_info, KLIST_PTR klist_p)
     if (count == max_kb) {
 
       /* new key binding */
-      form_str(string, klist_p->key_data.chlist, FALSE);
+      form_str(string, sizeof(string), klist_p->key_data.chlist, FALSE);
       parse_ptr = find_func(klist_p->key_data.func,
 			    key_info.parse_p, key_info.num_parse);
       if (parse_ptr != NULL) {
@@ -78,7 +78,7 @@ send_keys(FILE *fp, KEYSYS_STRUCT key_info, KLIST_PTR klist_p)
     } else if (key_info.kbind_p[count].func != klist_p->key_data.func) {
 
       /* rebound function */
-      form_str(string, klist_p->key_data.chlist, FALSE);
+      form_str(string, sizeof(string), klist_p->key_data.chlist, FALSE);
       parse_ptr = find_func(klist_p->key_data.func,
 			    key_info.parse_p, key_info.num_parse);
       if (parse_ptr != NULL) {
@@ -96,7 +96,7 @@ send_keys(FILE *fp, KEYSYS_STRUCT key_info, KLIST_PTR klist_p)
     /* is it gone? */
     if (fnd_kb[count] == FALSE) {
       /* deleted keybinding */
-      form_str(string, key_info.kbind_p[count].chlist, FALSE);
+      form_str(string, sizeof(string), key_info.kbind_p[count].chlist, FALSE);
       fprintf(fp, "%s %s %s\n", opt_list[OPT_UNBIND],
 	      key_info.name, string);
     }
@@ -117,7 +117,7 @@ target_str(int hstyle, int value)
 	(value >= MIN_NUMBER)) {
       value = 0;
     }
-    strcpy(output_str, min_dinfo[value].name);
+    STRCPY(output_str, min_dinfo[value].name);
     break;
   case HI_MAJDESG:
     /* give back proper range */
@@ -125,7 +125,7 @@ target_str(int hstyle, int value)
 	(value >= MAJ_NUMBER)) {
       value = 0;
     }
-    strcpy(output_str, maj_dinfo[value].name);
+    STRCPY(output_str, maj_dinfo[value].name);
     break;
   case HI_OWN:
     /* find proper nation */
@@ -134,9 +134,9 @@ target_str(int hstyle, int value)
       value = UNOWNED;
     }
     if (value == UNOWNED) {
-      strcpy(output_str, "*");
+      STRCPY(output_str, "*");
     } else {
-      strcpy(output_str, (world.np[value])->name);
+      STRCPY(output_str, (world.np[value])->name);
     }
     break;
   case HI_TGOODS:
@@ -146,9 +146,9 @@ target_str(int hstyle, int value)
       value = TG_NONE;
     }
     if (value == TG_NONE) {
-      strcpy(output_str, "*");
+      STRCPY(output_str, "*");
     } else {
-      strcpy(output_str, tgclass_info[value].name);
+      STRCPY(output_str, tgclass_info[value].name);
     }
     break;
   default:
@@ -337,47 +337,14 @@ write_custom(char *fname)
 {
   FILE *cust_fp;
   int count;
-#ifndef VMS
-#ifdef SWITCHID
-#ifdef SYSV4
-  uid_t uid, euid;
-#else
-  int uid, euid;
-#endif /* SYSV4 */
 
-  uid = getuid();
-  euid = geteuid();
-
-  /* does the effective uid == real uid */
-  if (euid != uid) {
-#ifdef SVSV4
-    setuid(uid);
-#else
-    setreuid(euid, uid);
-#endif /* SYSV4 */
-  }
-#endif /* SWITCHID */
-
-  /* set the umask */
-  (void ) umask(CUSTOM_UMASK);
-
-#endif /* VMS */  
-
-  /* open the file */
-  if ((cust_fp = fopen(fname, "w")) == NULL) {
-#ifndef VMS
-    /* reset the umask */
-    (void ) umask(DEFAULT_UMASK);
-#ifdef SWITCHID
-    if (euid != uid) {
-#ifdef SYSV4
-      setuid(euid);
-#else
-      setreuid(uid, euid);
-#endif /* SYSV4 */
-    }
-#endif /* SWITCHID */
-#endif /* VMS */  
+  /* create the file with the player's own permissions */
+  priv_user();
+  (void) umask(CUSTOM_UMASK);
+  cust_fp = fopen(fname, "w");
+  (void) umask(DEFAULT_UMASK);
+  priv_game();
+  if (cust_fp == NULL) {
     return(-1);
   }
 
@@ -494,19 +461,8 @@ write_custom(char *fname)
 
   /* end of file */
   fprintf(cust_fp, "#\n# end of prefab file\n#\n");
-  fclose(cust_fp);
-#ifndef VMS
-  /* reset the umask */
-  (void ) umask(DEFAULT_UMASK);
-#ifdef SWITCHID
-  if (euid != uid) {
-#ifdef SYSV4
-    setuid(euid);
-#else
-    setreuid(uid, euid);
-#endif /* SYSV4 */
+  if (fclose(cust_fp) != 0) {
+    return(-1);
   }
-#endif /* SWITCHID */
-#endif /* VMS */  
   return(0);
 }

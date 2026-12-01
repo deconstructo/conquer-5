@@ -92,13 +92,19 @@ nrand_val(long limit, long adj)
 void
 rand_seed(void)
 {
+#ifdef CONQ_TEST_SEED
+  /* reproducible runs for regression testing only; never for play */
+  long seed = CONQ_TEST_SEED;
+#else
+  long seed = (long) time(NULL);
+#endif /* CONQ_TEST_SEED */
 #ifdef LRAND48
-  srand48((long) time ((long *) 0));
+  srand48(seed);
 #else
 #ifdef RANDOM
-  srandom((unsigned) time ((long *) 0));
+  srandom((unsigned) seed);
 #else
-  srand((unsigned) time ((long *) 0));
+  srand((unsigned) seed);
 #endif /* RANDOM */
 #endif /* LRAND48 */
 }
@@ -143,7 +149,7 @@ markok(int mark, int racetype, int showwhy)
   /* only alphabet characters must be used */
   if (!isalpha(mark)) {
     if (showwhy) {
-      sprintf(tmpstr, "%c is not an alpha character", mark);
+      SPRINTF(tmpstr, "%c is not an alpha character", mark);
       errormsg(tmpstr);
     }
     return(FALSE);
@@ -153,7 +159,7 @@ markok(int mark, int racetype, int showwhy)
   for (i = 0; i < ELE_NUMBER; i++) {
     if (mark == ele_info[i].symbol) {
       if (showwhy) {
-	sprintf(tmpstr, "%c is an elevation character", mark);
+	SPRINTF(tmpstr, "%c is an elevation character", mark);
 	errormsg(tmpstr);
       }
       return(FALSE);
@@ -162,7 +168,7 @@ markok(int mark, int racetype, int showwhy)
   for (i = 0; i < MAJ_NUMBER; i++) {
     if (mark == maj_dinfo[i].symbol) {
       if (showwhy) {
-	sprintf(tmpstr, "%c is a designation character", mark);
+	SPRINTF(tmpstr, "%c is a designation character", mark);
 	errormsg(tmpstr);
       }
       return(FALSE);
@@ -171,7 +177,7 @@ markok(int mark, int racetype, int showwhy)
   for (i = 0; i < VEG_NUMBER; i++) {
     if (mark == veg_info[i].symbol) {
       if (showwhy) {
-	sprintf(tmpstr, "%c is a vegetation character", mark);
+	SPRINTF(tmpstr, "%c is a vegetation character", mark);
 	errormsg(tmpstr);
       }
       return(FALSE);
@@ -183,7 +189,7 @@ markok(int mark, int racetype, int showwhy)
     if (i != country && ((n1_ptr = world.np[i]) != NULL)) {
       if ((n1_ptr->mark == mark) && (n1_ptr->race == racetype)) {
 	if (showwhy) {
-	  sprintf(tmpstr, "%c is already in use", mark);
+	  SPRINTF(tmpstr, "%c is already in use", mark);
 	  errormsg(tmpstr);
 	}
 	return(FALSE);

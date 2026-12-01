@@ -38,20 +38,28 @@ void
 sort_news(int newsturn)
 {
   char fname[FILELTH];
+  char sortprog[FILELTH];
+  char *sort_argv[4];
 
-  /* call the sorting program to sort the news */
-  sprintf(fname, "%s.%03d", newsfile, newsturn - START_TURN);
-#ifndef VMS
-  sprintf(string, "%s/%s %s %s", progdir, CONQ_SORT, fname, fname);
-#else
-  sprintf(string, "mcr %s%s %s %s", progdir, CONQ_SORT, fname, fname);
-#endif /* VMS */
+  /* call the sorting program to sort the news (no shell involved) */
+  SPRINTF(fname, "%s.%03d", newsfile, newsturn - START_TURN);
+  if ((size_t) SPRINTF(sortprog, "%s/%s", progdir, CONQ_SORT) >=
+      sizeof(sortprog)) {
+    fprintf(fupdate, "sort_news: program path too long\n");
+    return;
+  }
+  sort_argv[0] = sortprog;
+  sort_argv[1] = fname;
+  sort_argv[2] = fname;
+  sort_argv[3] = NULL;
 #ifdef DEBUG
   if (is_update) {
-    fprintf(fupdate, "%s\n", string);
+    fprintf(fupdate, "%s %s %s\n", sortprog, fname, fname);
   }
 #endif /* DEBUG */
-  system(string);
+  if (cq_run(sort_argv) != 0) {
+    fprintf(fupdate, "Warning: unable to sort the news file %s\n", fname);
+  }
 }
 
 /* RANDOM_NAME -- Generate a random name given the type */

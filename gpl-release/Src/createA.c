@@ -504,7 +504,7 @@ createworld(void)
 #ifndef DEBUG
   sleep(2);
 #endif
-  sprintf(string, "...Water makes up %ld out of %d sectors", nwater, NUMSECTS);
+  SPRINTF(string, "...Water makes up %ld out of %d sectors", nwater, NUMSECTS);
   bottommsg(string);
   sleep(2);
 
@@ -554,7 +554,7 @@ createworld(void)
     count++;
   }
 
-  sprintf(string, "...Water now makes up %ld out of %d sectors (%ld%%)",
+  SPRINTF(string, "...Water now makes up %ld out of %d sectors (%ld%%)",
 	  nwater, NUMSECTS, (nwater * 100) / NUMSECTS);
   bottommsg(string);
   fprintf(fnews, "1.\t ...water makes up %ld%% of the world\n",
@@ -588,7 +588,7 @@ createworld(void)
 #ifndef DEBUG
   sleep(3);
 #endif
-  sprintf(string, "...Hills and Mountains make up %ld out of %d sectors",
+  SPRINTF(string, "...Hills and Mountains make up %ld out of %d sectors",
 	  nmountains, NUMSECTS);
   bottommsg(string);
 
@@ -743,7 +743,7 @@ createworld(void)
       if ((sct[i][j].altitude != ELE_CLEAR) &&
 	  (sct[i][j].altitude != ELE_WATER))
 	nmountains++;
-  sprintf(string,
+  SPRINTF(string,
 	  "...Hills and Mountains are on %ld%% of land (%ld of %ld sectors)",
 	  (nmountains * 100) / (NUMSECTS - nwater),
 	  nmountains, NUMSECTS - nwater);
@@ -979,7 +979,7 @@ bld_lizards(void)
 
   /* check if they need creating */
   if (world.lizards == 0) return;
-  sprintf(string, "Building %d Lizards fortresses", world.lizards);
+  SPRINTF(string, "Building %d Lizards fortresses", world.lizards);
   bottommsg(string);
 
   /* make the backbone of the nation */
@@ -990,7 +990,7 @@ bld_lizards(void)
   country = global_int;
 
   /* now add lizard specifics */
-  strcpy(ntn_ptr->leader, "S'lilth");
+  STRCPY(ntn_ptr->leader, "S'lilth");
   ntn_ptr->mark = 'L';
   ntn_ptr->race = LIZARD;
   ntn_ptr->aplus = MERCATT;
@@ -1115,7 +1115,7 @@ bld_savages(void)
 
   /* check if they need creating */
   if (world.savages == 0) return;
-  sprintf(string, "Building %d savages and monsters", world.savages);
+  SPRINTF(string, "Building %d savages and monsters", world.savages);
   bottommsg(string);
 
   /* make the backbone of the nation */
@@ -1126,7 +1126,7 @@ bld_savages(void)
   country = global_int;
 
   /* now add savage specifics */
-  strcpy(ntn_ptr->leader, "Erkel");
+  STRCPY(ntn_ptr->leader, "Erkel");
   ntn_ptr->mark = '*';
   ntn_ptr->race = SAVAGE;
   ntn_ptr->aplus = MERCATT;
@@ -1224,7 +1224,7 @@ bld_nomads(void)
 
   /* check if they need creating */
   if (world.nomads == 0) return;
-  sprintf(string, "Building %d nomad armies", world.nomads);
+  SPRINTF(string, "Building %d nomad armies", world.nomads);
   bottommsg(string);
 
   /* make the backbone of the nation */
@@ -1235,7 +1235,7 @@ bld_nomads(void)
   country = global_int;
 
   /* now add savage specifics */
-  strcpy(ntn_ptr->leader, "Ghenghis");
+  STRCPY(ntn_ptr->leader, "Ghenghis");
   ntn_ptr->mark = '*';
   ntn_ptr->race = NOMAD;
   ntn_ptr->aplus = MERCATT + 10;
@@ -1370,7 +1370,7 @@ bld_pirates(void)
 
   /* check if they need creating */
   if (world.pirates == 0) return;
-  sprintf(string, "Building %d pirate bases", world.pirates);
+  SPRINTF(string, "Building %d pirate bases", world.pirates);
   bottommsg(string);
 
   /* make the backbone of the nation */
@@ -1381,7 +1381,7 @@ bld_pirates(void)
   country = global_int;
 
   /* now add savage specifics */
-  strcpy(ntn_ptr->leader, "Redbeard");
+  STRCPY(ntn_ptr->leader, "Redbeard");
   ntn_ptr->mark = 'P';
   ntn_ptr->race = PIRATE;
   ntn_ptr->aplus = MERCATT + 20;
@@ -1535,13 +1535,11 @@ populate(void)
   /* now confirm the helpfiles */
   for (i = 0; i < help_number; i++) {
 
-#ifndef VMS
-    sprintf(fname,"%s/%s.doc", helpdir, help_files[i]);
-#else
-    sprintf(fname,"%s%s.doc", helpdir, help_files[i]);
-#endif /* VMS */
-    if ((fp = fopen(fname, "r")) == NULL) {
-      sprintf(string, "Warning: cannot find helpfile <%s>.", fname);
+    fp = NULL;
+    if (((size_t) SPRINTF(fname, "%s/%s.doc", helpdir, help_files[i]) >=
+	 sizeof(fname)) ||
+	((fp = fopen(fname, "r")) == NULL)) {
+      SPRINTF(string, "Warning: cannot find helpfile <%s>.", fname);
       errormsg(string);
     }
     if (fp != NULL) fclose(fp);
@@ -1551,12 +1549,12 @@ populate(void)
 #ifdef UNIMP
   /* check for the rules file */
 #ifndef VMS
-  sprintf(fname, "%s/%s", defaultdir, rulesfile);
+  SPRINTF(fname, "%s/%s", defaultdir, rulesfile);
 #else
-  sprintf(fname, "%s%s", defaultdir, rulesfile);
+  SPRINTF(fname, "%s%s", defaultdir, rulesfile);
 #endif /* VMS */
   if ((fp = fopen(fname, "r")) == NULL) {
-    sprintf(string, "warning: cannot find rulesfile <%s>.", fname);
+    SPRINTF(string, "warning: cannot find rulesfile <%s>.", fname);
     errormsg(string);
   }
   if (fp != NULL) fclose(fp);
@@ -1670,18 +1668,18 @@ rawmaterials(void)
 #ifndef DEBUG
   sleep(2);
 #endif
-  strcpy(string, "... Log in via 'conquer -n god");
+  STRCPY(string, "... Log in via 'conquer -n god");
   if (strcmp(datadirname, "[default]") != 0) {
-    strcat(string, " -d ");
-    strcat(string, datadirname);
+    STRCAT(string, " -d ");
+    STRCAT(string, datadirname);
   }
-  strcat(string, "'");
+  STRCAT(string, "'");
   errormsg(string);
-  strcpy(string, "... Players may be added via 'conqrun -a");
+  STRCPY(string, "... Players may be added via 'conqrun -a");
   if (strcmp(datadirname, "[default]") != 0) {
-    strcat(string, " -d ");
-    strcat(string, datadirname);
+    STRCAT(string, " -d ");
+    STRCAT(string, datadirname);
   }
-  strcat(string, "'");
+  STRCAT(string, "'");
   errormsg(string);
 }

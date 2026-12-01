@@ -311,10 +311,10 @@ work_spell(Spelltype spellnum, int monst_val, int max_pts, int *pt_cost)
 
       /* give them a bottom message */
       if (unit_leading(ARMY_STAT)) {
-	sprintf(string, "Group %d relocated to sector [%d,%d]",
+	SPRINTF(string, "Group %d relocated to sector [%d,%d]",
 		ARMY_ID, xloc_relative(XREAL), yloc_relative(YREAL));
       } else {
-	sprintf(string, "%s %d relocated to sector [%d,%d]",
+	SPRINTF(string, "%s %d relocated to sector [%d,%d]",
 		ainfo_list[ARMY_TYPE].name, ARMY_ID,
 		xloc_relative(XREAL), yloc_relative(YREAL));
       }
@@ -348,7 +348,7 @@ work_spell(Spelltype spellnum, int monst_val, int max_pts, int *pt_cost)
 	  maxval = ntn_ptr->attribute[BUTE_SPELLPTS];
 	}
 	if (ARMYT_SPTS >= maxval) {
-	  sprintf(string, "Your %s %d couldn't handle the extra energy!",
+	  SPRINTF(string, "Your %s %d couldn't handle the extra energy!",
 		  ainfo_list[ARMYT_TYPE].name, ARMYT_ID);
 	  errormsg(string);
 	  ARMYT_SPTS = maxval / 4;
@@ -402,7 +402,7 @@ work_spell(Spelltype spellnum, int monst_val, int max_pts, int *pt_cost)
 	free(cost_ptr);
 	cost_ptr = NULL;
 	presskey();
-	sprintf(string,
+	SPRINTF(string,
 		"The %s, seeing a lack of jewels, vanishes amidst laughter",
 		ainfo_list[monst_val].name);
 	errormsg(string);
@@ -500,7 +500,7 @@ work_spell(Spelltype spellnum, int monst_val, int max_pts, int *pt_cost)
       if (take_resources(XREAL, YREAL, cost_ptr,
 			 splyinsect_stat(ARMY_STAT))) {
 	free(cost_ptr);
-	sprintf(string,
+	SPRINTF(string,
 		"The %s, seeing the lack of jewels, vanishes amidst laughter",
 		ainfo_list[monst_val].name);
 	errormsg(string);
@@ -605,14 +605,14 @@ go_spell(Spelltype spl_number, int maxpts)
   case 'O':
   case 'S':
     /* these spells can just be cast without worry */
-    strcpy(bufstr, spell_list[spl_number].good_str);
+    STRCPY(bufstr, spell_list[spl_number].good_str);
     ptcost = spell_list[spl_number].cost;
     break;
   case 'L':
   case 'U':
   case 'u':
     /* get a military unit */
-    sprintf(bufstr, "Cast %s on what unit? ",
+    SPRINTF(bufstr, "Cast %s on what unit? ",
 	    spell_list[spl_number].name);
     if (set_select(TRUE, bufstr) == FALSE) return(-1);
 
@@ -644,7 +644,7 @@ go_spell(Spelltype spl_number, int maxpts)
       } else {
 	count = army_captsize(army_tptr, FALSE);
       }
-      sprintf(string, "%s %d", ainfo_list[ARMYT_TYPE].name, ARMYT_ID);
+      SPRINTF(string, "%s %d", ainfo_list[ARMYT_TYPE].name, ARMYT_ID);
     } else {
       /* now check which type is selected */
       army_tptr = NULL;
@@ -659,7 +659,7 @@ go_spell(Spelltype spl_number, int maxpts)
 	} else {
 	  count = max(1, army_captsize(army_tptr, FALSE));
 	}
-	sprintf(string, "%s %d", ainfo_list[ARMYT_TYPE].name, ARMYT_ID);
+	SPRINTF(string, "%s %d", ainfo_list[ARMYT_TYPE].name, ARMYT_ID);
       } else if ((navy_tptr = get_navyselect()) != NULL) {
 	/* navy is selected */
 	count = 0;
@@ -667,11 +667,11 @@ go_spell(Spelltype spl_number, int maxpts)
 	  count += navy_holds(navy_tptr, i);
 	}
 	count *= NAVYT_CREW;
-	sprintf(string, "Navy Fleet %d", NAVYT_ID);
+	SPRINTF(string, "Navy Fleet %d", NAVYT_ID);
       } else if ((cvn_tptr = get_cvnselect()) != NULL) {
 	/* caravan is selected */
 	count = CVNT_CREW * CVNT_SIZE;
-	sprintf(string, "Caravan %d", CVNT_ID);
+	SPRINTF(string, "Caravan %d", CVNT_ID);
       } else {
 	/* not a one */
 	errormsg("That spell must be cast upon a selected unit");
@@ -766,7 +766,7 @@ go_spell(Spelltype spl_number, int maxpts)
     break;
   default:
     /* unknown spell class */
-    sprintf(string, "Unknown spell class %c!",
+    SPRINTF(string, "Unknown spell class %c!",
 	    spell_list[spl_number].class);
     errormsg(string);
     return(-1);
@@ -970,7 +970,7 @@ cast_spells(void)
       /* now show the cost */
       if ((is_god == FALSE) &&
 	  (limit > 0)) {
-	sprintf(string, "Pt Cost: %d", limit);
+	SPRINTF(string, "Pt Cost: %d", limit);
 	mvaddstr(LINES - 1, COLS - strlen(string) - 2, string);
 	refresh();
 	next_char();
@@ -1150,7 +1150,7 @@ mg_display(void)
 
 	/* build the string */
 	i = strlen(mclass_list[section].name);
-	sprintf(string, "%*s%s%*s", (sect_wid - i + 1) / 2, "",
+	SPRINTF(string, "%*s%s%*s", (sect_wid - i + 1) / 2, "",
 		mclass_list[section].name, (sect_wid - i) / 2, "");
 
 	/* display it */
@@ -1218,7 +1218,7 @@ mg_display(void)
   for (section = MAG_MILITARY; section <= MAG_WIZARDRY; section++) {
     /* calc and show */
     tmp_long = mg_powcost(section);
-    sprintf(string, "| %ld |", tmp_long);
+    SPRINTF(string, "| %ld |", tmp_long);
     i = (sect_wid - strlen(string) + 1) / 2;
     mvaddstr(yloc, xloc + i, string);
 
@@ -1254,7 +1254,7 @@ mg_display(void)
 	}
 
 	/* build the power and show it */
-	sprintf(string, "%-*s", col_wid, tmp_mgray[i].name);
+	SPRINTF(string, "%-*s", col_wid, tmp_mgray[i].name);
 	if ((mg_type == section) &&
 	    (i == mg_powint())) {
 	  standout();
@@ -1279,9 +1279,9 @@ mg_display(void)
   /* show funding */
   if ((city_ptr = citybyloc(ntn_ptr,
 			    ntn_ptr->capx, ntn_ptr->capy)) == NULL) {
-    sprintf(string, "Jewel Funding: [none]");
+    SPRINTF(string, "Jewel Funding: [none]");
   } else {
-    sprintf(string, "Capital Jewel Supply: %ld",
+    SPRINTF(string, "Capital Jewel Supply: %ld",
 	    (long) CITY_MTRLS[MTRLS_JEWELS]);
   }
   yloc = MG_COLNUM + 6;
@@ -1289,16 +1289,16 @@ mg_display(void)
   mvaddstr(yloc, xloc, string);
 
   /* give a bottom prompt */
-  sprintf(string, "Hit '?' for help; or 'q' to exit");
+  SPRINTF(string, "Hit '?' for help; or 'q' to exit");
   yloc++;
   xloc = (COLS - strlen(string) - 1) / 2;
   mvaddstr(yloc, xloc, string);
 
   /* now show the title */
   if (mg_mode == TRUE) {
-    sprintf(string, " Nation %s Magical Power Summary", ntn_ptr->name);
+    SPRINTF(string, " Nation %s Magical Power Summary", ntn_ptr->name);
   } else {
-    sprintf(string, " Powers Needed by Nation %s", ntn_ptr->name);
+    SPRINTF(string, " Powers Needed by Nation %s", ntn_ptr->name);
   }
   yloc = 0;
   xloc = (COLS - strlen(string) - 1) / 2;
@@ -1424,11 +1424,11 @@ mg_buy(void)
     cost_amt = mg_powcost(mg_type);
     if (CITY_MTRLS[MTRLS_JEWELS] < (itemtype) cost_amt) {
       if (mg_mode == TRUE) {
-	sprintf(string, "You need %ld more jewels to gain a %s Power",
+	SPRINTF(string, "You need %ld more jewels to gain a %s Power",
 		(long) ((itemtype)cost_amt - CITY_MTRLS[MTRLS_JEWELS]),
 		mclass_list[mg_type].name);
       } else {
-	sprintf(string, "You need %ld more jewels to gain that %s Power",
+	SPRINTF(string, "You need %ld more jewels to gain that %s Power",
 		(long) ((itemtype)cost_amt - CITY_MTRLS[MTRLS_JEWELS]),
 		mclass_list[mg_type].name);
       }
@@ -1528,7 +1528,7 @@ mg_info(void)
   tmp_mgptr = mclass_list[mg_type].pow_list;
 
   /* now show the power name */
-  sprintf(string, " %s %s Power Description ",
+  SPRINTF(string, " %s %s Power Description ",
 	  tmp_mgptr[pow_num].name, mclass_list[mg_type].name);
   yloc = 1;
   xloc = (COLS - strlen(string) - 1) / 2;
@@ -1565,7 +1565,7 @@ mg_info(void)
 	}
 
 	/* check the limit */
-	strcpy(string, tmp_mg2ptr[i].name);
+	STRCPY(string, tmp_mg2ptr[i].name);
 	if ((int) strlen(string) + xloc > COLS - 20) {
 	  xloc = 5;
 	  yloc++;
@@ -1702,7 +1702,7 @@ mg_info(void)
     }
     addstr(bute_info[tmp_mgptr[pow_num].bute_num].name);
   }
-  strcpy(string, "* = Other magical powers are also needed");
+  STRCPY(string, "* = Other magical powers are also needed");
   xloc = (COLS - strlen(string) - 1) / 2;
   mvaddstr(++yloc, xloc, string);
 

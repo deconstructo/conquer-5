@@ -56,7 +56,7 @@ create_help(char *title, KLIST_PTR kl_ptr, PARSE_PTR fnc_l, int lim)
   KLIST_PTR klist_ptr;
 
   /* open the temporary file */
-  sprintf(quick_file, "%s.%s", nationname, tmptag);
+  SPRINTF(quick_file, "%s.%s", nationname, tmptag);
   if ((tmp_fp = fopen(quick_file, "w")) == NULL) {
     errormsg("Unable to create the temporary help file");
     return;
@@ -99,7 +99,7 @@ create_help(char *title, KLIST_PTR kl_ptr, PARSE_PTR fnc_l, int lim)
 	} else {
 	  first = FALSE;
 	}
-	form_str(keystr, klist_ptr->key_data.chlist, FALSE);
+	form_str(keystr, sizeof(keystr), klist_ptr->key_data.chlist, FALSE);
 	fprintf(tmp_fp, "%s", keystr);
 
       }
@@ -469,7 +469,7 @@ get_dmode(char *prompt)
   /* get the information */
   dmode_tptr = NULL;
   get_string(buffer, STR_DMODES, DISPLAYLTH);
-  strcpy(string, buffer);
+  STRCPY(string, buffer);
   if (no_input == TRUE) return(dmode_tptr);
 
   /* find the match */
@@ -600,9 +600,9 @@ get_diplomacy(int oldstatus, int othstatus)
   xloc += 21;
   for (i = start_num; i < dstatus_number; i++) {
     if (i < dstatus_number - 1) {
-      sprintf(buffer, "%s, ", dipname[i]);
+      SPRINTF(buffer, "%s, ", dipname[i]);
     } else {
-      strcpy(buffer, dipname[i]);
+      STRCPY(buffer, dipname[i]);
     }
     if (xloc + (int) strlen(buffer) > COLS - 5) {
       yloc++;
@@ -776,16 +776,17 @@ show_scores(void)
   printf(" Campaign: %s\n", datadirname);
   printf(" Demigod: %s\n", (strcmp(world.demigod, LOGIN) == 0) ?
 	 "[none]" : world.demigod);
-  roman_number( string, YEAR(TURN) );
+  roman_number(string, sizeof(string), YEAR(TURN) );
   printf(" Turn %d: %s of Year %s\n",
 	 TURN - START_TURN + 1, PMONTH(TURN),
 	 string);
 
   /* show the time if it is there */
   if ((readfp = fopen(timefile, "r")) != NULL) {
-    fgets(string, 50, readfp);
-    string[strlen(string) - 1] = '\0';
-    printf(" Last Update: %s\n", string);
+    if (fgets(string, 50, readfp) != NULL) {
+      string[strcspn(string, "\n")] = '\0';
+      printf(" Last Update: %s\n", string);
+    }
     fclose(readfp);
   }
   printf("\n");
@@ -826,9 +827,9 @@ show_scores(void)
     if ((ntn_ptr = world.np[country]) != NULL) {
 
       /* test for the existence of various files */
-      sprintf(string, "%s.%s", ntn_ptr->name, exetag);
-      sprintf(tmpstr, "%s.%s", ntn_ptr->name, isontag);
-      sprintf(conqmail, "%s.%s", ntn_ptr->name, msgtag);
+      SPRINTF(string, "%s.%s", ntn_ptr->name, exetag);
+      SPRINTF(tmpstr, "%s.%s", ntn_ptr->name, isontag);
+      SPRINTF(conqmail, "%s.%s", ntn_ptr->name, msgtag);
       if (n_ispc(ntn_ptr->active) &&
 	  (exists(string) != FALSE)) {
 	/* hasn't logged in since update */
@@ -888,12 +889,12 @@ show_scores(void)
       }
       printf("%-7.7s ", alignment[n_alignment(ntn_ptr->active)]);
       if (n_ismonster(ntn_ptr->active)) {
-	strcpy(string, "Monster");
+	STRCPY(string, "Monster");
       } else if (n_isnpc(ntn_ptr->active)) {
-	strcpy(string, "NPC ");
-	strcat(string, nclass_list[ntn_ptr->class].name);
+	STRCPY(string, "NPC ");
+	STRCAT(string, nclass_list[ntn_ptr->class].name);
       } else {
-	strcpy(string, nclass_list[ntn_ptr->class].name);
+	STRCPY(string, nclass_list[ntn_ptr->class].name);
       }
       printf("%-14.14s ", string);
 
@@ -942,9 +943,9 @@ get_mtrls(itemtype *m1_ptr)
 
   for (count = 0; count < MTRLS_NUMBER; count++) {
     if (count < MTRLS_NUMBER - 1) {
-      sprintf(bufstr, "%s, ", mtrls_info[count].name);
+      SPRINTF(bufstr, "%s, ", mtrls_info[count].name);
     } else {
-      strcpy(bufstr, mtrls_info[count].name);
+      STRCPY(bufstr, mtrls_info[count].name);
     }
     hip_string(bufstr, 1, (m1_ptr == NULL) ||
 	       (m1_ptr[count] > 0));
@@ -977,7 +978,7 @@ copyscreen(void)
   FILE *timefp;
 
   standout();
-  sprintf(string, "Conquer %s.%d", VERSION, PATCHLEVEL);
+  SPRINTF(string, "Conquer %s.%d", VERSION, PATCHLEVEL);
   mvprintw(3, COLS / 2 - (strlen(string) + 2) / 2, string);
   standend();
   mvaddstr(5, COLS / 2 - 27,
@@ -997,8 +998,10 @@ copyscreen(void)
 
   /* show the time if it is there */
   if ((timefp = fopen(timefile, "r")) != NULL) {
-    fgets(string, 50, timefp);
-    mvprintw(LINES - 1, 0, "Last Update: %s", string);
+    if (fgets(string, 50, timefp) != NULL) {
+      string[strcspn(string, "\n")] = '\0';
+      mvprintw(LINES - 1, 0, "Last Update: %s", string);
+    }
     fclose(timefp);
   }
   mvaddstr(LINES - 1, COLS - 13, "Please Wait");
@@ -1014,7 +1017,7 @@ dump_ntn_info(void)
   printf("Campaign: %s\n", datadirname);
   printf("Demigod: %s\n", (strcmp(world.demigod, LOGIN) == 0) ?
 	 "[none]" : world.demigod);
-  roman_number( string, YEAR(TURN) );
+  roman_number(string, sizeof(string), YEAR(TURN) );
   printf("Turn %d: %s of Year %s\n",
 	 TURN - START_TURN + 1, PMONTH(TURN),
 	 string);

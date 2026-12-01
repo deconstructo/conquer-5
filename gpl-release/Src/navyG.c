@@ -195,13 +195,13 @@ comb_navies(NAVY_PTR n1_ptr, NAVY_PTR n2_ptr)
   stat1 = unit_status(NAVY_STAT);
   stat2 = unit_status(n2_ptr->status);
   if (nocomb_stat(stat1)) {
-    sprintf(string, "Fleet %d is on %s and cannot be merged",
+    SPRINTF(string, "Fleet %d is on %s and cannot be merged",
 	    NAVY_ID, stat_info[stat1].name);
     errormsg(string);
     return;
   }
   if (nocomb_stat(stat2)) {
-    sprintf(string, "Fleet %d is on %s and cannot be merged",
+    SPRINTF(string, "Fleet %d is on %s and cannot be merged",
 	    n2_ptr->navyid, stat_info[stat2].name);
     errormsg(string);
     return;
@@ -247,7 +247,7 @@ comb_navies(NAVY_PTR n1_ptr, NAVY_PTR n2_ptr)
 	err_add = TRUE;
       }
       if (err_add) {
-	sprintf(string, "There are too many %s %s for them to combine",
+	SPRINTF(string, "There are too many %s %s for them to combine",
 		shipsize[i], ninfo_list[j].name);
 	errormsg(string);
 	return;
@@ -580,7 +580,7 @@ separate_navy(NAVY_PTR n1_ptr)
     return;
   }
   if (info[type] == 0) {
-    sprintf(string, "There are no %s in this fleet",
+    SPRINTF(string, "There are no %s in this fleet",
 	    ninfo_list[type].name);
     errormsg(string);
     return;
@@ -698,7 +698,7 @@ supply_navy(NAVY_PTR n1_ptr, int level, int doquery)
 #ifndef MAYGIVEBACK
   if (diff < 0) {
     /* can't do this */
-    sprintf(string, "Fleet %d refuses to return their pay",
+    SPRINTF(string, "Fleet %d refuses to return their pay",
 	    NAVY_ID);
     errormsg(string);
     goto bug_out;
@@ -729,10 +729,10 @@ supply_navy(NAVY_PTR n1_ptr, int level, int doquery)
 				      insectonly))
 	  == NULL) {
 	if (insectonly) {
-	  sprintf(string, "Fleet %d can only be supplied from that sector",
+	  SPRINTF(string, "Fleet %d can only be supplied from that sector",
 		  NAVY_ID);
 	} else {
-	  sprintf(string, "Fleet %d cannot find enough available resources",
+	  SPRINTF(string, "Fleet %d cannot find enough available resources",
 		  NAVY_ID);
 	}
 	errormsg(string);
@@ -743,7 +743,7 @@ supply_navy(NAVY_PTR n1_ptr, int level, int doquery)
       ok_val = TRUE;
       for (cnt = 0; cnt < MTRLS_NUMBER; cnt++) {
 	if (itest_ptr->mtrls[cnt] < supt_cost.mtrls[cnt]) {
-	  sprintf(string, "There are not %ld %s for fleet %d",
+	  SPRINTF(string, "There are not %ld %s for fleet %d",
 		  (long) supt_cost.mtrls[cnt],
 		  mtrls_info[cnt].lname, NAVY_ID);
 	  errormsg(string);
@@ -761,16 +761,16 @@ supply_navy(NAVY_PTR n1_ptr, int level, int doquery)
       if (doquery &&
 	  !conq_expert) {
 	char tmp_str[LINELTH];
-	strcpy(string, "Supplies: ");
+	STRCPY(string, "Supplies: ");
 	for (cnt = 0; cnt < MTRLS_NUMBER; cnt++) {
 	  if (supt_cost.mtrls[cnt] > 0) {
-	    sprintf(tmp_str, " %.0f %s",
+	    SPRINTF(tmp_str, " %.0f %s",
 		    (double) supt_cost.mtrls[cnt],
 		    mtrls_info[cnt].lname);
-	    strcat(string, tmp_str);
+	    STRCAT(string, tmp_str);
 	  }
 	}
-	strcat(string, "; Continue? ");
+	STRCAT(string, "; Continue? ");
 	bottommsg(string);
 	if (y_or_n() == FALSE) {
 	  free(itest_ptr);
@@ -797,7 +797,7 @@ supply_navy(NAVY_PTR n1_ptr, int level, int doquery)
 
       /* otherwise, just redistribute them in */
       if (send_resources(NAVY_XLOC, NAVY_YLOC, &supt_cost, insectonly)) {
-	sprintf(string, "The supplies of fleet %d would be lost",
+	SPRINTF(string, "The supplies of fleet %d would be lost",
 		NAVY_ID);
 	errormsg(string);
 	goto bug_out;
@@ -858,7 +858,7 @@ navy_repair(NAVY_PTR n1_ptr)
     for (i = 0; i < MTRLS_NUMBER; i++) {
       if (CITY_MTRLS[i] < cost_mtrls[i]) {
 	okval = FALSE;
-	sprintf(string, "The supply center doesn't have %.0f %s",
+	SPRINTF(string, "The supply center doesn't have %.0f %s",
 		(double) cost_mtrls[i], mtrls_info[i].lname);
 	errormsg(string);
       }
@@ -1143,7 +1143,7 @@ ext_navycmd(int navie)
   move(y++, x);
   hip_string("# Renumber, ", 1, TRUE);
   for (i = 0; i < SPD_STUCK; i++) {
-    sprintf(string, "%s %s, ", shortspeed[i], speedname[i]);
+    SPRINTF(string, "%s %s, ", shortspeed[i], speedname[i]);
     hip_string(string, 1, nspeed_ok(i, FALSE));
   }
   hip_string("Disband, ", 1, TRUE);

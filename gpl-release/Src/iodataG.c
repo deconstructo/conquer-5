@@ -40,7 +40,7 @@ close_ntn(int ntnnum, char *realname)
   ntn_ptr = world.np[ntnnum];
 
   /* get rid of the lock file */
-  sprintf(fison, "%s.%s", realname, isontag);
+  SPRINTF(fison, "%s.%s", realname, isontag);
   kill_lock(lockfilenum, fison);
 
   /* now save nation information */
@@ -97,16 +97,16 @@ open_ntn(int ntnnum)
 {
   /* initialize things */
   if (ntnnum == UNOWNED) {
-    strcpy(nationname, "god");
+    STRCPY(nationname, "god");
     is_god = TRUE;
   } else {
     ntn_ptr = world.np[ntnnum];
     if (ntn_ptr != NULL) {
-      strcpy(nationname, ntn_ptr->name);
+      STRCPY(nationname, ntn_ptr->name);
     }
     is_god = FALSE;
   }
-  sprintf(conqmail, "%s.%s", nationname, msgtag);
+  SPRINTF(conqmail, "%s.%s", nationname, msgtag);
 
   /* now indicate if player is already on */
   if ((lockfilenum = aretheyon()) == -1) {
@@ -120,15 +120,15 @@ open_ntn(int ntnnum)
     if (ntnnum != UNOWNED) execute(ntnnum);
 
     /* now open the recording file */
-    sprintf(string, "%s.%s", nationname, exetag);
+    SPRINTF(string, "%s.%s", nationname, exetag);
     if ((fexe = fopen(string, "a")) == NULL) {
       errormsg("MAJOR ERROR: could not open execution file for appending");
-      sprintf(string, "Please report this error to %s", LOGIN);
+      SPRINTF(string, "Please report this error to %s", LOGIN);
       if (strcmp(LOGIN, world.demigod) == 0) {
-	strcat(string, " or ");
-	strcat(string, world.demigod);
+	STRCAT(string, " or ");
+	STRCAT(string, world.demigod);
       }
-      strcat(string, ".");
+      STRCAT(string, ".");
       errormsg(string);
       cq_bye(FAIL);
     }
@@ -143,7 +143,7 @@ void
 files_check(void)
 {
   static long last_time = 0, warn_time = 0;
-  long curtime = time((long *)0);
+  long curtime = time(NULL);
   extern int conquer_done, nologouts;
 
   /* check if enough time has passed */
@@ -154,7 +154,7 @@ files_check(void)
       if (exists(blockfile) == 0) {
 	if ((warn_time == 0) &&
 	    (TIMETOBOOT > 0)) {
-	  sprintf(string,
+	  SPRINTF(string,
 		  "***WARNING: Logins now disabled; you have %d.%d minutes***",
 		  TIMETOBOOT / 60, (TIMETOBOOT % 60) * 10 / 60);
 	  errormsg(string);
@@ -188,7 +188,7 @@ news_check(void)
   off_t holder;
 
   /* build the mail file name */
-  sprintf(string, "%s.%03d", newsfile, TURN - START_TURN);
+  SPRINTF(string, "%s.%03d", newsfile, TURN - START_TURN);
 
   /* check the size of the file with previous value */
   if (stat( string, &fst ) == 0 ) {
@@ -292,8 +292,14 @@ sysm_check(void)
   static long sysm_atime = 0;
   struct stat fst;
 
-  /* check the size of the file with previous value */
-  if (stat( sysmail, &fst ) == 0 ) {
+  /* check the size of the file with previous value;
+     the mailbox is examined with the player's own permissions */
+  int found;
+
+  priv_user();
+  found = (stat( sysmail, &fst ) == 0);
+  priv_game();
+  if (found) {
     if (fst.st_size > sysm_size) {
       if (sys_mail_status != STMAIL_NEW) {
 	sys_mail_status = STMAIL_NEW;
@@ -322,11 +328,14 @@ void
 stmail_init(void)
 {
 #ifdef SYSMAIL
-  /* build up the mail file path */
-  if (getenv("MAIL") == NULL) {
-    (void) sprintf(sysmail, "%s%s", SPOOLDIR, getenv("USER"));
+  /* build up the mail file path ($USER cannot be trusted, and may be
+     unset; the login name comes from the password database) */
+  const char *mailenv = getenv("MAIL");
+
+  if ((mailenv != NULL) && (mailenv[0] != '\0')) {
+    (void) STRCPY(sysmail, mailenv);
   } else {
-    (void) strcpy(sysmail, getenv("MAIL"));
+    (void) SPRINTF(sysmail, "%s%s", SPOOLDIR, loginname);
   }
 
   /* now initialize and assume it is already read */
@@ -421,7 +430,7 @@ get_god(int natn, int nobrowse)
 	country = UNOWNED;
 	return(TRUE);
       }
-      sprintf(god_tlock, "%s.%s", ntn_tptr->name, isontag);
+      SPRINTF(god_tlock, "%s.%s", ntn_tptr->name, isontag);
       if ((hold = check_lock(god_tlock, TRUE)) == -1) {
 	errormsg("That nation is currently logged in");
 	country = UNOWNED;
@@ -450,7 +459,7 @@ get_god(int natn, int nobrowse)
       god_exe[country] = hold;
       bottommsg("Reading in the user's commands...done");
     }
-    sprintf(god_tfile, "%s.%s", ntn_ptr->name, exetag);
+    SPRINTF(god_tfile, "%s.%s", ntn_ptr->name, exetag);
     if ((fexe = fopen(god_tfile, "a")) == NULL) {
       errormsg("Serious Error: Could not append to user information file\n");
       cq_reset();
@@ -474,7 +483,7 @@ save_god(void)
   /* go and remove all the locks created */
   for (i = 0; i < ABSMAXNTN; i++) if (god_exe[i] > -1) {
     if ((ntn_tptr = world.np[i]) != NULL) {
-      sprintf(god_tlock, "%s.%s", ntn_tptr->name, isontag);
+      SPRINTF(god_tlock, "%s.%s", ntn_tptr->name, isontag);
       kill_lock(god_exe[i], god_tlock);
     }
   }
@@ -491,7 +500,7 @@ reset_god(void)
     if (fexe != NULL) fclose(fexe);
 
     /* now rebuild the link to gods data file */
-    sprintf(string, "god.%s", exetag);
+    SPRINTF(string, "god.%s", exetag);
     if ((fexe = fopen(string, "a")) == NULL) {
       errormsg("Serious Error: could not open god command file");
       abrt();
@@ -510,7 +519,7 @@ int
 aretheyon(void)
 {
   /* return file descriptor for lock file */
-  sprintf(fison, "%s.%s", nationname, isontag);
+  SPRINTF(fison, "%s.%s", nationname, isontag);
   return( check_lock(fison, TRUE) );
 }
 

@@ -58,6 +58,7 @@
 #define BREAKJIHAD	200000L /* $ cost to break confederacy or jihad */
 #define PASSLTH		8	/* Num characters in the password */
 #define NAMELTH		10	/* Num characters in nation name */
+#define LOGINLTH	32	/* Num characters in a system login name */
 #define LEADERLTH	10	/* Num characters in leader name */
 #define DISPLAYLTH	40	/* Num characters for display name */
 #define LINELTH		100	/* Num characters in generic string */
@@ -452,8 +453,10 @@ extern SCT_PTR sct_ptr, sct_tptr;
 extern NTN_PTR ntn_ptr, ntn_tptr;
 extern SCT_STRUCT **sct;
 extern struct s_world world;
-extern char datadir[], loginname[], defaultdir[], datadirname[];
-extern char nationname[], string[], prog_name[], helpdir[], progdir[];
+extern char datadir[FILELTH+1], loginname[LOGINLTH+1], defaultdir[FILELTH+1];
+extern char datadirname[BIGLTH];
+extern char nationname[NAMELTH+1], string[BIGLTH], prog_name[FILELTH+1];
+extern char helpdir[FILELTH+1], progdir[FILELTH+1];
 
 /* declaration of some global strings */
 extern char rnumerals[];

@@ -82,6 +82,9 @@ main(int argc, char **argv)
   int time_check_temp;
   char tmppass[PASSLTH + 1];
 
+  /* record identities and clean up the environment first */
+  priv_init();
+
   /* align the "output" file */
   fupdate = stderr;
 
@@ -97,11 +100,11 @@ main(int argc, char **argv)
       break;
     }
   }
-  strcpy(prog_name, &(argv[0][i]));
+  STRCPY(prog_name, &(argv[0][i]));
   sflag = FALSE;
 
   /* assign givens */
-  strcpy(nationname, "");
+  STRCPY(nationname, "");
   allkeys_init();
   is_update = FALSE;
   redraw = DRAW_FULL;
@@ -109,7 +112,7 @@ main(int argc, char **argv)
   /* check if the configuration is to be read */
   if ((argc < 2) ||
       (strcmp(argv[1], "-nc") != 0)) {
-    sprintf(string, "~/%s", CONQRC_FILE);
+    SPRINTF(string, "~/%s", CONQRC_FILE);
     read_custom(string);
   }
 
@@ -122,19 +125,10 @@ main(int argc, char **argv)
     exit(FAIL);
   }
 
-#ifndef VAXC
-  /*
-   *  Set the real uid to the effective.  This will avoid a
-   *  number of problems involving file protection if the
-   *  executable is setuid.
-   */
-  if (getuid() != geteuid()) {		/* we are running suid */
-    (void) umask(DEFAULT_UMASK);	/* nobody else can read files */
-#ifndef SETREUID
-    (void) setuid (geteuid ()) ;
-#endif
+  /* game files are private to the game when running with privileges */
+  if (priv_is_setid()) {
+    (void) umask(DEFAULT_UMASK);
   }
-#endif /* VAXC */
 
   /* process the command line arguments */
 #ifndef FILELOCK
@@ -152,7 +146,7 @@ main(int argc, char **argv)
 
     /* execute help program*/
     cq_init(argv[0]);		        /* setup curses display */
-    sprintf(nationname, "hlp%04ld", rand_val(10000));
+    SPRINTF(nationname, "hlp%04ld", rand_val(10000));
     signal(SIGINT, SIG_IGN);		/* disable keyboard signals */
     signal(SIGQUIT, SIG_IGN);
 
@@ -219,12 +213,20 @@ main(int argc, char **argv)
     break;
   case 'd':
     /* assign the data directory */
-    strcpy(datadirname, optarg);
+    if (STRCPY(datadirname, optarg) >= sizeof(datadirname)) {
+	fprintf(stderr, "%s: directory name too long\n", prog_name);
+	exit(FAIL);
+      }
     break;
   case 'n':
     /* assign the nation name */
     if (strcmp(optarg, "c") != 0) {
-      (void) strcpy(nationname, optarg);
+      if (strlen(optarg) > NAMELTH) {
+	fprintf(stderr, "%s: nation names are at most %d characters\n",
+		prog_name, NAMELTH);
+	exit(FAIL);
+      }
+      (void) STRCPY(nationname, optarg);
     }
     break;
   case 'i':
@@ -288,69 +290,6 @@ main(int argc, char **argv)
     exit(FAIL);
   }
 
-#ifndef FILELOCK
-  /* perform the removal of the given nation's lock file */
-  if (cflag) {
-    char lfilestr[FILELTH];
-
-    /* check if the lockfile exits */
-    if (nationname[0] == '\0') {
-      fprintf(stderr, "Lockfile removal routines.  Use proper case for all");
-      fprintf(stderr, "characters.\nFor special lock file removal, use one");
-      fprintf(stderr, "the following:\n\n");
-      fprintf(stderr, "\t\tgodup    - to remove update lock\n");
-      fprintf(stderr, "\t\tgodadd   - to remove player addition lock\n");
-      fprintf(stderr, "\t\t*        - to remove all lock files\n\n");
-      fprintf(stderr, "Remove which lock file(s)? ");
-      if (fgets(nationname, BITHLTH, stdin) != NULL) {
-        nationname[strcspn(nationname, "\n")] = '\0';
-      }
-    }
-    if (strcmp(nationname, "*") != 0) {
-      sprintf(lfilestr, "%s.%s", nationname, isontag);
-      if (exists(lfilestr) != 0) {
-	fprintf(stderr, "There is no lockfile for %s.\n",
-		nationname);
-	exit(SUCCESS);
-      }
-    }
-
-    /* read the data file to check the demigod login */
-    if (strcmp(LOGIN, loginname) != 0) {
-      if ((read_data() == FALSE) ||
-	  (world.demigod[0] == '\0')) {
-	fprintf(stderr, "You do not have permission to remove lock files.\n");
-	fprintf(stderr, "Contact %s to have any lock file removed.\n", LOGIN);
-	exit(FAIL);
-      }
-      if (strcmp(world.demigod, loginname) != 0) {
-	fprintf(stderr, "You do not have permission to remove lock files.\n");
-	fprintf(stderr, "Contact %s or %s to have any lock file removed.\n",
-		LOGIN, world.demigod);
-	exit(FAIL);
-      }
-    }
-
-    /* now do it */
-    if (strcmp(nationname, "*") == 0) {
-#ifndef VMS
-      sprintf(string, "%s *%s 2> /dev/null", REMOVE_NAME, isontag);
-#else
-      sprintf(string, "%s *.%s;*/nolog", REMOVE_NAME, isontag);
-#endif /* VMS */
-      system(string);
-      fprintf(stderr, "Lock file removal command executed\n");
-    } else {
-      if (unlink(lfilestr) != 0) {
-	fprintf(stderr, "Warning!: Unable to remove lockfile\n");
-	exit(FAIL);
-      }
-      fprintf(stderr, "Lock file for nation %s removed successfully.\n",
-	      nationname);
-    }
-    exit(SUCCESS);
-  }
-#endif /* FILELOCK */
 
   /* Try to edit the message of the day */
   if (motdflag) {
@@ -389,7 +328,7 @@ main(int argc, char **argv)
 
   /* check for update in progress */
   if (!(sflag || whoflag)) {
-    sprintf(string, "godup.%s", isontag);
+    SPRINTF(string, "godup.%s", isontag);
     if (check_lock(string, FALSE) == -1) {
       fprintf(stderr, "Conquer is updating\n");
       fprintf(stderr, "Please try again later.\n");
@@ -439,7 +378,7 @@ main(int argc, char **argv)
       if ((strcmp(LOGIN, loginname) == 0) ||
 	  (strcmp(world.demigod, loginname) == 0)) {
 	fprintf(stderr, "Do you wish to continue to login? ");
-	scanf ("%s", string);
+	(void) cq_read_word(string, sizeof(string));
 	if ((strcmp (string, "yes") != 0) &&
 	    (strcmp (string, "y") != 0)) {
 	  fprintf(stderr, "\n Okay, you may use the \"conqrun -T\" option to\n");
@@ -490,8 +429,11 @@ main(int argc, char **argv)
     if (pflag || Pflag)
       fprintf(stderr, "Display map for what nation: ");
     else fprintf(stderr, "What nation would you like to be: ");
-    if (fgets(nationname, BIGLTH, stdin) != NULL) {
-    nationname[strcspn(nationname, "\n")] = '\0';
+    char inbuf[BIGLTH];
+
+    if (fgets(inbuf, sizeof(inbuf), stdin) != NULL) {
+      inbuf[strcspn(inbuf, "\n")] = '\0';
+      STRCPY(nationname, inbuf);
     }
   }
 
@@ -512,7 +454,7 @@ main(int argc, char **argv)
       exit(FAIL);
     }
 #endif /*SECURITY*/
-    (void) strcpy(nationname, "god");
+    (void) STRCPY(nationname, "god");
     country = UNOWNED;
     ntn_ptr = NULL;
 
@@ -521,7 +463,7 @@ main(int argc, char **argv)
     for(i = 1; i < MAXNTN; i++) if ((ntn_ptr = world.np[i]) != NULL) {
       if (str_test(nationname, ntn_ptr->name) == 0) {
 	country = i;
-	strcpy(nationname, ntn_ptr->name);
+	STRCPY(nationname, ntn_ptr->name);
 	break;
       }
     }
@@ -544,13 +486,8 @@ main(int argc, char **argv)
 
   /* get password and perform any encryption */
   fprintf(stderr, "\nWhat is your Nation's Password: ");
-  strncpy(tmppass, getpass(""), PASSLTH + 1);
-#ifdef CRYPT
-  strncpy(passwd, crypt(tmppass, SALT), PASSLTH);
-#else
-  strncpy(passwd, tmppass, PASSLTH);
-#endif
-  passwd[PASSLTH] = '\0';
+  cq_strlcpy(tmppass, cq_getpass(), sizeof(tmppass));
+  cq_crypt(passwd, tmppass);
 
   if (((ntn_ptr == NULL) ||
        (strncmp(passwd, ntn_ptr->passwd, PASSLTH) != 0)) &&
@@ -558,13 +495,8 @@ main(int argc, char **argv)
 
     /* check again */
     fprintf(stderr, "\nError: Reenter your Nation's Password: ");
-    strncpy(tmppass, getpass(""), PASSLTH + 1);
-#ifdef CRYPT
-    strncpy(passwd, crypt(tmppass, SALT), PASSLTH);
-#else
-    strncpy(passwd, tmppass, PASSLTH);
-#endif
-    passwd[PASSLTH] = '\0';
+    cq_strlcpy(tmppass, cq_getpass(), sizeof(tmppass));
+    cq_crypt(passwd, tmppass);
 
     if (((ntn_ptr == NULL) ||
 	 (strncmp(passwd, ntn_ptr->passwd, PASSLTH) != 0)) &&
@@ -653,7 +585,7 @@ main(int argc, char **argv)
   set_weights(TRUE);
 
   /* just in case of early abort */
-  strcpy(fison, "START");
+  STRCPY(fison, "START");
 
   /* check for nations without capitals */
   if (country == UNOWNED || ntn_ptr == NULL) {
@@ -672,15 +604,15 @@ main(int argc, char **argv)
       }
 
       /* must now initialize for god */
-      sprintf(string, "%s.%s", nationname, exetag);
+      SPRINTF(string, "%s.%s", nationname, exetag);
       if ((fexe = fopen(string, "a")) == NULL) {
 	errormsg("MAJOR ERROR: could not open execution file for appending");
-	sprintf(string, "Please report this error to %s", LOGIN);
+	SPRINTF(string, "Please report this error to %s", LOGIN);
 	if (strcmp(LOGIN, world.demigod) == 0) {
-	  strcat(string, " or ");
-	  strcat(string, world.demigod);
+	  STRCAT(string, " or ");
+	  STRCAT(string, world.demigod);
 	}
-	strcat(string, ".");
+	STRCAT(string, ".");
 	errormsg(string);
 	cq_bye(FAIL);
       }
@@ -696,12 +628,12 @@ main(int argc, char **argv)
       standout();
       mvaddstr(LINES - 2, 0,
 	       "Sorry, for some reason, your country no longer exists.");
-      sprintf(string, "If there is a problem, please send mail to %s", LOGIN);
+      SPRINTF(string, "If there is a problem, please send mail to %s", LOGIN);
       if (strcmp(LOGIN, world.demigod) != 0) {
-	strcat(string, " or ");
-	strcat(string, world.demigod);
+	STRCAT(string, " or ");
+	STRCAT(string, world.demigod);
       }
-      strcat(string, ".");
+      STRCAT(string, ".");
       errormsg(string);
       standend();
       bye();

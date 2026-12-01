@@ -142,7 +142,7 @@ rmail_header(FILE *infp)
     errormsg("Memory allocation failure");
     abrt();
   }
-  strcpy(cur_message->sender, buf);
+  cq_strlcpy(cur_message->sender, buf, lstr);
 
   /* find the nickname */
   if ((fgets(buf, BIGLTH - 1, infp) == NULL) ||
@@ -156,7 +156,7 @@ rmail_header(FILE *infp)
     errormsg("Memory allocation failure");
     abrt();
   }
-  strcpy(cur_message->nickname, buf);
+  cq_strlcpy(cur_message->nickname, buf, lstr);
 
   /* get the message status */
   if ((fgets(buf, BIGLTH - 1, infp) == NULL) ||
@@ -180,7 +180,7 @@ rmail_header(FILE *infp)
     errormsg("Memory allocation failure");
     abrt();
   }
-  strcpy(cur_message->date, buf);
+  cq_strlcpy(cur_message->date, buf, lstr);
 
   /* what is it about? */
   if ((fgets(buf, BIGLTH - 1, infp) == NULL) ||
@@ -193,7 +193,7 @@ rmail_header(FILE *infp)
     errormsg("Memory allocation failure");
     abrt();
   }
-  strcpy(cur_message->subj, buf);
+  cq_strlcpy(cur_message->subj, buf, lstr);
 
   return(TRUE);
 }
@@ -209,7 +209,7 @@ open_mailbox(void)
   FILE *fp;
 
   /* open and read in all of the mail */
-  sprintf(line, "%s.%s", nationname, msgtag);
+  SPRINTF(line, "%s.%s", nationname, msgtag);
   if ((fp = fopen(line, "r")) == NULL) {
     return(mcount);
   }
@@ -253,7 +253,7 @@ open_mailbox(void)
 	errormsg("SERIOUS ERROR: Memory allocation failure");
 	abrt();
       }
-      strcpy(maild_ptr->line_data, line);
+      cq_strlcpy(maild_ptr->line_data, line, mlen);
       maild_ptr->next = NULL;
       maild_ptr->prev = NULL;
 
@@ -284,7 +284,7 @@ void
 rmail_close(void)
 {
   /* remove the original file */
-  sprintf(string, "%s.%s", nationname, msgtag);
+  SPRINTF(string, "%s.%s", nationname, msgtag);
   unlink(string);
 
   /* now store all of the mail messages and free storage */
@@ -395,13 +395,13 @@ rmail_mstart(int isreply, int quotemsg, RMAIL_PTR msg_ptr)
 	}
 	cur_message->to_whom[0] = global_int;
 	if (strncmp(msg_ptr->subj, "Re:", 3) == 0) {
-	  strcpy(string, msg_ptr->subj);
+	  STRCPY(string, msg_ptr->subj);
 	} else {
-	  sprintf(string, "Re: %s", msg_ptr->subj);
+	  SPRINTF(string, "Re: %s", msg_ptr->subj);
 	}
 
       } else {
-	sprintf(string, "FWD: %s", msg_ptr->subj);
+	SPRINTF(string, "FWD: %s", msg_ptr->subj);
       }
 
       /* now finish it */
@@ -516,8 +516,8 @@ rmail_mstart(int isreply, int quotemsg, RMAIL_PTR msg_ptr)
 	}
 
 	/* now add in the line */
-	strcpy(string, buf);
-	strcat(string, in_line->line_data);
+	STRCPY(string, buf);
+	STRCAT(string, in_line->line_data);
 
 	/* tag it in */
 	if ((out_line->line_data =
@@ -667,7 +667,7 @@ void ml_to_next(int non_deleted)
 
     /* reset if necessary */
     if (read_msg == NULL) {
-      strcpy(ml_error, "There is no following non-deleted mail message");
+      STRCPY(ml_error, "There is no following non-deleted mail message");
       read_msg = read_hold;
       cur_count = line_pos;
     } else {
@@ -675,7 +675,7 @@ void ml_to_next(int non_deleted)
     }
 
   } else {
-    strcpy(ml_error, "There is no following mail message");
+    STRCPY(ml_error, "There is no following mail message");
   }
 }
 
@@ -753,7 +753,7 @@ void ml_to_prev(int non_deleted)
 
     /* reset if necessary */
     if (read_msg == NULL) {
-      strcpy(ml_error, "There is no preceding non-deleted mail message");
+      STRCPY(ml_error, "There is no preceding non-deleted mail message");
       read_msg = read_hold;
       cur_count = line_pos;
     } else {
@@ -761,7 +761,7 @@ void ml_to_prev(int non_deleted)
     }
 
   } else {
-    strcpy(ml_error, "There is no preceding mail message");
+    STRCPY(ml_error, "There is no preceding mail message");
   }
 }
 
@@ -988,7 +988,7 @@ ml_undelete(void)
       read_msg->status &= ~MSTAT_DELETED;
     } else {
       cur_count = line_pos;
-      strcpy(ml_error, "There is no previously deleted message");
+      STRCPY(ml_error, "There is no previously deleted message");
     }
   }
   return(0);
@@ -1018,7 +1018,7 @@ ml_unread(void)
       read_msg->status &= ~MSTAT_READ;
     } else {
       cur_count = line_pos;
-      strcpy(ml_error, "There is no previously read message");
+      STRCPY(ml_error, "There is no previously read message");
     }
   }
   return(0);
@@ -1269,7 +1269,7 @@ rmail_parse(void)
 
   /* initialize things first time in */
   if (first_time == TRUE) {
-    sprintf(maillock, "%s%s.%s", nationname, msgtag, isontag);
+    SPRINTF(maillock, "%s%s.%s", nationname, msgtag, isontag);
     header_mode = conq_mheaders;
     first_time = FALSE;
   }

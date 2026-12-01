@@ -63,7 +63,7 @@ adjust_region(int x, int y)
     /* now get the city */
     dvalue = major_desg(sct_ptr->designation);
     if ((city_ptr = citybyloc(ntn_ptr, x, y)) == NULL) {
-      sprintf(string, "Error:  could not find your %s in [%d,%d]",
+      SPRINTF(string, "Error:  could not find your %s in [%d,%d]",
 	      maj_dinfo[dvalue].name, x, y);
       errormsg(string);
       return;
@@ -138,7 +138,7 @@ adjust_region(int x, int y)
 
     /* now change it */
     CADJNAME;
-    strcpy(CITY_NAME, newnamestr);
+    STRCPY(CITY_NAME, newnamestr);
     city_sort();
     break;
   case 't':
@@ -173,7 +173,7 @@ adjust_region(int x, int y)
     } else if ((is_god == FALSE) &&
 	!map_within(CITY_XLOC, CITY_YLOC, city_tptr->xloc,
 		    city_tptr->yloc, MAX_TRANSFER)) {
-      sprintf(string,
+      SPRINTF(string,
 	      "Supply centers must be within %d sectors to transfer directly",
 	      MAX_TRANSFER);
       errormsg(string);
@@ -301,7 +301,7 @@ adjust_region(int x, int y)
 
     /* check the settings */
     if (value < dflt_cityweight(country, city_ptr)) {
-      sprintf(string, "You may not set the weight below the base value of %d",
+      SPRINTF(string, "You may not set the weight below the base value of %d",
 	      dflt_cityweight(country, city_ptr));
       errormsg(string);
       break;
@@ -329,7 +329,7 @@ adjust_region(int x, int y)
     inp_val = get_number(FALSE);
     if (no_input == TRUE) break;
     if (inp_val > MAXSUPPLIES) {
-      sprintf(string, "Troops may carry only up to %d months of supplies",
+      SPRINTF(string, "Troops may carry only up to %d months of supplies",
 	      MAXSUPPLIES);
       errormsg(string);
       break;
@@ -353,7 +353,7 @@ adjust_region(int x, int y)
 
     /* report */
     if (failed != 0) {
-      sprintf(string, "%d out of %d army units supply level unchanged",
+      SPRINTF(string, "%d out of %d army units supply level unchanged",
 	      failed, total_num);
       errormsg(string);
     }
@@ -372,7 +372,7 @@ adjust_region(int x, int y)
     inp_val = get_number(FALSE);
     if (no_input == TRUE) break;
     if (inp_val > 4 * MAXSUPPLIES) {
-      sprintf(string, "Navies may carry only up to %d months of supplies",
+      SPRINTF(string, "Navies may carry only up to %d months of supplies",
 	      4 * MAXSUPPLIES);
       errormsg(string);
       break;
@@ -393,7 +393,7 @@ adjust_region(int x, int y)
 
     /* report */
     if (failed != 0) {
-      sprintf(string, "%d out of %d army units supply level unchanged",
+      SPRINTF(string, "%d out of %d army units supply level unchanged",
 	      failed, total_num);
       errormsg(string);
     }
@@ -412,7 +412,7 @@ adjust_region(int x, int y)
     inp_val = get_number(FALSE);
     if (no_input == TRUE) break;
     if (inp_val > 2 * MAXSUPPLIES) {
-      sprintf(string, "Caravans may carry only up to %d months of supplies",
+      SPRINTF(string, "Caravans may carry only up to %d months of supplies",
 	      2 * MAXSUPPLIES);
       errormsg(string);
       break;
@@ -433,7 +433,7 @@ adjust_region(int x, int y)
 
     /* report */
     if (failed != 0) {
-      sprintf(string, "%d out of %d caravans supply level unchanged",
+      SPRINTF(string, "%d out of %d caravans supply level unchanged",
 	      failed, total_num);
       errormsg(string);
     }

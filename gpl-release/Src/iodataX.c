@@ -112,20 +112,20 @@ wr_header(FILE *filep)
   int i;
 
   /* first send out the version and patchlevel */
-  sprintf(string, "%s\n", VERSION);
+  SPRINTF(string, "%s\n", VERSION);
   fput_string(string, filep);
-  sprintf(string, "%d\n", PATCHLEVEL);
+  SPRINTF(string, "%d\n", PATCHLEVEL);
   fput_string(string, filep);
 
   /* send out all of the type sizes */
   for (i = 0; i < DIO_NUMBER; i++) {
-    sprintf(string, "%d\n", dio_types[i].size);
+    SPRINTF(string, "%d\n", dio_types[i].size);
     fput_string(string, filep);
   }
 
   /* now all of the structure sizes */
   for (i = 0; i < DIOS_NUMBER; i++) {
-    sprintf(string, "%d\n", dio_structs[i].size);
+    SPRINTF(string, "%d\n", dio_structs[i].size);
     fput_string(string, filep);
   }
 }
@@ -192,17 +192,23 @@ write_data(void)
   long sum_bytes=0L;
 #endif /*DEBUG*/
   char sys_str[BIGLTH];
+#ifdef COMPRESS
+  char *comp_argv[3];
+
+  comp_argv[0] = COMP_NAME;
+  comp_argv[1] = "-c";
+  comp_argv[2] = NULL;
+#endif /* COMPRESS */
 
   /* try to open the output file */
-  sprintf(string, "%s.tmp", datafile);
+  SPRINTF(sys_str, "%s.tmp", datafile);
 #ifdef COMPRESS
-  sprintf(sys_str, "%s > %s", COMP_NAME, string);
-  if ((fdata = popen(sys_str, "w")) == NULL) {
-    fprintf(fupdate, "\nCannot open pipe to compress for writing data.\n");
+  if ((fdata = cq_popen_write(comp_argv, sys_str)) == NULL) {
+    fprintf(fupdate, "\nCannot start %s for writing data.\n", COMP_NAME);
     abrt();
   }
 #else
-  if ((fdata = fopen(string, "w")) == NULL) {
+  if ((fdata = fopen(sys_str, "w")) == NULL) {
     fprintf(fupdate, "\nCannot open file for writing data.  Check permissions\n");
     abrt();
   }
@@ -414,32 +420,26 @@ write_data(void)
   /* now store the unit numbering stuff */
   wr_unumlist(fdata, world.dflt_unum, world.num_unum);
 
-  /* close the file descriptor */
+  /* close the file; only replace the old data if all went well */
 #ifdef COMPRESS
-  (void) pclose(fdata);
+  if (cq_pclose(fdata) != 0) {
 #else
-  (void) fclose(fdata);
+  if (ferror(fdata) | fclose(fdata)) {
 #endif /* COMPRESS */
-
-  /* remove prior data file */
-#ifdef COMPRESS
-  sprintf(string, "%s%s", datafile, COMP_SFX);
-#else
-#ifndef VMS
-  strcpy(string, datafile);
-#else
-  sprintf(string, "%s.", datafile);
-#endif
-#endif /* COMPRESS */
-#ifdef DEBUG
-  if (!in_curses) {
-    fprintf(fupdate, "Removing %s\n", string);
+    fprintf(fupdate, "\nMAJOR ERROR: the data file could not be written;\n");
+    fprintf(fupdate, "the previous data file has been left in place.\n");
+    (void) unlink(sys_str);
+    abrt();
   }
-#endif /* DEBUG */
-  unlink(string);
 
-  /* rename the data file */
-  (void) sprintf(sys_str, "%s.tmp", datafile);
+  /* name of the data file being replaced */
+#ifdef COMPRESS
+  SPRINTF(string, "%s%s", datafile, COMP_SFX);
+#else
+  STRCPY(string, datafile);
+#endif /* COMPRESS */
+
+  /* atomically replace the data file */
 #ifdef DEBUG
   if (!in_curses) {
     fprintf(fupdate, "rename %s => %s\n", sys_str, string);
@@ -450,6 +450,11 @@ write_data(void)
 	    sys_str, string);
     abrt();
   }
+#if defined(COMPRESS) && defined(COMP_OLD_SFX)
+  /* data converted from compress(1) format is no longer needed */
+  SPRINTF(sys_str, "%s%s", datafile, COMP_OLD_SFX);
+  (void) unlink(sys_str);
+#endif /* COMPRESS && COMP_OLD_SFX */
 
 #ifdef DEBUG
   if (!in_curses) {
@@ -497,7 +502,7 @@ rd_header(FILE *filep)
     syserr_msg("\nunable to read from data file");
     return(TRUE);
   }
-  line_data[strlen(line_data) - 1] = '\0';
+  line_data[strcspn(line_data, "\n")] = '\0';
   if (strcmp(line_data, VERSION) != 0) {
     fprintf(fupdate, "This is not a Conquer %s data file\n",
 	    VERSION);
@@ -622,9 +627,9 @@ rd_worlddata(FILE *in_stream)
     world.active_ntns = world27_data.active_ntns;
     world.turn = world27_data.turn;
     world.start_turn = world27_data.start_turn;
-    strcpy(world.demigod, world27_data.demigod);
-    strcpy(world.passwd, world27_data.passwd);
-    strcpy(world.addpwd, world27_data.addpwd);
+    STRCPY(world.demigod, world27_data.demigod);
+    STRCPY(world.passwd, world27_data.passwd);
+    STRCPY(world.addpwd, world27_data.addpwd);
     world.demibuild = world27_data.demibuild;
     world.demilimit = world27_data.demilimit;
     world.relative_map = world27_data.relative_map;
@@ -710,9 +715,9 @@ rd_worlddata(FILE *in_stream)
     world.active_ntns = world26_data.active_ntns;
     world.turn = world26_data.turn;
     world.start_turn = world26_data.start_turn;
-    strcpy(world.demigod, world26_data.demigod);
-    strcpy(world.passwd, world26_data.passwd);
-    strcpy(world.addpwd, world26_data.addpwd);
+    STRCPY(world.demigod, world26_data.demigod);
+    STRCPY(world.passwd, world26_data.passwd);
+    STRCPY(world.addpwd, world26_data.addpwd);
     world.demibuild = world26_data.demibuild;
     world.demilimit = world26_data.demilimit;
     world.relative_map = world26_data.relative_map;
@@ -798,9 +803,9 @@ rd_worlddata(FILE *in_stream)
     world.active_ntns = world25_data.active_ntns;
     world.turn = world25_data.turn;
     world.start_turn = world25_data.start_turn;
-    strcpy(world.demigod, world25_data.demigod);
-    strcpy(world.passwd, world25_data.passwd);
-    strcpy(world.addpwd, world25_data.addpwd);
+    STRCPY(world.demigod, world25_data.demigod);
+    STRCPY(world.passwd, world25_data.passwd);
+    STRCPY(world.addpwd, world25_data.addpwd);
     world.demibuild = world25_data.demibuild;
     world.demilimit = world25_data.demilimit;
     world.relative_map = world25_data.relative_map;
@@ -886,8 +891,8 @@ rd_worlddata(FILE *in_stream)
     world.active_ntns = world24_data.active_ntns;
     world.turn = world24_data.turn;
     world.start_turn = world24_data.start_turn;
-    strcpy(world.demigod, world24_data.demigod);
-    strcpy(world.passwd, world24_data.passwd);
+    STRCPY(world.demigod, world24_data.demigod);
+    STRCPY(world.passwd, world24_data.passwd);
     world.demibuild = world24_data.demibuild;
     world.demilimit = world24_data.demilimit;
     world.relative_map = world24_data.relative_map;
@@ -939,7 +944,7 @@ rd_worlddata(FILE *in_stream)
     world.w_score = world24_data.w_score;
     world.mbox_size = world24_data.mbox_size;
     world.news_size = world24_data.news_size;
-    strcpy(world.addpwd, world24_data.addpwd);
+    STRCPY(world.addpwd, world24_data.addpwd);
     world.hide_login = world24_data.hide_login;
 
     /* initialize the new elements */
@@ -1086,10 +1091,10 @@ rd_ntndata(FILE *in_stream)
     }
 
     /* copy the information into a new data structure */
-    strcpy(n1_ptr->name, ntn25_data.name);
-    strcpy(n1_ptr->login, ntn25_data.login);
-    strcpy(n1_ptr->passwd, ntn25_data.passwd);
-    strcpy(n1_ptr->leader, ntn25_data.leader);
+    STRCPY(n1_ptr->name, ntn25_data.name);
+    STRCPY(n1_ptr->login, ntn25_data.login);
+    STRCPY(n1_ptr->passwd, ntn25_data.passwd);
+    STRCPY(n1_ptr->leader, ntn25_data.leader);
     n1_ptr->repro = ntn25_data.repro;
     n1_ptr->race = ntn25_data.race;
     n1_ptr->mark = ntn25_data.mark;
@@ -1160,10 +1165,10 @@ rd_ntndata(FILE *in_stream)
     }
 
     /* copy the information into a new data structure */
-    strcpy(n1_ptr->name, ntn24_data.name);
-    strcpy(n1_ptr->login, ntn24_data.login);
-    strcpy(n1_ptr->passwd, ntn24_data.passwd);
-    strcpy(n1_ptr->leader, ntn24_data.leader);
+    STRCPY(n1_ptr->name, ntn24_data.name);
+    STRCPY(n1_ptr->login, ntn24_data.login);
+    STRCPY(n1_ptr->passwd, ntn24_data.passwd);
+    STRCPY(n1_ptr->leader, ntn24_data.leader);
     n1_ptr->repro = ntn24_data.repro;
     n1_ptr->race = ntn24_data.race;
     n1_ptr->mark = ntn24_data.mark;
@@ -1428,7 +1433,7 @@ rd_citydata(FILE *in_stream)
     }
 
     /* now convert the data */
-    strcpy(c1_ptr->name, c27_data.name);
+    STRCPY(c1_ptr->name, c27_data.name);
     c1_ptr->xloc = c27_data.xloc;
     c1_ptr->yloc = c27_data.yloc;
     c1_ptr->i_people = c27_data.i_people;
@@ -1459,12 +1464,41 @@ rd_citydata(FILE *in_stream)
   return(c1_ptr);
 }
 
+/* DATA_FILE_PATH -- Name of the data file of the current campaign
+ *
+ * Returns 0 and the name of the existing data file, or -1 (with the
+ * name a new data file would get) if there is none.
+ */
+int
+data_file_path(char *buf, size_t len)
+{
+#ifdef COMPRESS
+#ifdef COMP_OLD_SFX
+  (void) snprintf(buf, len, "%s%s", datafile, COMP_OLD_SFX);
+  if (exists(buf) == 0) {
+    char newer[FILELTH];
+
+    /* prefer the gzip file, if both are around */
+    SPRINTF(newer, "%s%s", datafile, COMP_SFX);
+    if (exists(newer) != 0) return(0);
+  }
+#endif /* COMP_OLD_SFX */
+  (void) snprintf(buf, len, "%s%s", datafile, COMP_SFX);
+#else
+  (void) cq_strlcpy(buf, datafile, len);
+#endif /* COMPRESS */
+  return((exists(buf) == 0) ? 0 : -1);
+}
+
 /* READ_DATA -- Routine to read world information from a data file */
 int
 read_data(void)
 {
   int loop, loop2, checkval;
-  char sys_str[BIGLTH], dfile_name[FILELTH];
+  char dfile_name[FILELTH];
+#ifdef COMPRESS
+  char *comp_argv[3];
+#endif /* COMPRESS */
   FILE *fdata;
 #ifdef DEBUG
   int army_count = 0, navy_count = 0, city_count = 0;
@@ -1475,28 +1509,23 @@ read_data(void)
   if (!in_curses) {
     fprintf(fupdate, "\nReading data");
   }
-  strcpy(dfile_name, datafile);
-#ifdef COMPRESS
-  strcat(dfile_name, COMP_SFX);
-#endif /* COMPRESS */
-
-  /* check existance */
-  if (exists(dfile_name) != 0) {
+  if (data_file_path(dfile_name, sizeof(dfile_name)) != 0) {
     fprintf(fupdate, "\nNo data file exists for that campaign\n");
     return(FALSE);
   }
 
 #ifdef COMPRESS
-  /* open a pipe to read the compressed file */
-  sprintf(sys_str, "%s %s", COMP_READ, dfile_name);
-  if (((fdata = popen(sys_str, "r")) == NULL)
-     || feof(fdata)) {
+  /* decompress through a pipe (gzip also reads compress(1) files) */
+  comp_argv[0] = COMP_NAME;
+  comp_argv[1] = "-dc";
+  comp_argv[2] = NULL;
+  if ((fdata = cq_popen_read(comp_argv, dfile_name)) == NULL) {
     fprintf(fupdate, "Could not read compressed data.  Check permissions\n");
     fprintf(fupdate, "Perhaps that campaign does not exist?\n\n");
     return(FALSE);
   }
 #else
-  if (((fdata = fopen(dfile_name, "r")) == NULL) || (feof(fdata))) {
+  if ((fdata = fopen(dfile_name, "r")) == NULL) {
     fprintf(fupdate, "Could not read the data file.  Check permissions\n");
     fprintf(fupdate, "Perhaps that campaign does not exist?\n\n");
     return(FALSE);
@@ -1732,7 +1761,10 @@ read_data(void)
 
   /* close the file */
 #ifdef COMPRESS
-  (void) pclose(fdata);
+  if (cq_pclose(fdata) != 0) {
+    fprintf(fupdate, "Error while reading the compressed data file\n");
+    return(FALSE);
+  }
 #else
   (void) fclose(fdata);
 #endif /* COMPRESS */
@@ -1766,15 +1798,6 @@ exists(char *file)
 int
 move_file(char *from, char *to)
 {
-#ifdef VAXC
-  /* just use the rename function */
+  /* rename() atomically replaces any existing target */
   return( rename(from, to) );
-#else
-  /* make a hard link of the new file to the old */
-  if (link(from, to) != 0)
-    return(-1);
-
-  /* now get rid of the older file */
-  return(unlink(from));
-#endif /* VAXC */
 }

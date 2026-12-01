@@ -102,7 +102,7 @@ ni_title(void)
       (current->item == NULL)) return;
 
   /* copy in the title */
-  strcpy(string, current->item->label);
+  STRCPY(string, current->item->label);
 }
 
 /* NI_INATT -- Read in an attribute value */
@@ -217,11 +217,11 @@ ni_outatt(void)
 
   /* build it */
   if (current->item->modifier > 1) {
-    sprintf(string, "%c%d.%d", prev_ch,
+    SPRINTF(string, "%c%d.%d", prev_ch,
 	    value / current->item->modifier,
 	    ((value * 10) / current->item->modifier) % 10);
   } else {
-    sprintf(string, "%c%d", prev_ch, value);
+    SPRINTF(string, "%c%d", prev_ch, value);
   }
 
   /* now check the trim */
@@ -268,7 +268,7 @@ ni_outhal(void)
     value /= range;
     value++;
   }
-  strcpy(string, hal_strings[value]);
+  STRCPY(string, hal_strings[value]);
 }
 
 /* NI_INSTR -- Call to read in a new string */
@@ -301,6 +301,13 @@ ni_instr(void)
   /* now do special checks */
   switch (current->item->ident) {
   case NIT_NATION:
+    /* nation names are used to build file names */
+    if (!cq_name_ok(string, NAMELTH) ||
+	(strcmp(string, "god") == 0) ||
+	(strcmp(string, "news") == 0)) {
+      errormsg("Nation names may only use letters, digits, '_' and '-'");
+      return;
+    }
     /* check for other nation names */
     if ((ntnbyname(string) != NULL) &&
 	(ntnbyname(string) != ntn_ptr)) {
@@ -317,8 +324,8 @@ ni_instr(void)
     break;
   }
 
-  /* done, okay to copy it now */
-  strcpy(current->item->it.p_string, string);
+  /* done, okay to copy it now (fields hold maxval characters) */
+  cq_strlcpy(current->item->it.p_string, string, current->item->maxval + 1);
 }
 
 /* NI_OUTSTR -- Simple function to send out the string */
@@ -331,7 +338,7 @@ ni_outstr(void)
       (current->item == NULL)) return;
 
   /* now just copy it */
-  strcpy(string, current->item->it.p_string);
+  STRCPY(string, current->item->it.p_string);
 }
 
 /* NI_INCHAR -- Enter in a single character */
@@ -373,7 +380,7 @@ ni_outchar(void)
   /* now simply make the character available for display */
   buf[0] = *(current->item->it.p_string);
   buf[1] = '\0';
-  form_str(string, buf, FALSE);
+  form_str(string, sizeof(string), buf, FALSE);
 }
 
 /* NI_CYCLE -- Cycle through the various items */
@@ -456,9 +463,9 @@ ni_outival(void)
 
   /* now test for the dollar symbol */
   if (current->item->stats & NI_DOLLAR) {
-    sprintf(string, "$%.0f", (double) *(current->item->it.p_itemv));
+    SPRINTF(string, "$%.0f", (double) *(current->item->it.p_itemv));
   } else {
-    sprintf(string, "%.0f", (double) *(current->item->it.p_itemv));
+    SPRINTF(string, "%.0f", (double) *(current->item->it.p_itemv));
   }
 }
 
@@ -473,9 +480,9 @@ ni_outlong(void)
 
   /* send it out */
   if (current->item->stats & NI_DOLLAR) {
-    sprintf(string, "$%ld", *(current->item->it.p_longint));
+    SPRINTF(string, "$%ld", *(current->item->it.p_longint));
   } else {
-    sprintf(string, "%ld", *(current->item->it.p_longint));
+    SPRINTF(string, "%ld", *(current->item->it.p_longint));
   }
 }
 
@@ -533,11 +540,11 @@ ni_outcoord(void)
   switch (current->item->ident) {
   case NIT_CAPCOORD:
     /* just build the capital location */
-    sprintf(string, "[%d,%d]", ntn_ptr->capx, ntn_ptr->capy);
+    SPRINTF(string, "[%d,%d]", ntn_ptr->capx, ntn_ptr->capy);
     break;
   case NIT_CENTERCOORD:
     /* just build the central location */
-    sprintf(string, "[%d,%d]", ntn_ptr->centerx, ntn_ptr->centery);
+    SPRINTF(string, "[%d,%d]", ntn_ptr->centerx, ntn_ptr->centery);
     break;
   }
 }
@@ -557,39 +564,39 @@ ni_special(void)
   switch (current->item->ident) {
   case NIT_RACE:
     /* the race name */
-    strcpy(string, race_info[*(current->item->it.p_short)].name);
+    STRCPY(string, race_info[*(current->item->it.p_short)].name);
     break;
   case NIT_ALIGN:
     /* the alignment of the nation */
     if (*(current->item->it.p_short) != INACTIVE) {
-      strcpy(string, alignment[n_alignment(*(current->item->it.p_short))]);
+      STRCPY(string, alignment[n_alignment(*(current->item->it.p_short))]);
     } else {
-      strcpy(string, "*dead*");
+      STRCPY(string, "*dead*");
     }
     break;
   case NIT_CLASS:
     /* show the class name */
-    strcpy(string, nclass_list[*(current->item->it.p_short)].name);
+    STRCPY(string, nclass_list[*(current->item->it.p_short)].name);
     break;
   case NIT_AGGRESS:
     /* show the aggression */
     if (*(current->item->it.p_short) != INACTIVE) {
-      strcpy(string, aggressname[n_aggression(*(current->item->it.p_short))]);
+      STRCPY(string, aggressname[n_aggression(*(current->item->it.p_short))]);
     } else {
-      strcpy(string, "*dead*");
+      STRCPY(string, "*dead*");
     }
     break;
   case NIT_NPCSTAT:
     /* to be an npc or not to be an npc */
     value = *(current->item->it.p_short);
     if (value == INACTIVE) {
-      strcpy(string, "*dead*");
+      STRCPY(string, "*dead*");
     } else if (n_ispc(value)) {
-      strcpy(string, "Player");
+      STRCPY(string, "Player");
     } else if (n_isnpc(value)) {
-      strcpy(string, "NPC");
+      STRCPY(string, "NPC");
     } else {
-      strcpy(string, "Monster");
+      STRCPY(string, "Monster");
     }
     break;
   }
@@ -1354,7 +1361,7 @@ ni_record(NTN_PTR org)
   if (ntn_ptr->active != org->active) {
     if (is_god == TRUE) {
       FILE *ftmp;
-      sprintf(string, "god.%s", exetag);
+      SPRINTF(string, "god.%s", exetag);
       if ((ftmp = fopen(string, "a")) != NULL) {
 	fprintf(ftmp, "X_ACTIVE\t%d\t%d\t%d\t0\tnull\tnull\n",
 		EX_NTNACTIVE, country, (int)ntn_ptr->active);
@@ -1635,12 +1642,7 @@ ni_passwd(void)
     }
 
     /* translate it */
-#ifdef CRYPT
-    strncpy(tmp_passwd, crypt(string, SALT), PASSLTH);
-#else
-    strncpy(tmp_passwd, string, PASSLTH);
-#endif /*CRYPT*/
-    tmp_passwd[PASSLTH] = '\0';
+    cq_crypt(tmp_passwd, string);
 
     /* was it the old password? */
     if (strncmp(tmp_passwd, ntn_ptr->passwd, PASSLTH) != 0) {
@@ -1658,6 +1660,7 @@ ni_passwd(void)
   /* check the length */
   if (len < 2) {
     errormsg("Sorry, that password was too short");
+    return(0);
   }
 
   /* now get verifications */
@@ -1673,12 +1676,7 @@ ni_passwd(void)
   }
 
   /* now change it */
-#ifdef CRYPT
-  strncpy(ntn_ptr->passwd, crypt(tmp_passwd, SALT), PASSLTH);
-#else
-  strncpy(ntn_ptr->passwd, string, PASSLTH);
-#endif /*CRYPT*/
-  ntn_ptr->passwd[PASSLTH] = '\0';
+  cq_crypt(ntn_ptr->passwd, tmp_passwd);
   errormsg("Changed... the new password will be in place after the update");
   return(0);
 }

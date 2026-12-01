@@ -129,10 +129,10 @@ upd_produce(void)
       /* start regional report */
       msg_grouped(country, -1, -1, "");
       i = major_desg(sct[CITY_XLOC][CITY_YLOC].designation);
-      sprintf(string, "%s %s Regional Production",
+      SPRINTF(string, "%s %s Regional Production",
 	      maj_dinfo[i].name, CITY_NAME);
       msg_grouped(country, CITY_XLOC, CITY_YLOC, string);
-      sprintf(string, "%d sectors contribute raw materials",
+      SPRINTF(string, "%d sectors contribute raw materials",
 	      prod_ptr->sectors);
       msg_grouped(country, CITY_XLOC, CITY_YLOC, string);
 
@@ -141,7 +141,7 @@ upd_produce(void)
 	  (adjust_told == FALSE) &&
 	  XY_ONMAP(adjust_xloc, adjust_yloc)) {
 	SCT_PTR s1_ptr = &sct[adjust_xloc][adjust_yloc];
-	sprintf(string, "%s reports mine is being overworked",
+	SPRINTF(string, "%s reports mine is being overworked",
 		maj_dinfo[major_desg(s1_ptr->designation)].name);
 	msg_grouped(country, adjust_xloc, adjust_yloc,
 		    string);
@@ -153,7 +153,7 @@ upd_produce(void)
 
 	/* report it */
 	if (prod_ptr->mtrls[i] > 0) {
-	  sprintf(string, "  %ld %s",
+	  SPRINTF(string, "  %ld %s",
 		  prod_ptr->mtrls[i], mtrls_info[i].name);
 	  msg_grouped(country, -1, -1, string);
 	}
@@ -191,7 +191,7 @@ upd_produce(void)
     for (i = 0; i < MTRLS_NUMBER; i++) {
       /* report it */
       if (use_sht.mtrls[i] > 0) {
-	sprintf(string, "  %ld %s",
+	SPRINTF(string, "  %ld %s",
 		use_sht.mtrls[i], mtrls_info[i].name);
 	msg_grouped(country, -1, -1, string);
       }
@@ -281,7 +281,7 @@ upd_consume(void)
 	    if (lval > 0) {
 	      adjust_attribute(ntn_ptr->attribute, BUTE_POPULARITY, -4);
 	      sct_ptr->people -= lval;
-	      sprintf(string, "%ld people starve from lack of food",
+	      SPRINTF(string, "%ld people starve from lack of food",
 		    lval);
 	      msg_grouped(country, xhold, j, string);
 	      if (db_popnews == FALSE) {
@@ -449,7 +449,7 @@ upd_consume(void)
 	    if (lval > 0) {
 	      ARMY_SIZE -= lval;
 	      if (ARMY_SIZE > 0) {
-		sprintf(string, "Your %s %d loses %ld men due to %s",
+		SPRINTF(string, "Your %s %d loses %ld men due to %s",
 			ainfo_list[ARMY_TYPE].name, ARMY_ID, lval,
 			(SEASON(TURN) == WINTER_SEASON)?
 			"exposure":"the environment");
@@ -486,13 +486,13 @@ upd_consume(void)
 	  /* they leave due to lack of jewels */
 	  if (PDISBAND * 2 > rand_val(100)) {
 	    make_madunit(-1, ARMY_TYPE, ARMY_SIZE, ARMY_XLOC, ARMY_YLOC);
-	    sprintf(string, "%ld %s in unit %d leave due to lack of jewels",
+	    SPRINTF(string, "%ld %s in unit %d leave due to lack of jewels",
 		    ARMY_SIZE, ainfo_list[ARMY_TYPE].name, ARMY_ID);
 	    msg_grouped(country, ARMY_XLOC, ARMY_YLOC, string);
 	  } else {
 	    make_madunit(-1, ARMY_TYPE, ARMY_SIZE, ntn_ptr->capx,
 			 ntn_ptr->capy);
-	    sprintf(string,
+	    SPRINTF(string,
 		    "%ld %s in unit %d turn on your own troops in search of jewels",
 		    ARMY_SIZE, ainfo_list[ARMY_TYPE].name, ARMY_ID);
 	    msg_grouped(country, ARMY_XLOC, ARMY_YLOC, string);
@@ -515,7 +515,7 @@ upd_consume(void)
 	    ARMY_SIZE -= lval;
 	    MERCMEN += lval;
 	    if (ARMY_SIZE > 0) {
-	      sprintf(string, "%s Army %d loses %ld deserters",
+	      SPRINTF(string, "%s Army %d loses %ld deserters",
 		      ainfo_list[ARMY_TYPE].name, ARMY_ID, lval);
 	      msg_grouped(country, ARMY_XLOC, ARMY_YLOC, string);
 	    }
@@ -538,7 +538,7 @@ upd_consume(void)
 	    lval = (ARMY_SIZE * rand_val(PSTARVE + 1)) / 100;
 	    if (lval <= 1) lval = 1;
 	    ARMY_SIZE -= lval;
-	    sprintf(string, "%ld men in army unit %s %d starve without food",
+	    SPRINTF(string, "%ld men in army unit %s %d starve without food",
 		    lval, ainfo_list[ARMY_TYPE].name, ARMY_ID);
 	    msg_grouped(country, ARMY_XLOC, ARMY_YLOC, string);
 
@@ -714,7 +714,7 @@ upd_consume(void)
 	  lval = ((int) NAVY_CREW * rand_val(PSTARVE + 1)) / 100;
 	  if (lval > 0) {
 	    NAVY_CREW -= lval;
-	    sprintf(string,
+	    SPRINTF(string,
 		    "%ld men in the crew of fleet %d starve",
 		    lval * xhold, NAVY_ID);
 	    msg_grouped(country, NAVY_XLOC, NAVY_YLOC, string);
@@ -859,7 +859,7 @@ upd_consume(void)
 	  lval = ((int) CVN_CREW * rand_val(PSTARVE + 1)) / 100;
 	  if (lval > 0) {
 	    CVN_CREW -= lval;
-	    sprintf(string,
+	    SPRINTF(string,
 		    "%ld men in the crew of caravan %d starve",
 		    lval * xhold, CVN_ID);
 	    msg_grouped(country, CVN_XLOC, CVN_YLOC, string);
@@ -907,12 +907,12 @@ upd_consume(void)
       /* jewel supply is taken */
       if (CITY_MTRLS[MTRLS_TALONS] < 0) {
 	if (CITY_MTRLS[MTRLS_JEWELS] < (-CITY_MTRLS[MTRLS_TALONS] / 10)) {
-	  sprintf(string, "%ld jewels from %s used to pay off debts",
+	  SPRINTF(string, "%ld jewels from %s used to pay off debts",
 		  CITY_MTRLS[MTRLS_JEWELS], CITY_NAME);
 	  CITY_MTRLS[MTRLS_JEWELS] = 0;
 	} else {
 	  CITY_MTRLS[MTRLS_JEWELS] += CITY_MTRLS[MTRLS_TALONS] / 10;
-	  sprintf(string, "%ld jewels from %s used to pay of debts",
+	  SPRINTF(string, "%ld jewels from %s used to pay of debts",
 		  - CITY_MTRLS[MTRLS_TALONS] / 10, CITY_NAME);
 	}
 	use_sht.mtrls[MTRLS_JEWELS] -= CITY_MTRLS[MTRLS_TALONS] / 10;
@@ -946,36 +946,36 @@ upd_consume(void)
     /* produce some consumption summary messages */
     msg_grouped(country, -1, -1, "");
     if (use_sht.sectors > 0) {
-      sprintf(string, "%d Sectors with %ld Civilians supported",
+      SPRINTF(string, "%d Sectors with %ld Civilians supported",
 	      use_sht.sectors, use_sht.people);
       msg_grouped(country, -1, -1, string);
     }
     if (use_sht.army_men > 0) {
-      sprintf(string, "%ld Soldiers supplied %ld talons",
+      SPRINTF(string, "%ld Soldiers supplied %ld talons",
 	      use_sht.army_men, use_sht.army_cost);
       msg_grouped(country, -1, -1, string);
     }
     if (use_sht.monst_troops > 0) {
-      sprintf(string, "%d Monsters supplied %ld jewels",
+      SPRINTF(string, "%d Monsters supplied %ld jewels",
 	      use_sht.monst_troops, use_sht.monst_jewels);
       msg_grouped(country, -1, -1, string);
     }
     if (use_sht.ship_holds > 0) {
-      sprintf(string, "%d Naval holds supplied %ld talons",
+      SPRINTF(string, "%d Naval holds supplied %ld talons",
 	      use_sht.ship_holds, use_sht.navy_cost);
       msg_grouped(country, -1, -1, string);
     }
     if (use_sht.caravan_wagons > 0) {
-      sprintf(string, "%d Caravan wagons supplied %ld talons",
+      SPRINTF(string, "%d Caravan wagons supplied %ld talons",
 	      use_sht.caravan_wagons, use_sht.cvn_cost);
       msg_grouped(country, -1, -1, string);
     }
     if (use_sht.type_talons[0] > 0) {
-      sprintf(string, "%ld talons lost due to inflation",
+      SPRINTF(string, "%ld talons lost due to inflation",
 	      use_sht.type_talons[0]);
       msg_grouped(country, -1, -1, string);
     } else if (use_sht.type_talons[0] < 0) {
-      sprintf(string, "%ld talons gained due to deflation",
+      SPRINTF(string, "%ld talons gained due to deflation",
 	      use_sht.type_talons[0]);
       msg_grouped(country, -1, -1, string);
     }
@@ -985,7 +985,7 @@ upd_consume(void)
     msg_grouped(country, -1, -1, "Total Resources Consumed:");
     for (k = 0; k < MTRLS_NUMBER; k++) {
       if (use_sht.mtrls[k] > 0) {
-	sprintf(string, "  %ld %s", use_sht.mtrls[k], mtrls_info[k].name);
+	SPRINTF(string, "  %ld %s", use_sht.mtrls[k], mtrls_info[k].name);
 	msg_grouped(country, -1, -1, string);
       }
     }

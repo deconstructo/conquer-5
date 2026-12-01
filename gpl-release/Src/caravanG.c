@@ -184,13 +184,13 @@ comb_cvns(CVN_PTR v1_ptr, CVN_PTR v2_ptr)
   stat1 = unit_status(CVN_STAT);
   stat2 = unit_status(v2_ptr->status);
   if (nocomb_stat(stat1)) {
-    sprintf(string, "Caravan %d is on %s and cannot be merged",
+    SPRINTF(string, "Caravan %d is on %s and cannot be merged",
 	    CVN_ID, stat_info[stat2].name);
     errormsg(string);
     return;
   }
   if (nocomb_stat(stat2)) {
-    sprintf(string, "Caravan %d is on %s and cannot be merged",
+    SPRINTF(string, "Caravan %d is on %s and cannot be merged",
 	    v2_ptr->cvnid, stat_info[stat2].name);
     errormsg(string);
     return;
@@ -740,7 +740,7 @@ supply_cvn(CVN_PTR v1_ptr, int level, int doquery)
 #ifndef MAYGIVEBACK
   if (diff < 0) {
     /* just can't do it */
-    sprintf(string, "Your caravan %d does not wish to give back their pay",
+    SPRINTF(string, "Your caravan %d does not wish to give back their pay",
 	    CVN_ID);
     errormsg(string);
     goto bug_out;
@@ -771,10 +771,10 @@ supply_cvn(CVN_PTR v1_ptr, int level, int doquery)
 				      insectonly))
 	  == NULL) {
 	if (insectonly) {
-	  sprintf(string, "Caravan %d can only be supplied from that sector",
+	  SPRINTF(string, "Caravan %d can only be supplied from that sector",
 		  CVN_ID);
 	} else {
-	  sprintf(string, "Caravan %d cannot find enough available resources",
+	  SPRINTF(string, "Caravan %d cannot find enough available resources",
 		  CVN_ID);
 	}
 	errormsg(string);
@@ -785,7 +785,7 @@ supply_cvn(CVN_PTR v1_ptr, int level, int doquery)
       ok_val = TRUE;
       for (cnt = 0; cnt < MTRLS_NUMBER; cnt++) {
 	if (itest_ptr->mtrls[cnt] < supt_cost.mtrls[cnt]) {
-	  sprintf(string, "There are not %ld %s for caravan %d",
+	  SPRINTF(string, "There are not %ld %s for caravan %d",
 		  (long) supt_cost.mtrls[cnt],
 		  mtrls_info[cnt].lname, CVN_ID);
 	  errormsg(string);
@@ -803,16 +803,16 @@ supply_cvn(CVN_PTR v1_ptr, int level, int doquery)
       if (doquery &&
 	  !conq_expert) {
 	char tmp_str[LINELTH];
-	strcpy(string, "Supplies: ");
+	STRCPY(string, "Supplies: ");
 	for (cnt = 0; cnt < MTRLS_NUMBER; cnt++) {
 	  if (supt_cost.mtrls[cnt] > 0) {
-	    sprintf(tmp_str, " %.0f %s",
+	    SPRINTF(tmp_str, " %.0f %s",
 		    (double) supt_cost.mtrls[cnt],
 		    mtrls_info[cnt].lname);
-	    strcat(string, tmp_str);
+	    STRCAT(string, tmp_str);
 	  }
 	}
-	strcat(string, "; Continue? ");
+	STRCAT(string, "; Continue? ");
 	bottommsg(string);
 	if (y_or_n() == FALSE) {
 	  free(itest_ptr);
@@ -839,7 +839,7 @@ supply_cvn(CVN_PTR v1_ptr, int level, int doquery)
 
       /* otherwise, just redistribute them in */
       if (send_resources(CVN_XLOC, CVN_YLOC, &supt_cost, insectonly)) {
-	sprintf(string, "The supplies of caravan %d would be lost",
+	SPRINTF(string, "The supplies of caravan %d would be lost",
 		CVN_ID);
 	errormsg(string);
 	goto bug_out;
@@ -898,7 +898,7 @@ cvn_repair(CVN_PTR v1_ptr)
     for (i = 0; i < MTRLS_NUMBER; i++) {
       if (CITY_MTRLS[i] < cost_mtrls[i]) {
 	okval = FALSE;
-	sprintf(string, "The supply center doesn't have %.0f %s",
+	SPRINTF(string, "The supply center doesn't have %.0f %s",
 		(double) cost_mtrls[i], mtrls_info[i].lname);
 	errormsg(string);
       }
@@ -1164,7 +1164,7 @@ ext_cvncmd(int cvan)
   move(y++, x);
   hip_string("# Renumber, ", 1, TRUE);
   for (i = 0; i < SPD_STUCK; i++) {
-    sprintf(string, "%s %s, ", shortspeed[i], speedname[i]);
+    SPRINTF(string, "%s %s, ", shortspeed[i], speedname[i]);
     hip_string(string, 1, vspeed_ok(i, FALSE));
   }
   hip_string("Disband, ", 1, TRUE);

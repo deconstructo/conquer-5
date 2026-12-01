@@ -255,7 +255,7 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 
   /* Start out the report properly */
   buf_str[0] = '\0';
-  sprintf(ntn_hdr, "  %s %s ",
+  SPRINTF(ntn_hdr, "  %s %s ",
 	  side_desc[sval], ntn_ptr->name);
 
   /* differing results for navy, caravan, and army units */
@@ -270,7 +270,7 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
     if (a_isleader(ARMY_TYPE)) {
 
       /* start the report */
-      sprintf(buf_str, "%s %d; x.p.=%ld (%d%%)",
+      SPRINTF(buf_str, "%s %d; x.p.=%ld (%d%%)",
 	      ainfo_list[ARMY_TYPE].name,
 	      ARMY_ID,
 	      ARMY_SIZE, cu_ptr->adjustment);
@@ -284,7 +284,7 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 	fprintf(fupdate, "      A %s in nation %s becomes a statistic\n",
 		ainfo_list[ARMY_TYPE].name,
 		ntn_ptr->name);
-	strcat(buf_str, " [killed]");
+	STRCAT(buf_str, " [killed]");
 	if (!a_isundead(ARMY_TYPE)) {
 	  if (a_isruler(ARMY_TYPE)) {
 	    zombie_rulers++;
@@ -303,7 +303,7 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
     } else if (a_ismonster(ARMY_TYPE)) {
 
       /* give the information */
-      sprintf(buf_str, "%s %d; str=%ldx%d (%d%%)",
+      SPRINTF(buf_str, "%s %d; str=%ldx%d (%d%%)",
 	      ainfo_list[ARMY_TYPE].name,
 	      ARMY_ID,
 	      ARMY_SIZE,
@@ -356,12 +356,12 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 	/* combat report output */
 	if (a_isundead(ARMY_TYPE)) {
 	  /* switch undead figures */
-	  sprintf(str_tmp, " [%ld destroyed]", deaths);
+	  SPRINTF(str_tmp, " [%ld destroyed]", deaths);
 	  deaths = -deaths;
 	} else {
-	  sprintf(str_tmp, " [%ld killed]", deaths);
+	  SPRINTF(str_tmp, " [%ld killed]", deaths);
 	}
-	strcat(buf_str, str_tmp);
+	STRCAT(buf_str, str_tmp);
 
       } else {
 	deaths = 0;
@@ -370,7 +370,7 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
     } else {
 
       /* report on the unit */
-      sprintf(buf_str, "Army %s %d; men=%ld (%d%%)",
+      SPRINTF(buf_str, "Army %s %d; men=%ld (%d%%)",
 	      ainfo_list[ARMY_TYPE].name,
 	      ARMY_ID,
 	      ARMY_SIZE,
@@ -418,12 +418,12 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
       /* report the damage */
       if (deaths > 0) {
 	if (a_isundead(ARMY_TYPE)) {
-	  sprintf(str_tmp, " [%ld destroyed]", deaths);
+	  SPRINTF(str_tmp, " [%ld destroyed]", deaths);
 	  deaths = -deaths;
 	} else {
-	  sprintf(str_tmp, " [%ld killed]", deaths);
+	  SPRINTF(str_tmp, " [%ld killed]", deaths);
 	}
-	strcat(buf_str, str_tmp);
+	STRCAT(buf_str, str_tmp);
       } else {
 	deaths = 0;
       }
@@ -448,18 +448,18 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
       if (NAVY_SHIPS[cnt] != 0) {
 
 	/* list the specs */
-	sprintf(buf_str, "Navy %d", NAVY_ID);
+	SPRINTF(buf_str, "Navy %d", NAVY_ID);
 
 	/* how many ships of which type */
 	holdcnt = navy_holds(navy_ptr, cnt);
-	sprintf(str_tmp, "; %d %s; men=%d (%d%%)" ,
+	SPRINTF(str_tmp, "; %d %s; men=%d (%d%%)" ,
 		(int) N_CNTSHIPS(NAVY_SHIPS[cnt], N_LIGHT) +
 		(int) N_CNTSHIPS(NAVY_SHIPS[cnt], N_MEDIUM) +
 		(int) N_CNTSHIPS(NAVY_SHIPS[cnt], N_HEAVY),
 		ninfo_list[cnt].name,
 		((int) NAVY_CREW) * holdcnt,
 		cu_ptr->adjustment);
-	strcat(buf_str, str_tmp);
+	STRCAT(buf_str, str_tmp);
 
 	/* now report what it is made of */
 	if (dval > 0) {
@@ -551,20 +551,20 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 
 	  /* record the kills */
 	  if (sunk > 0) {
-	    sprintf(str_tmp, " [%ld sunk %d%% damage]",
+	    SPRINTF(str_tmp, " [%ld sunk %d%% damage]",
 		    sunk, dval);
 	  } else if (dval > 0) {
-	    sprintf(str_tmp, " [%d%% damage]",
+	    SPRINTF(str_tmp, " [%d%% damage]",
 		    dval);
 	  }
-	  strcat(buf_str, str_tmp);
+	  STRCAT(buf_str, str_tmp);
 
 	}
 
 	/* now store it */
-	strcpy(string, ntn_hdr);
-	strcat(string, buf_str);
-	strcat(string, "\n");
+	STRCPY(string, ntn_hdr);
+	STRCAT(string, buf_str);
+	STRCAT(string, "\n");
 	country = chold_val;
 	msg_conquer(string);
 	country = cu_ptr->owner;
@@ -586,7 +586,7 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 	(CVN_SIZE == 0)) break;
 
     /* describe the wagons */
-    sprintf(buf_str, "Caravan %d; %d wagons, %ld men (%d%%)",
+    SPRINTF(buf_str, "Caravan %d; %d wagons, %ld men (%d%%)",
 	    CVN_ID, (int) CVN_SIZE * WAGONS_IN_CVN,
 	    cu_ptr->rel_size,
 	    cu_ptr->adjustment);
@@ -642,8 +642,8 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 
     /* report the damage percentage */
     if (hold > 0) {
-      sprintf(str_tmp, " [%ld%% damage]", hold);
-      strcat(buf_str, str_tmp);
+      SPRINTF(str_tmp, " [%ld%% damage]", hold);
+      STRCAT(buf_str, str_tmp);
     }
     break;
   default:
@@ -661,9 +661,9 @@ damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 
   /* now send the report */
   if (buf_str[0] != '\0') {
-    strcpy(string, ntn_hdr);
-    strcat(string, buf_str);
-    strcat(string, "\n");
+    STRCPY(string, ntn_hdr);
+    STRCAT(string, buf_str);
+    STRCAT(string, "\n");
     msg_conquer(string);
   }
   return(deaths);
@@ -1687,7 +1687,7 @@ give_zombies(CUNIT_PTR cu_list, int dead_pool, int dam_swing)
     }
 
     /* report it */
-    sprintf(string, " %ld Zombies rise from the dead and join Nation %s\n",
+    SPRINTF(string, " %ld Zombies rise from the dead and join Nation %s\n",
 	    num_scum, ntn_ptr->name);
 
     /* assign the traits of the unit */
@@ -1752,7 +1752,7 @@ give_zombies(CUNIT_PTR cu_list, int dead_pool, int dam_swing)
     }
 
     /* report it */
-    sprintf(string, " %ld Liches rise from the dead and join Nation %s\n",
+    SPRINTF(string, " %ld Liches rise from the dead and join Nation %s\n",
 	    extra_scum, ntn_ptr->name);
 
     /* assign the traits of the unit */
@@ -1812,7 +1812,7 @@ give_zombies(CUNIT_PTR cu_list, int dead_pool, int dam_swing)
     }
 
     /* report it */
-    sprintf(string, " %ld Wraiths rise from the dead and join Nation %s\n",
+    SPRINTF(string, " %ld Wraiths rise from the dead and join Nation %s\n",
 	    extra_scum, ntn_ptr->name);
 
     /* assign the traits of the unit */
@@ -1869,7 +1869,7 @@ give_zombies(CUNIT_PTR cu_list, int dead_pool, int dam_swing)
     }
 
     /* report it */
-    sprintf(string, " A Nagul rises from the dead and joins Nation %s\n",
+    SPRINTF(string, " A Nagul rises from the dead and joins Nation %s\n",
 	    ntn_ptr->name);
 
     /* assign the traits of the unit */
@@ -1915,23 +1915,23 @@ luck_string(int roll)
   static char lstr[10];
 
   if (roll > 80) {
-    strcpy(lstr, "horrid");
+    STRCPY(lstr, "horrid");
   } else if (roll > 70) {
-    strcpy(lstr, "worse");
+    STRCPY(lstr, "worse");
   } else if (roll > 60) {
-    strcpy(lstr, "bad");
+    STRCPY(lstr, "bad");
   } else if (roll > 55) {
-    strcpy(lstr, "poor");
+    STRCPY(lstr, "poor");
   } else if (roll > 44) {
-    strcpy(lstr, "average");
+    STRCPY(lstr, "average");
   } else if (roll > 39) {
-    strcpy(lstr, "fair");
+    STRCPY(lstr, "fair");
   } else if (roll > 29) {
-    strcpy(lstr, "good");
+    STRCPY(lstr, "good");
   } else if (roll > 19) {
-    strcpy(lstr, "great");
+    STRCPY(lstr, "great");
   } else {
-    strcpy(lstr, "superb");
+    STRCPY(lstr, "superb");
   }
   return(lstr);
 }
@@ -2007,15 +2007,15 @@ fight_it_out(int atype, int type, CSIDE_PTR atk_ptr, CSIDE_PTR other_ptr)
   }
 
   /* start the report of this clash */
-  sprintf(string, "\n%s %s force meets %s %s force\n",
+  SPRINTF(string, "\n%s %s force meets %s %s force\n",
 	  side_desc[atype], (world.np[atk_ptr->owner])->name,
 	  (world.np[other_ptr->owner])->name, side_desc[type]);
   msg_conquer(string);
   if (odds > 0) {
-    sprintf(string, "Battle Odds = %d.%d to 1\n\n",
+    SPRINTF(string, "Battle Odds = %d.%d to 1\n\n",
 	    (odds + 10) / 10, odds % 10);
   } else {
-    sprintf(string, "Battle Odds = 1 to %d.%d\n\n",
+    SPRINTF(string, "Battle Odds = 1 to %d.%d\n\n",
 	    (10 - odds) / 10, (-odds) % 10);
   }
   msg_conquer(string);
@@ -2072,12 +2072,12 @@ fight_it_out(int atype, int type, CSIDE_PTR atk_ptr, CSIDE_PTR other_ptr)
   }
 
   /* describe it to the mail summary */
-  sprintf(string, " %s: Strength Level = %ld;  Avg Bonus = %.1f%%\n",
+  SPRINTF(string, " %s: Strength Level = %ld;  Avg Bonus = %.1f%%\n",
 	  (world.np[cs_ptr->owner])->name,
 	  cs_ptr->sum_size[side],
 	  cs_ptr->avg_bonus[side]);
   msg_conquer(string);
-  sprintf(string, " %s: Luck = %s; Avg Damage = %d%%; Deaths = %d\n",
+  SPRINTF(string, " %s: Luck = %s; Avg Damage = %d%%; Deaths = %d\n",
 	  (world.np[cs_ptr->owner])->name,
 	  luck_string(dice_val[cnt]), dam_val[cnt], dead_men[cnt]);
   msg_conquer(string);
@@ -2116,18 +2116,18 @@ fight_it_out(int atype, int type, CSIDE_PTR atk_ptr, CSIDE_PTR other_ptr)
 
   for (cnt = 0; cnt < 2; cnt++) {
     if (str_inc[cnt] != 0) {
-      sprintf(string,
+      SPRINTF(string,
 	      "1.\tFierce monsters meet their doom against Nation %s.\n",
 	      (world.np[str_owner[cnt ^ 1]])->name);
       sorted_news(str_owner[cnt ^ 1], string);
       if (((cnt == 1) && (atype <= CGRP_ATTACKER)) ||
 	  ((cnt == 0) && (type <= CGRP_ATTACKER))) {
-	sprintf(string, " Nation %s gains +%d attack bonus from the combat\n",
+	SPRINTF(string, " Nation %s gains +%d attack bonus from the combat\n",
 		(world.np[str_owner[cnt ^ 1]])->name,
 		str_inc[cnt]);
 	(world.np[str_owner[cnt ^ 1]])->aplus += str_inc[cnt];
       } else {
-	sprintf(string, " Nation %s gains +%d defense bonus from the combat\n",
+	SPRINTF(string, " Nation %s gains +%d defense bonus from the combat\n",
 		(world.np[str_owner[cnt ^ 1]])->name,
 		str_inc[cnt]);
 	(world.np[str_owner[cnt ^ 1]])->dplus += str_inc[cnt];
@@ -2203,7 +2203,7 @@ begin_battles(void)
       /* start up the mail message */
       country = UNOWNED;
       ntn_ptr = NULL;
-      sprintf(string, "Battle Summary for Sector [%d,%d]",
+      SPRINTF(string, "Battle Summary for Sector [%d,%d]",
 	      cb_xloc, cb_yloc);
       msg_cinit(string);
 
@@ -2290,13 +2290,13 @@ begin_battles(void)
       if (their_fault[0] != UNOWNED) {
 
 	/* give the news report */
-	strcpy(string, "4.\tBattle occurs between ");
+	STRCPY(string, "4.\tBattle occurs between ");
 	for (i = 0; i < MAX_COMBAT; i++) {
 	  if (their_fault[i] == UNOWNED) break;
-	  if (i > 0) strcat(string, ", ");
-	  strcat(string, world.np[their_fault[i]]->name);
+	  if (i > 0) STRCAT(string, ", ");
+	  STRCAT(string, world.np[their_fault[i]]->name);
 	}
-	strcat(string, ".\n");
+	STRCAT(string, ".\n");
 	sorted_news(their_fault[0], string);
 
 #ifdef DEBUG
@@ -2314,7 +2314,7 @@ begin_battles(void)
 	  ntn_ptr = world.np[country];
 
 	  /* set the header */
-	  sprintf(string, "Battle Summary for Sector [%d,%d]",
+	  SPRINTF(string, "Battle Summary for Sector [%d,%d]",
 		  xloc_relative(cb_xloc),
 		  yloc_relative(cb_yloc));
 	  msg_cadjust(country, string);

@@ -1417,7 +1417,7 @@ print_map(int widemap)
     fprintf(stderr, "\nUse which type of highlighting? ");
 
     /* now find the choice */
-    scanf("%s", string);
+    (void) cq_read_word(string, sizeof(string));
     if (strlen(string) == 0) return;
     for (hichoice = 1; hichoice <= HI_MAXIMUM; hichoice++) {
       if (completion(string, highl_list[hichoice])) break;
@@ -1449,7 +1449,7 @@ print_map(int widemap)
   fprintf(stderr, "\nDisplay which type of map? ");
 
   /* now find the choice */
-  scanf("%s", string);
+  (void) cq_read_word(string, sizeof(string));
   if (strlen(string) == 0) return;
   for (choice = 1; choice <= DI_MAXIMUM; choice++) {
     if (completion(string, display_list[choice])) break;
@@ -1475,7 +1475,7 @@ print_map(int widemap)
   } else {
     fprintf(stdout, "Nation %s", ntn_ptr->name);
   }
-  roman_number(string, TURN - START_TURN + 1);
+  roman_number(string, sizeof(string), TURN - START_TURN + 1);
   fprintf(stdout, " on Turn %s\n", string);
 
   /* calculate the range of the map */
@@ -1568,7 +1568,7 @@ print_map(int widemap)
   /* find out about coordinates */
   fprintf(stderr, "\n");
   fprintf(stderr, "Do you wish to see the coordinates? ");
-  scanf("%s", string);
+  (void) cq_read_word(string, sizeof(string));
   putc('\n', stderr);
   if ((string[0] == '\0') ||
       (strcmp(string, "yes") == 0) ||
@@ -1595,7 +1595,7 @@ print_map(int widemap)
     string[x] = '\0';
     for (x = 0; x <= map_right - map_left; x++) {
       if (((global_int = xloc_relative(x + map_left)) % coord_on) == 0) {
-	sprintf(tempstr, "%d", global_int);
+	SPRINTF(tempstr, "%d", global_int);
 	strncpy(string + x + 7 - strlen(tempstr), tempstr, strlen(tempstr));
       }
     }

@@ -86,13 +86,13 @@ typedef struct s_line {
 /* file: dataG.c -- global data for user interface */
 extern int xloc_mark, yloc_mark;
 extern int lockfilenum, mail_ind, redraw;
-extern char fison[], conqmail[], *dflt_motd[MOTDLINES];
+extern char fison[FILELTH], conqmail[FILELTH], *dflt_motd[MOTDLINES];
 extern itemtype command_cost;
 extern int email_mode, pager, selector, city_mode;
 extern int conq_news_status, conq_mail_status, god_browsing;
 #ifdef SYSMAIL
 extern int sys_mail_status;
-extern char sysmail[];
+extern char sysmail[FILELTH];
 #endif /*SYSMAIL*/
 extern int cv_max[];
 extern char *display_list[], *highl_list[], *cv_name[], *desg_selects[];

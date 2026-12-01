@@ -368,14 +368,14 @@ option_cmd(KEYSYS_STRUCT key_info, KLIST_PTR *list_of_keys)
 
   /* list 'em */
   clear_bottom(0);
-  sprintf(string, "Opts: ");
+  SPRINTF(string, "Opts: ");
   y = LINES - 5;
   mvaddstr(y, 0, string);
   x = strlen(string);
   for (optval = 0; optval < options_number; optval++) {
     if ((y == LINES - 2) &&
 	(x > 50)) break;
-    strcpy(string, opt_list[optval]);
+    STRCPY(string, opt_list[optval]);
     if (optval > 0) {
       addstr(", ");
       x += 2;
@@ -415,7 +415,7 @@ option_cmd(KEYSYS_STRUCT key_info, KLIST_PTR *list_of_keys)
     get_string(storename, STR_NORM, LINELTH - sizeof(CQRC_TAG));
     if (no_input == TRUE) break;
 
-    strcat(storename, CQRC_TAG);
+    STRCAT(storename, CQRC_TAG);
     /* read it in */
     if (read_custom(storename) == -1) {
       errormsg("The file was not able to be read");
@@ -435,7 +435,7 @@ option_cmd(KEYSYS_STRUCT key_info, KLIST_PTR *list_of_keys)
     if (no_input == TRUE) break;
 
     /* check for quickie conversion */
-    strcat(string, CQRC_TAG);
+    STRCAT(string, CQRC_TAG);
     if ((string[0] != '/') &&
 	(getenv("HOME") != NULL)) {
       if ((string[0] == '~') &&
@@ -444,16 +444,16 @@ option_cmd(KEYSYS_STRUCT key_info, KLIST_PTR *list_of_keys)
       } else {
 	optval = 0;
       }
-      sprintf(storename, "%s/%s", getenv("HOME"), string + optval);
+      SPRINTF(storename, "%s/%s", getenv("HOME"), string + optval);
     } else {
-      strcpy(storename, string);
+      STRCPY(storename, string);
     }
 
     /* send it out */
     if (write_custom(storename) == -1) {
       errormsg("The file could not be opened for writing");
     } else {
-      sprintf(string, "Write succeeded to <%s>", storename);
+      SPRINTF(string, "Write succeeded to <%s>", storename);
       bottommsg(string);
       sleep(1);
     }
@@ -650,7 +650,7 @@ option_cmd(KEYSYS_STRUCT key_info, KLIST_PTR *list_of_keys)
 
     /* check it */
     if (x > MAXSUPPLIES) {
-      sprintf(string, "A supply level of %d is the maximum",
+      SPRINTF(string, "A supply level of %d is the maximum",
 	      MAXSUPPLIES);
       errormsg(string);
       break;
@@ -841,7 +841,7 @@ do_motdedit(void)
 #ifdef ALLOW_EDIT_FORK
   if (is_god == TRUE) {
     char pstr[LINELTH];
-    sprintf(pstr, "NOTE: Only the first %d lines are part of the MOTD",
+    SPRINTF(pstr, "NOTE: Only the first %d lines are part of the MOTD",
 	    MOTDLINES);
     fork_edit_on_file(motdfile, pstr);
     redraw = DRAW_FULL;
@@ -930,15 +930,15 @@ do_paper(void)
     if ((value = TURN - count) >= 0) {
 
       /* check if it exists */
-      sprintf(string, "%s.%03d", newsfile, value - START_TURN);
+      SPRINTF(string, "%s.%03d", newsfile, value - START_TURN);
       if (exists(string) == 0) {
 
 	/* show the available newspaper */
 	if (value - START_TURN == 0) {
-	  sprintf(buf, "%c) The Epoch", 'A' + count);
+	  SPRINTF(buf, "%c) The Epoch", 'A' + count);
 	} else {
-	  roman_number( string, YEAR(value - 1) );
-	  sprintf(buf, "%c) %s %s", 'A' + count,
+	  roman_number(string, sizeof(string), YEAR(value - 1) );
+	  SPRINTF(buf, "%c) %s %.60s", 'A' + count,
 		  PMONTH(value - 1), string);
 	}
 	len_val = strlen(buf);
@@ -980,7 +980,7 @@ do_paper(void)
   }
 
   /* now read the newspaper */
-  sprintf(string, "%s.%03d", newsfile, TURN - START_TURN - count);
+  SPRINTF(string, "%s.%03d", newsfile, TURN - START_TURN - count);
   if (page_file(string, TRUE) == TRUE) {
     errormsg("It looks as though the paper hasn't been delivered yet");;
   } else if (count == 0) {
@@ -1086,11 +1086,7 @@ do_relogin(void)
   mvaddstr(LINES - 2, 0, "What is your Nation's Password: ");
   clrtoeol();
   (void) get_pass(passwd);
-#ifdef CRYPT
-  strcpy(string, crypt(passwd, SALT));
-#else
-  strcpy(string, passwd);
-#endif
+  cq_crypt(string, passwd);
 
   /* check the password */
   if (((ntn_ptr == NULL) ||
@@ -1103,11 +1099,11 @@ do_relogin(void)
   }
 
   /* check login */
-  strcpy(ontnname, nationname);
+  STRCPY(ontnname, nationname);
   if (country == UNOWNED) {
-    strcpy(nationname, "god");
+    STRCPY(nationname, "god");
   } else {
-    strcpy(nationname, ntn_ptr->name);
+    STRCPY(nationname, ntn_ptr->name);
   }
 
   /* if appropriate; verify login identity */
@@ -1119,19 +1115,19 @@ do_relogin(void)
       errormsg("Sorry, you are not permitted to access that nation");
       country = ocountry;
       ntn_ptr = world.np[country];
-      strcpy(nationname, ontnname);
+      STRCPY(nationname, ontnname);
       return(0);
     }
 
   }
 
   /* check lock file */
-  sprintf(string, "%s.%s", nationname, isontag);
+  SPRINTF(string, "%s.%s", nationname, isontag);
   if (check_lock(string, FALSE) == -1) {
     errormsg("Sorry, that Nation is already logged in");
     country = ocountry;
     ntn_ptr = world.np[country];
-    strcpy(nationname, ontnname);
+    STRCPY(nationname, ontnname);
     return(0);
   }
 
@@ -1203,7 +1199,7 @@ ainfo_help(void)
     atype = 0;
 
     /* open the temporary file and give it a title */
-    sprintf(quick_file, "%s.%s", nationname, tmptag);
+    SPRINTF(quick_file, "%s.%s", nationname, tmptag);
     if ((tmp_fp = fopen(quick_file, "w")) == NULL) {
       errormsg("Unable to create the temporary help file");
       return;
@@ -1220,52 +1216,52 @@ ainfo_help(void)
     lnum = 0;
 
     /* give the name of the unit */
-    sprintf(line[lnum++], "Name: %s (%s)",
+    SPRINTF(line[lnum++], "Name: %s (%s)",
 	    ainfo_list[atype].name,
 	    ainfo_list[atype].sname);
 
     /* show some information about it? */
     if (allrpt == TRUE) {
-      sprintf(line[lnum++], "Info: %s",
+      SPRINTF(line[lnum++], "Info: %s",
 	      ainfo_list[atype].descript);
       if (!a_isleader(atype)) {
 	int cnt = 0, hold;
-	sprintf(line[lnum], "Magic Needed:  ");
+	SPRINTF(line[lnum], "Magic Needed:  ");
 	for (i = 0; i < MAG_NUMBER; i++) {
-	  if ((hold = list_magics(string, i,
+	  if ((hold = list_magics(string, sizeof(string), i,
 				  ainfo_list[atype].pow_need[i])) > 0) {
 	    if (cnt > 0) {
-	      strcat(line[lnum], ", ");
+	      STRCAT(line[lnum], ", ");
 	    }
-	    strcat(line[lnum], string);
+	    STRCAT(line[lnum], string);
 	    cnt += hold;
 	  }
 	}
 	if (cnt == 0) {
-	  strcat(line[lnum], "[none]");
+	  STRCAT(line[lnum], "[none]");
 	}
 	lnum++;
       }
     }
 
     /* display the unit class */
-    sprintf(line[lnum], "Class: %s",
+    SPRINTF(line[lnum], "Class: %s",
 	    ainfo_clist[ainfo_list[atype].class]);
 
     /* display the unit traits */
     traits = 0;
-    strcat(line[lnum], "  Traits: ");
+    STRCAT(line[lnum], "  Traits: ");
     for (i = 0; i < num_atraits; i++) {
       if (ainfo_list[atype].properties & (1L << i)) {
 	if (traits > 0) {
-	  strcat(line[lnum], ", ");
+	  STRCAT(line[lnum], ", ");
 	}
 	traits++;
-	strcat(line[lnum], traits_list[i]);
+	STRCAT(line[lnum], traits_list[i]);
       }
     }
     if (traits == 0) {
-      strcat(line[lnum], "[none]");
+      STRCAT(line[lnum], "[none]");
     }
     lnum++;
 
@@ -1273,79 +1269,79 @@ ainfo_help(void)
     if (a_isleader(atype)) {
 
       /* indicate unit strength */
-      sprintf(string, "  Base X.P. = %d", ainfo_list[atype].minsth);
-      strcat(line[0], string);
+      SPRINTF(string, "  Base X.P. = %d", ainfo_list[atype].minsth);
+      STRCAT(line[0], string);
 
       /* is this their leader? */
       if (a_ismagician(atype)) {
-	strcat(line[0], "  [magician]");
+	STRCAT(line[0], "  [magician]");
       } else if ((ntn_ptr != NULL) &&
 	  (getminleader(ntn_ptr->class) != atype) &&
 	  (getruler(ntn_ptr->class) != atype)) {
-	strcat(line[0], "  [foreign leader]");
+	STRCAT(line[0], "  [foreign leader]");
       }
 
       /* show repro rates */
-      sprintf(line[lnum++], "Birth Rate  : %d%% chance per year",
+      SPRINTF(line[lnum++], "Birth Rate  : %d%% chance per year",
 	      (int) ainfo_list[atype].maint );
-      strcpy(line[lnum++], "Support Cost: [none]");
+      STRCPY(line[lnum++], "Support Cost: [none]");
 
     } else if (a_ismonster(atype)) {
 
       /* indicate unit strength */
-      sprintf(string, "  Combat Str = %d men; Size = %d men",
+      SPRINTF(string, "  Combat Str = %d men; Size = %d men",
 	      ainfo_list[atype].minsth,
 	      ainfo_list[atype].capt_val / 10);
-      strcat(line[0], string);
+      STRCAT(line[0], string);
 
       /* for now, it is not summonable */
       if ((ntn_ptr != NULL) &&
 	  ((costmult = utype_mayuse(ntn_ptr, atype)) != 1)) {
 	if (costmult) {
-	  sprintf(string, "  [%d x costs]", costmult);
-	  strcat(line[0], string);
+	  SPRINTF(string, "  [%d x costs]", costmult);
+	  STRCAT(line[0], string);
 	} else {
-	  strcat(line[0], "  [not summonable]");
+	  STRCAT(line[0], "  [not summonable]");
 	}
       }
 
       /* check the costs */
-      sprintf(line[lnum++], "Enlist Cost (per monst) : %ld pts, %ld jewels",
+      SPRINTF(line[lnum++], "Enlist Cost (per monst) : %ld pts, %ld jewels",
 	      ainfo_list[atype].tal_enlist,
 	      ainfo_list[atype].ore_enlist);
-      sprintf(line[lnum++],
+      SPRINTF(line[lnum++],
 	      "Support Cost (per monst): %ld jewels",
 	      ainfo_list[atype].maint);
 
     } else {
 
       /* is there a full size? */
-      sprintf(string, "  Capt Value = %d.%d",
+      SPRINTF(string, "  Capt Value = %d.%d",
 	      ainfo_list[atype].capt_val / 10,
 	      ainfo_list[atype].capt_val % 10);
-      strcat(line[0], string);
+      STRCAT(line[0], string);
 	      
       if (ainfo_list[atype].minsth != 1) {
-	sprintf(string, "; Full Size = %d men",
+	SPRINTF(string, "; Full Size = %d men",
 		ainfo_list[atype].minsth);
-	strcat(line[0], string);
+	STRCAT(line[0], string);
       }
 
       /* can they draft it? */
       if ((ntn_ptr != NULL) &&
 	  !utype_mayuse(ntn_ptr, atype)) {
-	strcat(line[0], "  [not draftable]");
+	STRCAT(line[0], "  [not draftable]");
       }
 
       /* what is the cost */
-      sprintf(line[lnum++],
+      SPRINTF(line[lnum++],
 	      "Enlist Cost (per man) : %ld talons, %ld metals",
 	      ainfo_list[atype].tal_enlist,
 	      ainfo_list[atype].ore_enlist);
       if (a_freesupply(atype)) {
-	strcpy(line[lnum++], "Support Cost (per man): [none]");
+	STRCPY(line[lnum++], "Support Cost (per man): [none]");
       } else {
-	sprintf(line[lnum++], "Support Cost (per man): %ld talons",
+	SPRINTF(line[lnum++], "Support Cost (per man): %ld talons",
 		ainfo_list[atype].maint);
       }
 
@@ -1353,7 +1349,7 @@ ainfo_help(void)
 
     /* now show the combat bonuses */
     global_int = ainfo_list[atype].speed;
-    sprintf(line[lnum++],
+    SPRINTF(line[lnum++],
 	    "Move Rate: %d.%dx  Attack Bonus: %+d  Defense Bonus: %+d",
 	    global_int / 10, (global_int % 10),
 	    ainfo_list[atype].att_bonus,
@@ -1511,7 +1507,7 @@ do_help(void)
 	addstr(", ");
 	xspot += 2;
       }
-      strcpy(string, tgclass_info[i].name);
+      STRCPY(string, tgclass_info[i].name);
       if (xspot + (int) strlen(string) > COLS - 5) {
 	xspot = 2;
 	yline++;
@@ -1537,7 +1533,7 @@ do_help(void)
     i = 0;
     clear();
     standout();
-    strcpy(string, " TradeGood Class Information ");
+    STRCPY(string, " TradeGood Class Information ");
     mvaddstr(i, COLS / 2 - strlen(string) / 2, string);
     i += 2;
     standend();
@@ -1596,9 +1592,9 @@ do_help(void)
 
 	/* display the correct help file */
 #ifndef VMS
-	sprintf(string, "%s/%s.doc", helpdir, help_files[i]);
+	SPRINTF(string, "%s/%s.doc", helpdir, help_files[i]);
 #else
-	sprintf(string, "%s%s.doc", helpdir, help_files[i]);
+	SPRINTF(string, "%s%s.doc", helpdir, help_files[i]);
 #endif /* VMS */
 	page_file(string, FALSE);
 	i = help_number + 1;

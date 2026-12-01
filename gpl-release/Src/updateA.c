@@ -54,7 +54,7 @@ upd_init(void)
   sct_status = new_mapchar(sct_status);
 
   /* now open the news program */
-  sprintf(string, "%s.%03d", newsfile, TURN - START_TURN + 1);
+  SPRINTF(string, "%s.%03d", newsfile, TURN - START_TURN + 1);
   if ((fnews = fopen(string, "a")) == NULL) {
     fprintf(fupdate, "Major Error: unable to open news file %s\n", string);
     abrt();
@@ -66,7 +66,7 @@ static void
 upd_finish(void)
 {
   /* finish up on the news */
-  roman_number(string, YEAR(TURN));
+  roman_number(string, sizeof(string), YEAR(TURN));
   fprintf(fnews, "1\tGLOBAL HEADLINE NEWS -- %s of Year %s\n",
 	  PMONTH(TURN), string);
   fprintf(fnews, "2\tTHE GLOBAL COMMON MARKET -- %s of Year %s\n",
@@ -234,13 +234,13 @@ upd_army(void)
 		ntn_ptr->name);
 	switch (rand_val(4)) {
 	case 0:
-	  sprintf(string, "\tThrough political savy, a skilled new %s joins\n the ranks of your leaders.\n",
+	  SPRINTF(string, "\tThrough political savy, a skilled new %s joins\n the ranks of your leaders.\n",
 		  ainfo_list[ival].name);
 	  ARMY_SIZE *= 11;
 	  ARMY_SIZE /= 10;
 	  break;
 	default:
-	  sprintf(string, "\tA bold young %s has come of age.\n",
+	  SPRINTF(string, "\tA bold young %s has come of age.\n",
 		  ainfo_list[ival].name);
 	  break;
 	}
@@ -282,7 +282,7 @@ upd_army(void)
 	  /* report it */
 	  fprintf(fnews, "1.\tMonster recruited in Nation %s\n",
 		  ntn_ptr->name);
-	  sprintf(string, "A %s joins your cause.\n",
+	  SPRINTF(string, "A %s joins your cause.\n",
 		  ainfo_list[ival].name);
 	  msg_conquer(string);
 
@@ -391,7 +391,7 @@ upd_army(void)
 	    fprintf(fnews,
 		    "1.\tA new national leader assumes command in Nation %s\n",
 		    ntn_ptr->name);
-	    sprintf(string, "\t%s %d takes the reigns of your nation\n",
+	    SPRINTF(string, "\t%s %d takes the reigns of your nation\n",
 		    ainfo_list[ARMY_TYPE + 1].name, ARMY_ID);
 	    msg_conquer(string);
 	    fprintf(fupdate, "  A minor leader in Nation %s takes over\n",
@@ -407,7 +407,7 @@ upd_army(void)
 	    ARMY_SIZE = ainfo_list[--ARMY_TYPE].minsth;
 
 	    /* let them know */
-	    sprintf(string, "\t%s %d attains full magical strength\n",
+	    SPRINTF(string, "\t%s %d attains full magical strength\n",
 		    ainfo_list[ARMY_TYPE + 1].name, ARMY_ID);
 	    msg_conquer(string);
 	    fprintf(fupdate, "  A sorcerer in Nation %s gains power\n",
@@ -748,11 +748,11 @@ upd_spells(void)
     /* figure out the name */
     if ((hold = spell_ptr->caster) == UNOWNED) {
       ntn_tptr = NULL;
-      strcpy(caster_name, "god");
+      STRCPY(caster_name, "god");
     } else if ((ntn_tptr = world.np[hold]) != NULL) {
-      strcpy(caster_name, ntn_tptr->name);
+      STRCPY(caster_name, ntn_tptr->name);
     } else {
-      strcpy(caster_name, "unknown");
+      STRCPY(caster_name, "unknown");
     }
 
     /* now find the results */

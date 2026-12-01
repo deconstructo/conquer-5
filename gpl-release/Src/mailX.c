@@ -64,7 +64,7 @@ mail_header(char *nnstr, char *nkstr, char *subj, char *dstr, int statval)
   if (dstr != NULL) {
     fprintf(mailfp, "%s:\n", dstr);
   } else {
-    roman_number(buf, YEAR(TURN));
+    roman_number(buf, sizeof(buf), YEAR(TURN));
     fprintf(mailfp, "%s of Year %s:\n", PMONTH(TURN), buf);
   }
 
@@ -180,11 +180,11 @@ deliver_mail(void)
     if ((target = cur_message->to_whom[i]) != ABSMAXNTN) {
 
       /* find the name of the nation to send it to */
-      if (ntn_realname(whoname, target)) continue;
+      if (ntn_realname(whoname, sizeof(whoname), target)) continue;
       if (target == NEWSPAPER) {
-	sprintf(fname, "%s.%03d", whoname, TURN - START_TURN);
+	SPRINTF(fname, "%s.%03d", whoname, TURN - START_TURN);
       } else {
-	sprintf(fname, "%s.%s", whoname, msgtag);
+	SPRINTF(fname, "%s.%s", whoname, msgtag);
       }
 
       /* open the mail file */

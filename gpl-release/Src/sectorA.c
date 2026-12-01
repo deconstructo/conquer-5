@@ -385,7 +385,7 @@ capture_land(ntntype whom, int xloc, int yloc)
 
 	  /* copy it */
 	  city_tptr = new_city();
-	  strcpy(CITYT_NAME, CITY_NAME);
+	  STRCPY(CITYT_NAME, CITY_NAME);
 	  CITYT_XLOC = CITY_XLOC;
 	  CITYT_YLOC = CITY_YLOC;
 	  CITYT_PEOPLE = CITY_PEOPLE;
@@ -406,7 +406,7 @@ capture_land(ntntype whom, int xloc, int yloc)
 	  }
 
 	  /* get rid of original */
-	  sprintf(string, "3.\tNation %s sacks %s %s in Nation %s\n",
+	  SPRINTF(string, "3.\tNation %s sacks %s %s in Nation %s\n",
 		  n1_ptr->name,
 		  maj_dinfo[major_desg(sct_ptr->designation)].name,
 		  CITY_NAME,
@@ -939,20 +939,20 @@ upd_capture(void)
 
 	  /* Sector Is Taken */
 	  if ((country == UNOWNED) || (ntn_ptr == NULL)) {
-	    sprintf(string, "3.\tNation %s claims unowned land\n",
+	    SPRINTF(string, "3.\tNation %s claims unowned land\n",
 		    ntn_tptr->name);
 	    sorted_news(MS_ptr->owner, string);
-	    sprintf(string, "unowned land claimed as own");
+	    SPRINTF(string, "unowned land claimed as own");
 	  } else {
-	    sprintf(string, "3.\tNation %s captures land from %s\n",
+	    SPRINTF(string, "3.\tNation %s captures land from %s\n",
 		    ntn_tptr->name, ntn_ptr->name);
 	    sorted_news(MS_ptr->owner, string);
-	    sprintf(string, "your %s is taken by nation %s",
+	    SPRINTF(string, "your %s is taken by nation %s",
 		    (desg_val == MAJ_NONE) ? "land" :
 		    maj_dinfo[desg_val].name,
 		    ntn_tptr->name);
 	    msg_grouped(SS_ptr->owner, xspot, yspot, string);
-	    sprintf(string, "%s captured from nation %s",
+	    SPRINTF(string, "%s captured from nation %s",
 		    (desg_val == MAJ_NONE) ? "land" :
 		    maj_dinfo[desg_val].name,
 		    ntn_ptr->name);
@@ -965,12 +965,12 @@ upd_capture(void)
 	} else if (MS_ptr->size >= TAKESECTOR) {
 
 	  /* Populace too much */
-	  sprintf(string, "your %s resists capture by nation %s",
+	  SPRINTF(string, "your %s resists capture by nation %s",
 		  (desg_val == MAJ_NONE) ? "sector" :
 		  maj_dinfo[desg_val].name,
 		  ntn_tptr->name);
 	  msg_grouped(SS_ptr->owner, xspot, yspot, string);
-	  sprintf(string, "%s population resists capture",
+	  SPRINTF(string, "%s population resists capture",
 		  ((desg_val == MAJ_NONE) ||
 		   (desg_val == MAJ_CACHE)) ? "sector" :
 		  maj_dinfo[desg_val].name);
@@ -1014,7 +1014,7 @@ upd_capture(void)
 	SCT_STATUS(SS_ptr->xloc, SS_ptr->yloc) |= SET_SIEGE;
 
 	/* notify sector owner */
-	sprintf(string, "your %s is under siege.",
+	SPRINTF(string, "your %s is under siege.",
 		maj_dinfo[major_desg(sct_ptr->designation)].name);
 	msg_grouped(SS_ptr->owner, xspot ,yspot, string);
 
@@ -1024,7 +1024,7 @@ upd_capture(void)
 		world.np[SS_ptr->owner]->name);
 
 	/* notify siegers */
-	sprintf(string, "siege against nation %s successful",
+	SPRINTF(string, "siege against nation %s successful",
 		world.np[SS_ptr->owner]->name);
 	msg_grouped(SS_ptr->siege_troops.owner, xspot, yspot, string);
 	for (MS_ptr = SS_ptr->siege_troops.next;
@@ -1041,7 +1041,7 @@ upd_capture(void)
     /* inform siegers that no siege takes place */
   no_siege_here:
     if (SS_ptr->siege_troops.size > 0) {
-      sprintf(string, "your siege was broken");
+      SPRINTF(string, "your siege was broken");
       msg_grouped(SS_ptr->siege_troops.owner, xspot, yspot, string);
       for (MS_ptr = SS_ptr->siege_troops.next;
 	   MS_ptr != NULL;

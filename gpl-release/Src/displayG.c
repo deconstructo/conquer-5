@@ -264,7 +264,7 @@ change_dmode(DISPLAY_PTR d1_ptr, int keepkeep)
   if (d1_ptr == NULL) return;
 
   /* keep the name as well */
-  strcpy(display_mode.name, d1_ptr->name);
+  STRCPY(display_mode.name, d1_ptr->name);
 
   /* now adjust things needing adjustment */
   display_mode.focus = d1_ptr->focus;
@@ -325,7 +325,7 @@ custom_display(void)
     return(0);
   } else if (work_mode == NULL) {
     if (strcmp(string, "*") != 0) {
-      sprintf(buffer, "Create new display mode called \"%s\"? ", string);
+      SPRINTF(buffer, "Create new display mode called \"%.30s\"? ", string);
       bottommsg(buffer);
       if (y_or_n() == FALSE) {
 	return(0);
@@ -343,7 +343,7 @@ custom_display(void)
   }
 
   /* store all of the current mode */
-  strcpy(hold_display.name, display_mode.name);
+  STRCPY(hold_display.name, display_mode.name);
   hold_display.focus = display_mode.focus;
   for (count = 0; count < HXPOS_NUMBER; count++) {
     hold_display.style[count] = display_mode.style[count];
@@ -516,7 +516,7 @@ custom_display(void)
 	errormsg("A mode by that name already exists");
 	break;
       }
-      strcpy(display_mode.name, buffer);
+      STRCPY(display_mode.name, buffer);
       break;
     default:
       /* ack */
@@ -534,7 +534,7 @@ custom_display(void)
       clrtoeol();
       if (y_or_n()) {
 	done = FALSE;
-	strcpy(buffer, display_mode.name);
+	STRCPY(buffer, display_mode.name);
 	while (done == FALSE) {
 	  if (dmode_byname(buffer) != NULL) {
 	    bottommsg("Name already exists; Give it what new name? ");
@@ -565,7 +565,7 @@ custom_display(void)
     } else {
 
       /* copy everything into the mode memory */
-      strcpy(work_mode->d.name, display_mode.name);
+      STRCPY(work_mode->d.name, display_mode.name);
       work_mode->d.focus = display_mode.focus;
       for (count = 0; count < HXPOS_NUMBER; count++) {
 	work_mode->d.highlight[count] = display_mode.highlight[count];
@@ -688,7 +688,7 @@ makebottom(void)
   clear_bottom(0);
 
   /* show the quiting commands and turn status */
-  roman_number( string, TURN - START_TURN + 1);
+  roman_number(string, sizeof(string), TURN - START_TURN + 1);
   mvprintw(LINES - 4, 0, "Conquer: %s.%d Turn %s", VERSION,
 	   PATCHLEVEL, string);
   mvaddstr(LINES - 2, 0, "  Type 'Q' to end turn");
@@ -705,7 +705,7 @@ makebottom(void)
 	     (double)ntn_ptr->mtrls[MTRLS_TALONS]);
   }
   mvprintw(y++, COLS - 20, "%s (%s)", PMONTH(TURN), PSEASON(TURN) );
-  roman_number( string, YEAR(TURN) );
+  roman_number(string, sizeof(string), YEAR(TURN) );
   mvprintw( y,  COLS - 20, "Year %s", string );
   
   /* mail statuses */
@@ -772,18 +772,18 @@ a_sideshow(ARMY_PTR a1_ptr, int fval)
 
   /* display unit name, size and id */
   if (a_isleader(ARMY_TYPE)) {
-    sprintf(string, "%s %d x=%ld p=%d",
+    SPRINTF(string, "%s %d x=%ld p=%d",
 	    ainfo_list[ARMY_TYPE].sname,
 	    (int) ARMY_ID, ARMY_SIZE, (int) ARMY_SPTS );
   } else if (a_castspells(ARMY_TYPE)) {
-    sprintf(string, "%d: %ld %s p=%d",
+    SPRINTF(string, "%d: %ld %s p=%d",
 	    (int) ARMY_ID, ARMY_SIZE, ainfo_list[ARMY_TYPE].sname,
 	    (int) ARMY_SPTS );
   } else {
-    sprintf(string, "army %d: %ld %s",
+    SPRINTF(string, "army %d: %ld %s",
 	    (int) ARMY_ID, ARMY_SIZE, ainfo_list[ARMY_TYPE].sname );
   }
-  sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+  SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
   addstr(sidestr);
 
   /* display second line of information */
@@ -792,71 +792,71 @@ a_sideshow(ARMY_PTR a1_ptr, int fval)
     if ((MAXSUPPLIES > 0) &&
 	!a_freesupply(ARMY_TYPE)) {
       if (ARMY_SPLY < 10) {
-	sprintf(sidestr, " %d", ARMY_SPLY);
+	SPRINTF(sidestr, " %d", ARMY_SPLY);
       } else {
-	strcpy(sidestr, " +");
+	STRCPY(sidestr, " +");
       }
     } else {
       sidestr[0] = '\0';
     }
-    sprintf(string, "%s member group %d", sidestr, ARMY_LEAD );
-    if (unit_spelled(ARMY_STAT)) strcat(string, "!");
+    SPRINTF(string, "%s member group %d", sidestr, ARMY_LEAD );
+    if (unit_spelled(ARMY_STAT)) STRCAT(string, "!");
 
   } else if ((MAXSUPPLIES > 0) &&
 	     !a_freesupply(ARMY_TYPE)) {
 
     if (nomove_stat(ARMY_STAT)) {
       if (wall_patrol(country, army_ptr)) {
-	strcpy(string, *(shortspeed + SPD_PATROL));
+	STRCPY(string, *(shortspeed + SPD_PATROL));
       } else {
-	strcpy(string, *(shortspeed + SPD_STUCK));
+	STRCPY(string, *(shortspeed + SPD_STUCK));
       }
     } else {
-      strcpy(string, *(shortspeed + unit_speed(ARMY_STAT)) );
+      STRCPY(string, *(shortspeed + unit_speed(ARMY_STAT)) );
     }
     if (nomove_stat(ARMY_STAT)) {
-      sprintf(sidestr, " m:0(%s) st:%s",
+      SPRINTF(sidestr, " m:0(%.30s) st:%s",
 	      string, stat_info[unit_status(ARMY_STAT)].nickname );
     } else if (unit_flight(ARMY_STAT)) {
-      sprintf(sidestr, " m:%d[F%s] st:%s", ARMY_MOVE,
+      SPRINTF(sidestr, " m:%d[F%.30s] st:%s", ARMY_MOVE,
 	      string, stat_info[unit_status(ARMY_STAT)].nickname );
     } else {
-      sprintf(sidestr, " m:%d(%s) st:%s", ARMY_MOVE,
+      SPRINTF(sidestr, " m:%d(%.30s) st:%s", ARMY_MOVE,
 	      string, stat_info[unit_status(ARMY_STAT)].nickname );
     }
-    if (unit_spelled(ARMY_STAT)) strcat(sidestr, "!");
+    if (unit_spelled(ARMY_STAT)) STRCAT(sidestr, "!");
     if (ARMY_SPLY < 10) {
-      sprintf(string, " %d", ARMY_SPLY);
+      SPRINTF(string, " %d", ARMY_SPLY);
     } else {
-      strcpy(string, " +");
+      STRCPY(string, " +");
     }
-    strcat(string, sidestr);
+    STRCAT(string, sidestr);
 
   } else {
 
     if (nomove_stat(ARMY_STAT)) {
       if (wall_patrol(country, army_ptr)) {
-	strcpy(sidestr, *(shortspeed + SPD_PATROL));
+	STRCPY(sidestr, *(shortspeed + SPD_PATROL));
       } else {
-	strcpy(sidestr, *(shortspeed + SPD_STUCK));
+	STRCPY(sidestr, *(shortspeed + SPD_STUCK));
       }
     } else if (unit_flight(ARMY_STAT)) {
-      sprintf(sidestr, "F%s",
+      SPRINTF(sidestr, "F%s",
 	      *(shortspeed + unit_speed(ARMY_STAT)) );
     } else {
-      strcpy(sidestr, *(shortspeed + unit_speed(ARMY_STAT)) );
+      STRCPY(sidestr, *(shortspeed + unit_speed(ARMY_STAT)) );
     }
     if (nomove_stat(ARMY_STAT)) {
-      sprintf(string, " m:0 sp:%s st:%s", sidestr,
+      SPRINTF(string, " m:0 sp:%s st:%s", sidestr,
 	      stat_info[unit_status(ARMY_STAT)].nickname );
     } else {
-      sprintf(string, " m:%d sp:%s st:%s", ARMY_MOVE, sidestr,
+      SPRINTF(string, " m:%d sp:%s st:%s", ARMY_MOVE, sidestr,
 	      stat_info[unit_status(ARMY_STAT)].nickname );
     }
-    if (unit_spelled(ARMY_STAT)) strcat(string, "!");
+    if (unit_spelled(ARMY_STAT)) STRCAT(string, "!");
 
   }
-  sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+  SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
   mvaddstr((fval % SCREEN_SIDE) * 2 + 1,
 	   COLS - SCREEN_RIGHT, sidestr);
 
@@ -904,47 +904,47 @@ n_sideshow(NAVY_PTR n1_ptr, int fval)
   }
 
   /* display fleet information */
-  sprintf(string, "navy %d",
+  SPRINTF(string, "navy %d",
 	  NAVY_ID);
   for (i = 0; i < NSHP_NUMBER; i++) {
     j = (int) N_CNTSHIPS(NAVY_SHIPS[i], N_LIGHT) +
         (int) N_CNTSHIPS(NAVY_SHIPS[i], N_MEDIUM) +
 	(int) N_CNTSHIPS(NAVY_SHIPS[i], N_HEAVY);
-    sprintf(sidestr, " %s%c",
+    SPRINTF(sidestr, " %s%c",
 	    ninfo_list[i].sname,
 	    (j > 9)?'+':('0' + j));
-    strcat(string, sidestr);
+    STRCAT(string, sidestr);
   }
-  sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+  SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
   addstr(sidestr);
-  strcpy(string, *(shortspeed + unit_speed(NAVY_STAT)) );
+  STRCPY(string, *(shortspeed + unit_speed(NAVY_STAT)) );
   if (MAXSUPPLIES > 0) {
     if (nomove_stat(NAVY_STAT)) {
-      sprintf(sidestr, " mv:0(-) st:%s",
+      SPRINTF(sidestr, " mv:0(-) st:%s",
 	      stat_info[unit_status(NAVY_STAT)].nickname );
     } else {
-      sprintf(sidestr, " mv:%d(%s) st:%s", NAVY_MOVE,
+      SPRINTF(sidestr, " mv:%d(%.30s) st:%s", NAVY_MOVE,
 	      string, stat_info[unit_status(NAVY_STAT)].nickname );
     }
-    if (unit_spelled(NAVY_STAT)) strcat(sidestr, "!");
+    if (unit_spelled(NAVY_STAT)) STRCAT(sidestr, "!");
     if (NAVY_SPLY < 10) {
-      sprintf(string, " %d", NAVY_SPLY);
+      SPRINTF(string, " %d", NAVY_SPLY);
     } else {
-      strcpy(string, " +");
+      STRCPY(string, " +");
     }
-    strcat(string, sidestr);
+    STRCAT(string, sidestr);
   } else {
     if (nomove_stat(NAVY_STAT)) {
-      sprintf(sidestr, " mv:0 sp:- st:%s",
+      SPRINTF(sidestr, " mv:0 sp:- st:%s",
 	      stat_info[unit_status(NAVY_STAT)].nickname );
     } else {
-      sprintf(sidestr, " mv:%d sp:%s st:%s", NAVY_MOVE,
+      SPRINTF(sidestr, " mv:%d sp:%.30s st:%s", NAVY_MOVE,
 	      string, stat_info[unit_status(NAVY_STAT)].nickname );
     }
-    if (unit_spelled(NAVY_STAT)) strcat(sidestr, "!");
-    strcpy(string, sidestr);
+    if (unit_spelled(NAVY_STAT)) STRCAT(sidestr, "!");
+    STRCPY(string, sidestr);
   }
-  sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+  SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
   mvaddstr((fval % SCREEN_SIDE) * 2 + 1,
 	   COLS - SCREEN_RIGHT, sidestr);
 
@@ -991,40 +991,40 @@ v_sideshow(CVN_PTR v1_ptr, int fval)
   }
 
   /* display caravan information */
-  sprintf(string, "cvn %d cw:%d wg:%d", CVN_ID,
+  SPRINTF(string, "cvn %d cw:%d wg:%d", CVN_ID,
 	  (int) CVN_CREW, (int) CVN_SIZE * WAGONS_IN_CVN);
-  sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+  SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
   addstr(sidestr);
-  strcpy(string, *(shortspeed + unit_speed(CVN_STAT)) );
+  STRCPY(string, *(shortspeed + unit_speed(CVN_STAT)) );
   if (MAXSUPPLIES > 0) {
     if (nomove_stat(CVN_STAT)) {
-      sprintf(sidestr, " m:0(-) st:%s",
+      SPRINTF(sidestr, " m:0(-) st:%s",
 	      stat_info[unit_status(CVN_STAT)].nickname );
     } else {
-      sprintf(sidestr, " m:%d(%s) st:%s", CVN_MOVE,
+      SPRINTF(sidestr, " m:%d(%.30s) st:%s", CVN_MOVE,
 	      string, stat_info[unit_status(CVN_STAT)].nickname );
     }
   } else {
     if (nomove_stat(CVN_STAT)) {
-      sprintf(sidestr, " m:0 sp:- st:%s",
+      SPRINTF(sidestr, " m:0 sp:- st:%s",
 	      stat_info[unit_status(CVN_STAT)].nickname );
     } else {
-      sprintf(sidestr, " m:%d sp:%s st:%s", CVN_MOVE,
+      SPRINTF(sidestr, " m:%d sp:%.30s st:%s", CVN_MOVE,
 	      string, stat_info[unit_status(CVN_STAT)].nickname );
     }
   }
-  if (unit_spelled(CVN_STAT)) strcat(sidestr, "!");
+  if (unit_spelled(CVN_STAT)) STRCAT(sidestr, "!");
   if (MAXSUPPLIES > 0) {
     if (CVN_SPLY < 10) {
-      sprintf(string, " %d", CVN_SPLY);
+      SPRINTF(string, " %d", CVN_SPLY);
     } else {
-      strcpy(string, " +");
+      STRCPY(string, " +");
     }
-    strcat(string, sidestr);
+    STRCAT(string, sidestr);
   } else {
-    strcpy(string, sidestr);
+    STRCPY(string, sidestr);
   }
-  sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+  SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
   mvaddstr((fval % SCREEN_SIDE) * 2 + 1,
 	   COLS - SCREEN_RIGHT, sidestr);
 
@@ -1088,7 +1088,7 @@ s_sideshow(int move_ind)
   }
 
   /* build movment cost */
-  move_stval(string, value, FALSE);
+  move_stval(string, sizeof(string), value, FALSE);
 
   /* check for a water sector */
   if ((sct_ptr->altitude == ELE_WATER) &&
@@ -1478,7 +1478,7 @@ change_view(void)
 
   /* ask which type to adjust */
   clear_bottom(0);
-  strcpy (tmpstr, "");
+  STRCPY(tmpstr, "");
   mvaddstr( LINES - 3, 0, "Character Settings: ");
   x = 20;
   y = LINES - 3;
@@ -1519,7 +1519,7 @@ change_view(void)
   /* initialize display list */
   in_ch = '~';
   clear_bottom(0);
-  sprintf( string, "%s Character List: ", cv_name[choice] );
+  SPRINTF( string, "%s Character List: ", cv_name[choice] );
   mvaddstr( LINES - 4, 0, string );
   x = strlen( string );
   y = LINES - 4;
@@ -1530,15 +1530,15 @@ change_view(void)
     switch (choice) {
     case CV_CONTOUR:
       in_ch = ele_info[i].symbol;
-      strcpy( tmpstr, ele_info[i].name );
+      STRCPY( tmpstr, ele_info[i].name );
       break;
     case CV_DESIGNATION:
       in_ch = maj_dinfo[i].symbol;
-      strcpy( tmpstr, maj_dinfo[i].name );
+      STRCPY( tmpstr, maj_dinfo[i].name );
       break;
     case CV_VEGETATION:
       in_ch = veg_info[i].symbol;
-      strcpy( tmpstr, veg_info[i].name );
+      STRCPY( tmpstr, veg_info[i].name );
       break;
     default:
       errormsg("Uh oh... something is screwy here!");
@@ -1550,7 +1550,7 @@ change_view(void)
       addch(',');
       x++;
     }
-    sprintf( string, " %s [%c]", tmpstr, in_ch );
+    SPRINTF( string, " %s [%c]", tmpstr, in_ch );
     if (x + (int) strlen(string) > COLS - 5) {
       x = 2;
       y++;
@@ -1587,13 +1587,13 @@ change_view(void)
   /* now find out what it should become */
   switch(choice) {
   case CV_CONTOUR:
-    strcpy( tmpstr, ele_info[x].name );
+    STRCPY( tmpstr, ele_info[x].name );
     break;
   case CV_DESIGNATION:
-    strcpy( tmpstr, maj_dinfo[x].name );
+    STRCPY( tmpstr, maj_dinfo[x].name );
     break;
   case CV_VEGETATION:
-    strcpy( tmpstr, veg_info[x].name );
+    STRCPY( tmpstr, veg_info[x].name );
     break;
   }
   mvprintw(LINES - 5, 0, "Use what character for %s? ", tmpstr );
@@ -1701,10 +1701,10 @@ side_troops(int start_pos, int max_pos, int show_all)
 	  found2++;
 	show_monster_troop:
 	  if (found2 - 1 < max_pos) {
-	    sprintf(string, "%ld %s",
+	    SPRINTF(string, "%ld %s",
 		    ARMYT_SIZE, ainfo_list[ARMYT_TYPE].name);
-	    if (ARMYT_SIZE > 1) strcat(string, "s");
-	    sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+	    if (ARMYT_SIZE > 1) STRCAT(string, "s");
+	    SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
 	    mvaddstr(found2 - 1, COLS - 20, sidestr);
 	  } else {
 	    if (show_all == FALSE) break;
@@ -1755,18 +1755,18 @@ side_troops(int start_pos, int max_pos, int show_all)
 
 	/* can they see everything? */
 	if (country == UNOWNED || WIZ_MAGIC(MW_SEEALL)) {
-	  sprintf(string, "%s: %ld men",
+	  SPRINTF(string, "%s: %ld men",
 		  ntn_tptr->name, distort_vision(XREAL, YREAL,
 						 enemy, enemy * 3));
 	} else if (MAGIC(ntn_tptr->powers[MAG_WIZARDRY], MW_HIDDEN)) {
 	  /* hidden army count */
-	  sprintf(string, "%s: ?? men", ntn_tptr->name);
+	  SPRINTF(string, "%s: ?? men", ntn_tptr->name);
 	} else {
 	  /* provide the estimate */
-	  sprintf(string, "%s: %ld men", ntn_tptr->name,
+	  SPRINTF(string, "%s: %ld men", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	}
-	sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+	SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
 	mvaddstr(found2, COLS - 20, sidestr);
       }
       if (enemy > 0L) found2++;
@@ -1814,16 +1814,16 @@ side_troops(int start_pos, int max_pos, int show_all)
 
 	/* can they see clearly? */
 	if (country == UNOWNED || WIZ_MAGIC(MW_SEEALL)) {
-	  sprintf(string, "%s: %ld ships", ntn_tptr->name,
+	  SPRINTF(string, "%s: %ld ships", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	} else if (MAGIC(ntn_tptr->powers[MAG_WIZARDRY], MW_HIDDEN)) {
-	  sprintf(string, "%s: ?? ships", ntn_tptr->name);
+	  SPRINTF(string, "%s: ?? ships", ntn_tptr->name);
 	} else {
 	  /* estimate */
-	  sprintf(string, "%s: %ld ships", ntn_tptr->name,
+	  SPRINTF(string, "%s: %ld ships", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	}
-	sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+	SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
 	mvaddstr(found2, COLS - 20, sidestr);
       }
       if (enemy > 0L) found2++;
@@ -1868,16 +1868,16 @@ side_troops(int start_pos, int max_pos, int show_all)
 
 	/* can they see clearly? */
 	if (country == UNOWNED || WIZ_MAGIC(MW_SEEALL)) {
-	  sprintf(string, "%s: %ld wagons", ntn_tptr->name,
+	  SPRINTF(string, "%s: %ld wagons", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	} else if (MAGIC(ntn_tptr->powers[MAG_WIZARDRY], MW_HIDDEN)) {
-	  sprintf(string, "%s: ?? wagons", ntn_tptr->name);
+	  SPRINTF(string, "%s: ?? wagons", ntn_tptr->name);
 	} else {
 	  /* estimate */
-	  sprintf(string, "%s: %ld wagons", ntn_tptr->name,
+	  SPRINTF(string, "%s: %ld wagons", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	}
-	sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
+	SPRINTF(sidestr, "%.*s", SCREEN_RIGHT, string);
 	mvaddstr(found2, COLS - 20, sidestr);
       }
       if (enemy > 0L) found2++;

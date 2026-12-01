@@ -563,7 +563,7 @@ extern void move_relocate(int type, int verbal);
 extern int move_select(void);
 
 /* MOVE_STVAL -- String representation of the movement cost */
-extern void move_stval(char *out_str, int mval, int cmpct);
+extern void move_stval(char *out_str, size_t out_len, int mval, int cmpct);
 
 /* navyG.c: This file contains routines allowing user manipulation of naval units */
 

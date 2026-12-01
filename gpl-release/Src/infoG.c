@@ -141,9 +141,9 @@ disp_city_info(int xpos, int line)
 
     /* military information in middle column */
     if (city_Iptr->i_people > 0) {
-      sprintf(string, "%d", city_Iptr->i_people);
+      SPRINTF(string, "%d", city_Iptr->i_people);
     } else {
-      strcpy(string, "[none]");
+      STRCPY(string, "[none]");
     }
 
     mvprintw(line + 1, xpos + CINFO_WIDTH1, "Volunteers:%12s", string);
@@ -319,16 +319,16 @@ disp_city_info(int xpos, int line)
 
     /* provide the column titles */
     if (city_Iptr != NULL) {
-      sprintf(string, "|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|",
+      SPRINTF(string, "|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|",
 	      "   raw", "  sector", " regional", "  region",
 	      "  region", "", " estimated");
     } else {
-      sprintf(string, "|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|",
+      SPRINTF(string, "|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|",
 	      "   raw", "  sector", " national", "  nation",
 	      "  nation", "", " estimated");
     }
     mvaddstr(line++, xpos + 1, string);
-    sprintf(string, "|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|",
+    SPRINTF(string, "|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|%-10s|",
 	    " material", "   type", "population", "production",
 	    "   usage", "    net", "  totals");
     mvaddstr(line++, xpos + 1, string);
@@ -501,37 +501,37 @@ disp_city_info(int xpos, int line)
     j = line;
 
     /* first the beginning information */
-    strcpy(string, "Initial Treasury");
+    STRCPY(string, "Initial Treasury");
     i = strlen(string);
     mvaddstr(j++, xpos, string);
-    sprintf(string, "$%.0f", (double) start_talons);
+    SPRINTF(string, "$%.0f", (double) start_talons);
     for (i += strlen(string); i < 27; i++) addch('.');
     standout();
     addstr(string);
     standend();
 
     /* now show the income */
-    strcpy(string, "Probable Income");
+    STRCPY(string, "Probable Income");
     i = strlen(string);
     mvaddstr(j++, xpos, string);
-    sprintf(string, "%.0f", (double) cityproduce_ptr->mtrls[MTRLS_TALONS]);
+    SPRINTF(string, "%.0f", (double) cityproduce_ptr->mtrls[MTRLS_TALONS]);
     for (i += strlen(string); i < 27; i++) addch('.');
     addstr(string);
 
     /* now show the outgo */
-    strcpy(string, "Probable Expenses");
+    STRCPY(string, "Probable Expenses");
     i = strlen(string);
     mvaddstr(j++, xpos, string);
-    sprintf(string, "%.0f",
+    SPRINTF(string, "%.0f",
 	    (double) (- cityconsume_ptr->mtrls[MTRLS_TALONS]));
     for (i += strlen(string); i < 27; i++) addch('.');
     addstr(string);
 
     /* now show the other expenses */
-    strcpy(string, "Misc. Items");
+    STRCPY(string, "Misc. Items");
     i = strlen(string);
     mvaddstr(j++, xpos, string);
-    sprintf(string, "%.0f",
+    SPRINTF(string, "%.0f",
 	    (double) (t_mtrls[MTRLS_TALONS] - start_talons));
     for (i += strlen(string); i < 27; i++) addch('.');
     addstr(string);
@@ -540,19 +540,19 @@ disp_city_info(int xpos, int line)
     itemval1 = t_mtrls[MTRLS_TALONS] + cityproduce_ptr->mtrls[MTRLS_TALONS] -
       cityconsume_ptr->mtrls[MTRLS_TALONS];
     itemval2 = infl_of(itemval1);
-    strcpy(string, "Inflation Loss");
+    STRCPY(string, "Inflation Loss");
     i = strlen(string);
     mvaddstr(j++, xpos, string);
-    sprintf(string, "%.0f", (double) (- itemval2));
+    SPRINTF(string, "%.0f", (double) (- itemval2));
     for (i += strlen(string); i < 27; i++) addch('.');
     addstr(string);
 
     /* now the final totals */
     mvaddstr(j++, xpos + 17, "----------");
-    strcpy(string, "Probable Treasury");
+    STRCPY(string, "Probable Treasury");
     i = strlen(string);
     mvaddstr(j++, xpos, string);
-    sprintf(string, "$%.0f", (double) (itemval1 - itemval2));
+    SPRINTF(string, "$%.0f", (double) (itemval1 - itemval2));
     for (i += strlen(string); i < 27; i++) addch('.');
     standout();
     addstr(string);
@@ -912,7 +912,7 @@ disp_info(int x, int y, Infotype choice)
     x += (COLS % k) / ((COLS * 2) / k);
 
     /* show diplomacy statuses */
-    sprintf(string, "%-12.12s(%c)", ntn_Iptr->name,
+    SPRINTF(string, "%-12.12s(%c)", ntn_Iptr->name,
 	    race_info[ntn_Iptr->race].name[0]);
     if (i >= dstatus_number) {
       mvprintw(y, x, "*%s", string);
@@ -920,12 +920,12 @@ disp_info(int x, int y, Infotype choice)
       mvprintw(y, x, " %s", string);
     }
     if (i % dstatus_number > DIP_HOSTILE) standout();
-    strcpy(string, dipname[ i % dstatus_number ]);
+    STRCPY(string, dipname[ i % dstatus_number ]);
     mvaddstr(y, x + 21 - (strlen(string) / 2), string);
     if (i % dstatus_number > DIP_HOSTILE) standend();
     mvaddstr(y, x + 26, " vs ");
     if (j % dstatus_number > DIP_HOSTILE) standout();
-    strcpy(string, dipname[ j % dstatus_number ]);
+    STRCPY(string, dipname[ j % dstatus_number ]);
     mvaddstr(y, x + 35 - ((strlen(string) + 1) / 2), string);
     if (j % dstatus_number > DIP_HOSTILE) standend();
     break;
@@ -944,30 +944,30 @@ title_info(Infotype choice)
 
   switch (choice) {
   case INFO_ARMY:
-    sprintf(str, "Army Report for Nation %s", ntn_ptr->name);
+    SPRINTF(str, "Army Report for Nation %s", ntn_ptr->name);
     break;
   case INFO_GRPARM:
-    sprintf(str, "Sector [%d,%d] Army Summary for Nation %s",
+    SPRINTF(str, "Sector [%d,%d] Army Summary for Nation %s",
 	    xloc_relative(XREAL), yloc_relative(YREAL), ntn_ptr->name);
     break;
   case INFO_NAVY:
-    sprintf(str, "Naval Report for Nation %s", ntn_ptr->name);
+    SPRINTF(str, "Naval Report for Nation %s", ntn_ptr->name);
     break;
   case INFO_CVN:
-    sprintf(str, "Caravan Report for Nation %s", ntn_ptr->name);
+    SPRINTF(str, "Caravan Report for Nation %s", ntn_ptr->name);
     break;
   case INFO_CITY:
-    sprintf(str, "Region %s for Nation %s", city_rep_type[city_mode],
+    SPRINTF(str, "Region %s for Nation %s", city_rep_type[city_mode],
 	    ntn_ptr->name);
     break;
   case INFO_ITEM:
-    sprintf(str, "Commodity Report for Nation %s", ntn_ptr->name);
+    SPRINTF(str, "Commodity Report for Nation %s", ntn_ptr->name);
     break;
   case INFO_NTN:
-    sprintf(str, "World Status Report");
+    SPRINTF(str, "World Status Report");
     break;
   case INFO_DIP:
-    sprintf(str, "Diplomatic Status Report for Nation %s", ntn_ptr->name);
+    SPRINTF(str, "Diplomatic Status Report for Nation %s", ntn_ptr->name);
     standout();
     k = info_width[INFO_DIP];
     if (COLS < k) {

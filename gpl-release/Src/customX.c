@@ -28,6 +28,32 @@
 #include "elevegX.h"
 #include "optionsX.h"
 
+/* ENV_DIRECTORY -- Set a directory from the environment, if permitted
+ *
+ * The directory overrides are only honoured for the game administrator
+ * or when conquer is not running with privileges; a player could
+ * otherwise make the privileged program use their own data files and
+ * helper programs.
+ */
+static void
+env_directory(char *dir, size_t len, const char *envname, const char *dflt)
+{
+  const char *val = getenv(envname);
+
+  if ((val != NULL) && (val[0] != '\0') && !priv_trusted()) {
+    fprintf(stderr, "%s: ignoring %s for a privileged program\n",
+	    prog_name, envname);
+    val = NULL;
+  }
+  if ((val == NULL) || (val[0] == '\0')) {
+    val = dflt;
+  }
+  if (cq_strlcpy(dir, val, len) >= len) {
+    fprintf(stderr, "%s: the value of %s is too long\n", prog_name, envname);
+    exit(FAIL);
+  }
+}
+
 /* READ_ENVIRON -- Parse the environment variable used by conquer */
 void
 read_environ(void)
@@ -45,7 +71,8 @@ read_environ(void)
   }
 
   /* get user login name */
-  if ((get_userid(loginname) == NULL) || (strlen(loginname) == 0)) {
+  if ((get_userid(loginname, sizeof(loginname)) == NULL) ||
+      (strlen(loginname) == 0)) {
     fprintf(fupdate, "Cannot get your login name!  Who are you?\n");
     exit(FAIL);
   }
@@ -57,22 +84,10 @@ read_environ(void)
   helpdir[0] = '\0';
   progdir[0] = '\0';
 
-  /* set the defaults from the environment */
-  if (getenv(ENVIRON_DFLT)) {
-    strcpy(defaultdir, getenv(ENVIRON_DFLT));
-  } else {
-    strcpy(defaultdir, DEFAULTDIR);
-  }
-  if (getenv(ENVIRON_HELP)) {
-    strcpy(helpdir, getenv(ENVIRON_HELP));
-  } else {
-    strcpy(helpdir, DEFAULTDIR);
-  }
-  if (getenv(ENVIRON_EXEC)) {
-    strcpy(progdir, getenv(ENVIRON_EXEC));
-  } else {
-    strcpy(progdir, EXEDIR);
-  }
+  /* set the defaults, possibly from the environment */
+  env_directory(defaultdir, sizeof(defaultdir), ENVIRON_DFLT, DEFAULTDIR);
+  env_directory(helpdir, sizeof(helpdir), ENVIRON_HELP, DEFAULTDIR);
+  env_directory(progdir, sizeof(progdir), ENVIRON_EXEC, EXEDIR);
 
   /* reset parameters */
   cq_opts[0] = '\0';
@@ -80,7 +95,7 @@ read_environ(void)
 
   /* check environment */
   if (getenv (ENVIRON_OPTS) != NULL) {
-    strncpy (cq_opts, getenv (ENVIRON_OPTS), BIGLTH - 1);
+    STRCPY(cq_opts, getenv (ENVIRON_OPTS));
   }
 
   /* parse it */
@@ -150,9 +165,12 @@ read_environ(void)
         if (i < l) {
           /* grab the nation name */
           for (j = 0; j < l - i && cq_opts[i + j] != ','; j++) {
-            nationname[j] = cq_opts[i + j];
+            if (j < (int) sizeof(nationname) - 1) {
+              nationname[j] = cq_opts[i + j];
+            }
           }
-          nationname[j] = '\0';
+          nationname[(j < (int) sizeof(nationname)) ?
+		     j : (int) sizeof(nationname) - 1] = '\0';
           i += j - 1;
         }
         break;
@@ -205,24 +223,33 @@ read_environ(void)
 void
 init_datadir(void)
 {
-#ifndef VMS
-  if (datadirname[0] != '/') {
-#endif /* VMS */
-    if (strlen (datadirname) > 0) {
-#ifndef VMS
-      sprintf (datadir, "%s/%s", defaultdir, datadirname);
-#else
-      strcpy(datadir, datadirname);
-#endif /* VMS */
-    } else {
-      strcpy (datadir, defaultdir);
-      strcpy (datadirname, "[default]");
-    }
-#ifndef VMS
-  } else {
-    strcpy (datadir, datadirname);
+  size_t len;
+
+  /* a player running a privileged conquer may only choose among the
+     campaigns kept below the default directory; anything else would
+     let them feed their own data files to the privileged program */
+  if ((datadirname[0] != '\0') && !priv_trusted() &&
+      !cq_name_ok(datadirname, NAMELTH * 3)) {
+    fprintf(stderr, "%s: invalid campaign name; campaign names may only\n",
+	    prog_name);
+    fprintf(stderr, "contain letters, digits, '_' and '-'.\n");
+    exit(FAIL);
   }
-#endif /* VMS */
+
+  if (datadirname[0] != '/') {
+    if (strlen (datadirname) > 0) {
+      len = (size_t) SPRINTF(datadir, "%s/%s", defaultdir, datadirname);
+    } else {
+      len = STRCPY(datadir, defaultdir);
+      STRCPY(datadirname, "[default]");
+    }
+  } else {
+    len = STRCPY(datadir, datadirname);
+  }
+  if (len >= sizeof(datadir)) {
+    fprintf(stderr, "%s: data directory name is too long\n", prog_name);
+    exit(FAIL);
+  }
 }
 
 /* depth checking */
@@ -236,56 +263,26 @@ read_custom(char *f_str)
   char line[LINELTH + 1];
   char fname[LINELTH];
   int linenum = 0, count, len, value_num;
-#ifndef VMS
-#ifdef SWITCHID
-#ifdef SYSV4
-  uid_t uid, euid;
-#else
-  int uid, euid;
-#endif /* SYSV4 */
-
-  uid = getuid();
-  euid = geteuid();
-#endif /* SWITCHID */
-#endif /* VMS */
+  const char *home = getenv("HOME");
+  size_t plen;
 
   /* now check the initial value */
-  strcpy(fname, f_str);
-  if ((strncmp(fname, "~/", 2) == 0) &&
-      (getenv("HOME") != NULL)) {
-#ifdef VMS
-    sprintf(line, "%s%s", getenv("HOME"), fname + 2);
-#else
-    sprintf(line, "%s/%s", getenv("HOME"), fname + 2);
-#endif /* VMS */
+  if (STRCPY(fname, f_str) >= sizeof(fname)) {
+    return(-1);
+  }
+  if ((strncmp(fname, "~/", 2) == 0) && (home != NULL)) {
+    plen = (size_t) SPRINTF(line, "%s/%s", home, fname + 2);
   } else {
-    strcpy(line, fname);
+    plen = STRCPY(line, fname);
+  }
+  if (plen >= sizeof(line)) {
+    return(-1);
   }
 
-  /* open the file */
-#ifndef VMS
-#ifdef SWITCHID
-  if (euid != uid) {
-#ifdef SYSV4
-    setuid(uid);
-#else
-    setreuid(euid, uid);
-#endif /* SYSV4 */
-  }
-#endif /* SWITCHID */
-#endif /* VMS */
+  /* open the file with the player's own permissions */
+  priv_user();
   cust_fp = fopen(line, "r");
-#ifndef VMS
-#ifdef SWITCHID
-  if (euid != uid) {
-#ifdef SYSV4
-    setuid(euid);
-#else
-    setreuid(uid, euid);
-#endif /* SYSV4 */
-  }
-#endif /* SWITCHID */
-#endif /* VMS */
+  priv_game();
   if (cust_fp == NULL) {
     return(-1);
   }
@@ -293,11 +290,13 @@ read_custom(char *f_str)
   /* keep track of depth */
   cust_depth++;
   if (cust_depth >= 10) {
-    sprintf(string, "Too many include files; aborting %s read", fname);
+    SPRINTF(string, "Too many include files; aborting %s read", fname);
     errormsg(string);
+    fclose(cust_fp);
+    cust_depth--;
     return(-1);
   } else if (cust_depth > 5) {
-    sprintf(string, "Warning: %d deep in include files", cust_depth);
+    SPRINTF(string, "Warning: %d deep in include files", cust_depth);
     errormsg(string);
   }
 
@@ -332,7 +331,7 @@ read_custom(char *f_str)
       /* recurse */
       trim_str(line + 8, FALSE);
       if (read_custom(line + 8) == -1) {
-	sprintf(string, "Could not read in the include file <%s>",
+	SPRINTF(string, "Could not read in the include file <%s>",
 		line + 8);
 	errormsg(string);
       }
@@ -346,11 +345,11 @@ read_custom(char *f_str)
 
       /* test validity */
       if (count == ELE_NUMBER) {
-	sprintf(string, "%s [%d]: unknown contour type",
+	SPRINTF(string, "%s [%d]: unknown contour type",
 		fname, linenum);
 	errormsg(string);
       } else if (line[len + 8] != '=') {
-	sprintf(string, "%s [%d]: format \"conquer type=c\" not found",
+	SPRINTF(string, "%s [%d]: format \"conquer type=c\" not found",
 		fname, linenum);
 	errormsg(string);
       } else {
@@ -360,7 +359,7 @@ read_custom(char *f_str)
 	    (isspace(value_num) &&
 	     ((value_num != ' ') ||
 	      (count != ELE_WATER)))) {
-	  sprintf(string, "%s [%d]: invalid symbol value for contour",
+	  SPRINTF(string, "%s [%d]: invalid symbol value for contour",
 		  fname, linenum);
 	  errormsg(string);
 	} else {
@@ -380,13 +379,13 @@ read_custom(char *f_str)
       /* test validity */
       if (count == VEG_NUMBER) {
 
-	sprintf(string, "%s [%d]: unknown vegetation type",
+	SPRINTF(string, "%s [%d]: unknown vegetation type",
 		fname, linenum);
 	errormsg(string);
 
       } else if (line[len + 11] != '=') {
 
-	sprintf(string, "%s [%d]: format \"vegetation type=c\" not found",
+	SPRINTF(string, "%s [%d]: format \"vegetation type=c\" not found",
 		fname, linenum);
 	errormsg(string);
 	  
@@ -397,7 +396,7 @@ read_custom(char *f_str)
 	    (isspace(value_num) &&
 	     ((value_num != ' ') ||
 	      (count != VEG_NONE)))) {
-	  sprintf(string, "%s [%d]: invalid symbol value for vegetation",
+	  SPRINTF(string, "%s [%d]: invalid symbol value for vegetation",
 		  fname, linenum);
 	  errormsg(string);
 	} else {
@@ -416,7 +415,7 @@ read_custom(char *f_str)
 
       /* test validity */
       if (count == MAJ_NUMBER) {
-	sprintf(string, "%s [%d]: unknown designation type",
+	SPRINTF(string, "%s [%d]: unknown designation type",
 		fname, linenum);
 	errormsg(string);
       } else if (line[len + 12] != '=') {
@@ -427,7 +426,7 @@ read_custom(char *f_str)
 	value_num = line[len + 13];
 	if (isdigit(value_num) || !isprint(value_num) ||
 	    isspace(value_num)) {
-	  sprintf(string, "%s [%d]: invalid symbol value for designation",
+	  SPRINTF(string, "%s [%d]: invalid symbol value for designation",
 		  fname, linenum);
 	  errormsg(string);
 	} else {
@@ -444,7 +443,7 @@ read_custom(char *f_str)
 	if (strcmp(line + 11, zooms[count]) == 0) break;
       }
       if (count == ZOOM_NUMBER) {
-	sprintf(string, "%s [%d]: unknown zoom specification",
+	SPRINTF(string, "%s [%d]: unknown zoom specification",
 		fname, linenum);
 	errormsg(string);
       } else {
@@ -463,13 +462,13 @@ read_custom(char *f_str)
 	}
       }
       if (count == len) {
-	sprintf(string, "%s [%d]: could not find ':' delimiter",
+	SPRINTF(string, "%s [%d]: could not find ':' delimiter",
 		  fname, linenum);
 	errormsg(string);
       } else {
 	/* now clean up the nation name */
 	(void) trim_str(line + count, FALSE);
-	strcpy(nationname, line + count);
+	STRCPY(nationname, line + count);
       }
 
     } else if ((strncmp(line, "campaign", 7) == 0) ||
@@ -484,13 +483,13 @@ read_custom(char *f_str)
 	}
       }
       if (count == len) {
-	sprintf(string, "%s [%d]: could not find ':' delimiter",
+	SPRINTF(string, "%s [%d]: could not find ':' delimiter",
 		fname, linenum);
 	errormsg(string);
       } else {
 	/* now clean up the directory name */
 	(void) trim_str(line + count, FALSE);
-	strcpy(datadirname, line + count);
+	STRCPY(datadirname, line + count);
       }
 
     } else if (strncmp("display-mode", line, 12) == 0) {
@@ -509,7 +508,7 @@ read_custom(char *f_str)
 	if (strncmp(line, opt_list[count], len) == 0) break;
       }
       if (count == options_number) {
-	sprintf(string, "%s [%d]: unknown configuration command",
+	SPRINTF(string, "%s [%d]: unknown configuration command",
 		fname, linenum);
 	errormsg(string);
       } else {
@@ -581,7 +580,7 @@ read_custom(char *f_str)
 	  break;
 	default:
 	  /* not a valid option for the configuration */
-	  sprintf(string, "%s [%d]: unknown or outdated configuration command",
+	  SPRINTF(string, "%s [%d]: unknown or outdated configuration command",
 		  fname, linenum);
 	  errormsg(string);
 	  break;
@@ -594,5 +593,6 @@ read_custom(char *f_str)
 
   /* end of file */
   fclose(cust_fp);
+  cust_depth--;
   return(0);
 }

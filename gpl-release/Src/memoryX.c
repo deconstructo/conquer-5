@@ -166,7 +166,7 @@ m2alloc(int nrows, int ncols, int entrysize)
 			      (nrows * (sizeof(char *) + entrysize)));
 
   if (baseaddr == (char **) NULL) {
-    sprintf(string, "ERROR -- can't allocate %d by %d blocks of %d bytes",
+    SPRINTF(string, "ERROR -- can't allocate %d by %d blocks of %d bytes",
 	    nrows, ncols, entrysize);
     errormsg(string);
     abrt();
@@ -863,7 +863,7 @@ crt_dmode(char *dmodename)
   }
 
   /* now initialize things */
-  strcpy(d1_ptr->d.name, dmodename);
+  STRCPY(d1_ptr->d.name, dmodename);
   d1_ptr->next = NULL;
   d1_ptr->d.focus = HXPOS_LOWLEFT;
   for (count = 0; count < HXPOS_NUMBER; count++) {
@@ -894,10 +894,10 @@ crt_ntn(char *ntnname, int actval)
 
   /* assign some default values */
   clr_memory((char *) n1_ptr, sizeof(NTN_STRUCT));
-  strcpy(n1_ptr->name, ntnname);
-  strcpy(n1_ptr->login, loginname);
-  strcpy(n1_ptr->passwd, world.passwd);
-  strcpy(n1_ptr->leader, "");
+  STRCPY(n1_ptr->name, ntnname);
+  STRCPY(n1_ptr->login, loginname);
+  STRCPY(n1_ptr->passwd, world.passwd);
+  STRCPY(n1_ptr->leader, "");
   n1_ptr->race = TUNKNOWN;
   n1_ptr->mark = '-';
   n1_ptr->capx = MAPX / 2;
@@ -952,7 +952,7 @@ crt_army(int utype)
   /* verify that a new unit is possible */
   if (newunum >= MAX_IDTYPE) {
 #ifdef DEBUG
-    sprintf(string, "Ran out of army numbers %d >= %ld",
+    SPRINTF(string, "Ran out of army numbers %d >= %ld",
 	    newunum, (long) MAX_IDTYPE);
     bottommsg(string);
     sleep(1);
@@ -1131,7 +1131,7 @@ crt_city(char *cname)
 
   /* assign default values */
   c1_ptr = new_city();
-  strcpy(c1_ptr->name, cname);
+  STRCPY(c1_ptr->name, cname);
   c1_ptr->xloc = 0;
   c1_ptr->yloc = 0;
   c1_ptr->cityid = num_val;
@@ -1268,13 +1268,13 @@ dest_ntn(char *nname)
 
   }
   
-  /* now take care of the nation itself */
-#ifndef VMS
-  sprintf (string, "%s %s* 2> /dev/null", REMOVE_NAME, ntn_tptr->name);
-#else
-  sprintf (string, "%s %s.*;* 2> /dev/null", REMOVE_NAME, ntn_tptr->name);
-#endif
-  system(string);
+  /* now remove the files of the nation itself: <name>.* and the mail
+     lock <name>msg.* -- a plain "<name>*" would also have removed the
+     files of any nation whose name merely begins with this one */
+  SPRINTF(string, "%s.", ntn_tptr->name);
+  (void) cq_remove_files(string, "");
+  SPRINTF(string, "%s%s.", ntn_tptr->name, msgtag);
+  (void) cq_remove_files(string, "");
   free(ntn_tptr);
 }
 

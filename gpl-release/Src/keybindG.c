@@ -420,14 +420,14 @@ check_keys(KLIST_PTR *l_of_keys, KEYSYS_STRUCT key_info)
        kl_tmp = kl_tmp->next) {
 
     /* check for key clash */
-    form_str(buf, kl_tmp->key_data.chlist, FALSE);
+    form_str(buf, sizeof(buf), kl_tmp->key_data.chlist, FALSE);
     if (kl_last != NULL) {
       if (keys_clash(kl_tmp->key_data.chlist,
 		     kl_last->key_data.chlist)) {
 
 	/* naughty naughty */
 	num_bad++;
-	sprintf(string, "%s key binding %s conflicts with %s.",
+	SPRINTF(string, "%s key binding %s conflicts with %s.",
 		key_info.name, buf, obuf);
 	errormsg(string);
 
@@ -441,7 +441,7 @@ check_keys(KLIST_PTR *l_of_keys, KEYSYS_STRUCT key_info)
 
     /* check search */ 
     if (i == key_info.num_parse) {
-      sprintf(string, "Unknown function bound to %s key %s",
+      SPRINTF(string, "Unknown function bound to %s key %s",
 	      key_info.name, buf);
       errormsg(string);
       num_bad++;
@@ -451,7 +451,7 @@ check_keys(KLIST_PTR *l_of_keys, KEYSYS_STRUCT key_info)
 
     /* store what the last key was */
     kl_last = kl_tmp;
-    strcpy(obuf, buf);
+    STRCPY(obuf, buf);
   }
 
   /* now anything left unbound */
@@ -470,7 +470,7 @@ check_keys(KLIST_PTR *l_of_keys, KEYSYS_STRUCT key_info)
 
     /* guess it wasn't bound to anything */
     num_bad++;
-    sprintf(string, "Function %s not bound to any %s key",
+    SPRINTF(string, "Function %s not bound to any %s key",
 	    key_info.parse_p[i].realname,
 	    key_info.name);
     errormsg(string);
@@ -521,7 +521,7 @@ bind_keys(KLIST_PTR *klist_ptr, char *kstr, FNCI f_ptr)
   }
 
   /* copy it */
-  strcpy(tmp_kptr->key_data.chlist, kstr);
+  STRCPY(tmp_kptr->key_data.chlist, kstr);
   tmp_kptr->key_data.func = f_ptr;
   tmp_kptr->next = *klist_ptr;
 
@@ -709,13 +709,13 @@ parse_keys(KLIST_PTR klist_ptr, int echo_key)
   } else if (hold == 2) {
 
     /* found the command... give it back */
-    strcpy(string, inp_str);
+    STRCPY(string, inp_str);
     return(kl_ptr->key_data.func);
 
   }
 
   /* record the mistake */
-  strcpy(string, inp_str);
+  STRCPY(string, inp_str);
   return((FNCI) NULL);
 }
 

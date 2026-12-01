@@ -118,7 +118,7 @@ move_select(void)
 
 /* MOVE_STVAL -- String representation of the movement cost */
 void
-move_stval(char *out_str, int mval, int cmpct)
+move_stval(char *out_str, size_t out_len, int mval, int cmpct)
 {
   /* give reasoning */
   if (mval < 0) {
@@ -126,110 +126,110 @@ move_stval(char *out_str, int mval, int cmpct)
     switch (mval) {
     case MV_LANDING:
       if (cmpct) {
-	strcpy(out_str, "15%+");
+	cq_strlcpy(out_str, "15%+", out_len);
       } else {
-	strcpy(out_str, "costa");
+	cq_strlcpy(out_str, "costa", out_len);
       }
       break;
     case MV_GROUND:
-      strcpy(out_str, "tera");
+      cq_strlcpy(out_str, "tera", out_len);
       break;
     case MV_WATER:
-      strcpy(out_str, "aqua");
+      cq_strlcpy(out_str, "aqua", out_len);
       break;
     case MV_OFFMAP:
       if (cmpct) {
-	strcpy(out_str, "!map");
+	cq_strlcpy(out_str, "!map", out_len);
       } else {
-	strcpy(out_str, "off map");
+	cq_strlcpy(out_str, "off map", out_len);
       }
       break;
     case MV_OTHNATION:
       if (cmpct) {
-	strcpy(out_str, "othr");
+	cq_strlcpy(out_str, "othr", out_len);
       } else {
-	strcpy(out_str, "other");
+	cq_strlcpy(out_str, "other", out_len);
       }
       break;
     case MV_NOTWALL:
       if (cmpct) {
-	strcpy(out_str, "!wal");
+	cq_strlcpy(out_str, "!wal", out_len);
       } else {
-	strcpy(out_str, "not wall");
+	cq_strlcpy(out_str, "not wall", out_len);
       }
       break;
     case MV_INHABITABLE:
       if (cmpct) {
-	strcpy(out_str, "unhb");
+	cq_strlcpy(out_str, "unhb", out_len);
       } else {
-	strcpy(out_str, "uninhab");
+	cq_strlcpy(out_str, "uninhab", out_len);
       }
       break;
     case MV_TOOFAR:
-      strcpy(out_str, "far ");
+      cq_strlcpy(out_str, "far ", out_len);
       break;
     case MV_UNMET:
       if (cmpct) {
-	strcpy(out_str, "unmt");
+	cq_strlcpy(out_str, "unmt", out_len);
       } else {
-	strcpy(out_str, "unmet");
+	cq_strlcpy(out_str, "unmet", out_len);
       }
       break;
     case MV_ACTOFWAR:
       if (cmpct) {
-	strcpy(out_str, "war ");
+	cq_strlcpy(out_str, "war ", out_len);
       } else {
-	strcpy(out_str, "actofwar");
+	cq_strlcpy(out_str, "actofwar", out_len);
       }
       break;
     case MV_HOSTILE:
     case MV_HOSTILESCOUT:
       if (cmpct) {
-	strcpy(out_str, "hstl");
+	cq_strlcpy(out_str, "hstl", out_len);
       } else {
-	strcpy(out_str, "hostile");
+	cq_strlcpy(out_str, "hostile", out_len);
       }
       break;
     case MV_NOACCESS:
       if (cmpct) {
-	strcpy(out_str, "!pth");
+	cq_strlcpy(out_str, "!pth", out_len);
       } else {
-	strcpy(out_str, "no path");
+	cq_strlcpy(out_str, "no path", out_len);
       }
       break;
     case MV_DRAG:
       if (cmpct) {
-	strcpy(out_str, "!drg");
+	cq_strlcpy(out_str, "!drg", out_len);
       } else {
-	strcpy(out_str, "no drag");
+	cq_strlcpy(out_str, "no drag", out_len);
       }
       break;
     case MV_UNSEEN:
       if (cmpct) {
-	strcpy(out_str, "!see");
+	cq_strlcpy(out_str, "!see", out_len);
       } else {
-	strcpy(out_str, "unseen");
+	cq_strlcpy(out_str, "unseen", out_len);
       }
       break;
     case MV_BADBRIDGE:
       if (cmpct) {
-	strcpy(out_str, "!brg");
+	cq_strlcpy(out_str, "!brg", out_len);
       } else {
-	strcpy(out_str, "bridge out");
+	cq_strlcpy(out_str, "bridge out", out_len);
       }
       break;
     case MV_ONEWAY:
       if (cmpct) {
-	strcpy(out_str, "blkd");
+	cq_strlcpy(out_str, "blkd", out_len);
       } else {
-	strcpy(out_str, "blocked");
+	cq_strlcpy(out_str, "blocked", out_len);
       }
       break;
     default:
       if (cmpct) {
-	strcpy(out_str, "****");
+	cq_strlcpy(out_str, "****", out_len);
       } else {
-	sprintf(out_str, "move: %*s", (conq_infomode? 0 : 2), "*");
+	snprintf(out_str, out_len, "move: %*s", (conq_infomode? 0 : 2), "*");
       }
       break;
     }
@@ -237,18 +237,18 @@ move_stval(char *out_str, int mval, int cmpct)
     if (cmpct) {
       if (mult_10) {
 	if (mval >= 100) {
-	  sprintf(out_str, "%3d%%", (mval + 9) / 10);
+	  snprintf(out_str, out_len, "%3d%%", (mval + 9) / 10);
 	} else {
-	  sprintf(out_str, "%d.%d%%", mval / 10, mval % 10);
+	  snprintf(out_str, out_len, "%d.%d%%", mval / 10, mval % 10);
 	}
       } else {
-	sprintf(out_str, "%3d%%", mval);
+	snprintf(out_str, out_len, "%3d%%", mval);
       }
     } else if (mult_10) {
-      sprintf(out_str, "move: %*d", (conq_infomode? 0 : 2),
+      snprintf(out_str, out_len, "move: %*d", (conq_infomode? 0 : 2),
 	      (mval + 9) / 10);
     } else {
-      sprintf(out_str, "move: %*d", (conq_infomode? 0 : 2), mval);
+      snprintf(out_str, out_len, "move: %*d", (conq_infomode? 0 : 2), mval);
     }
   }
 }
@@ -472,7 +472,7 @@ move_check(int x, int y, int mcost, int type)
 	(((sct[ARMY_LASTX][ARMY_LASTY].altitude != ELE_WATER) &&
 	  (sct[XREAL][YREAL].altitude != ELE_WATER)) ||
 	 (major_desg(sct[XREAL][XREAL].designation) == MAJ_BRIDGE))) {
-      sprintf(string, "Your unit does not have %d.%d%% movement left",
+      SPRINTF(string, "Your unit does not have %d.%d%% movement left",
 	      mcost / 10, mcost % 10);
       errormsg(string);
       hold = FALSE;
@@ -585,7 +585,7 @@ move_check(int x, int y, int mcost, int type)
     if ((mcost > 0) &&
 	(mp_remaining < 1000) &&
 	(mcost > mp_remaining)) {
-      sprintf(string, "Your fleet does not have %d.%d%% move left",
+      SPRINTF(string, "Your fleet does not have %d.%d%% move left",
 	      mcost / 10, mcost % 10);
       errormsg(string);
       hold = FALSE;
@@ -642,7 +642,7 @@ move_check(int x, int y, int mcost, int type)
     if ((mcost > 0) &&
 	(mp_remaining < 1000) &&
 	(mcost > mp_remaining)) {
-      sprintf(string, "Your caravan does not have %d.%d%% move left",
+      SPRINTF(string, "Your caravan does not have %d.%d%% move left",
 	      mcost / 10, mcost % 10);
       errormsg(string);
       hold = FALSE;
@@ -830,7 +830,7 @@ mvbtm_hex(int type)
 
       /* now find and display the movecost */
       value = move_cost(x, y, type);
-      move_stval(string, value, TRUE);
+      move_stval(string, sizeof(string), value, TRUE);
       mvaddstr(LINES - 4 + j, 57 + (i * 7), string);
       if (i != 1) {
 	addch(' ');
@@ -861,10 +861,10 @@ mvbtm_rect(int type)
       /* now find and display the movecost */
       if ((i == 0) &&
 	  (j == 1)) {
-	strcpy(string, "====");
+	STRCPY(string, "====");
       } else {
 	value = move_cost(x, y, type);
-	move_stval(string, value, TRUE);
+	move_stval(string, sizeof(string), value, TRUE);
       }
       mvaddstr(LINES - 4 + j, 56 + (i * 6), string);
       if (i != 1) {
@@ -985,7 +985,7 @@ move_relocate(int type, int verbal)
 	(major_desg(sct_ptr->designation) != MAJ_BRIDGE)) {
       if (verbal) errormsg("Your unit lands in water and drowns");
       if (a_needpay(ARMY_TYPE)) {
-	sprintf(string, "%ld talons in severance pay is sent to their widows",
+	SPRINTF(string, "%ld talons in severance pay is sent to their widows",
 		ainfo_list[ARMY_TYPE].tal_enlist * ARMY_SIZE);
 	if (verbal) errormsg(string);
 	command_cost += (ainfo_list[ARMY_TYPE].tal_enlist * ARMY_SIZE);
@@ -1003,7 +1003,7 @@ move_relocate(int type, int verbal)
       if (verbal)
 	errormsg("Your unit lands in a volcano and is enveloped in flames");
       if (a_needpay(ARMY_TYPE)) {
-	sprintf(string, "%ld talons in severance pay is sent to their widows",
+	SPRINTF(string, "%ld talons in severance pay is sent to their widows",
 		ainfo_list[ARMY_TYPE].tal_enlist * ARMY_SIZE);
 	if (verbal) errormsg(string);
 	command_cost += (ainfo_list[ARMY_TYPE].tal_enlist * ARMY_SIZE);
@@ -1019,7 +1019,7 @@ move_relocate(int type, int verbal)
       if (verbal)
 	errormsg("Your unit crashes into a mountain peak and is destroyed");
       if (a_needpay(ARMY_TYPE)) {
-	sprintf(string, "%ld talons in severance pay is sent to their widows",
+	SPRINTF(string, "%ld talons in severance pay is sent to their widows",
 		ainfo_list[ARMY_TYPE].tal_enlist * ARMY_SIZE);
 	if (verbal) errormsg(string);
 	command_cost += (ainfo_list[ARMY_TYPE].tal_enlist * ARMY_SIZE);
@@ -1044,10 +1044,10 @@ move_relocate(int type, int verbal)
       if (ARMY_SIZE > lost_men) {
 	ARMY_SIZE -= lost_men;
 	AADJSIZE;
-	sprintf(string, "%ld men didn't survive the %s",
+	SPRINTF(string, "%ld men didn't survive the %s",
 		lost_men, veg_info[last_vegetation].name);
       } else {
-	sprintf(string, "You lost contact with your unit");
+	SPRINTF(string, "You lost contact with your unit");
 	ADESTROY;
 	dest_army( ARMY_ID );
 	army_ptr = NULL;
@@ -1519,7 +1519,7 @@ move_parse(int type)
 	errormsg("The bridge in that sector is not functional");
 	break;
       case MV_ONEWAY:
-	sprintf(string, "Hostile troops block movement except into [%d,%d]",
+	SPRINTF(string, "Hostile troops block movement except into [%d,%d]",
 		xloc_relative(xhome),
 		yloc_relative(yhome));
 	errormsg(string);

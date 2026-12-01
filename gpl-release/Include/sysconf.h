@@ -74,8 +74,33 @@
 #define FALLTHROUGH do {} while (0)
 #endif
 
+/* turn a numeric constant into a string, e.g. for scanf() widths */
+#define CQ_STR(x)	#x
+#define CQ_XSTR(x)	CQ_STR(x)
+
 /* mark a parameter that is intentionally not used */
 #define UNUSED(x) ((void) (x))
+
+/*
+ * Bounded string operations on character ARRAYS.
+ *
+ * STRCPY, STRCAT and SPRINTF take the destination size from sizeof(),
+ * and refuse to compile when the destination is a pointer (where
+ * sizeof() would silently give the size of the pointer).  Use
+ * cq_strlcpy(), cq_strlcat() or snprintf() with an explicit size for
+ * pointer destinations.  All of them always NUL terminate.
+ */
+#if defined(__GNUC__) || defined(__clang__)
+#define CQ_IS_ARRAY(a) \
+  (!__builtin_types_compatible_p(__typeof__(a), __typeof__(&(a)[0])))
+#define CQ_ARRAY_SIZE(a) (sizeof(a) + 0 * sizeof(struct { \
+  int destination_must_be_an_array: CQ_IS_ARRAY(a) ? 1 : -1; }))
+#else
+#define CQ_ARRAY_SIZE(a) sizeof(a)
+#endif
+#define STRCPY(d, s)	cq_strlcpy((d), (s), CQ_ARRAY_SIZE(d))
+#define STRCAT(d, s)	cq_strlcat((d), (s), CQ_ARRAY_SIZE(d))
+#define SPRINTF(d, ...)	snprintf((d), CQ_ARRAY_SIZE(d), __VA_ARGS__)
 
 /* Finally, the data customizations */
 

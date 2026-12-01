@@ -821,7 +821,7 @@ god_armyedit(int line, int choice, int armynum)
     value = get_number(FALSE);
     if (no_input == TRUE) break;
     if ((value < 0) || (value > ARMY_MAXEFF)) {
-      sprintf(string, "The efficiency must be between 0 and %d percent",
+      SPRINTF(string, "The efficiency must be between 0 and %d percent",
 	      ARMY_MAXEFF);
       errormsg(string);
     } else {
@@ -1161,7 +1161,7 @@ edit_info(int line, int choice)
 	    ARMY_LASTY = ARMY_YLOC = YREAL;
 	    AADJLOC;
 	    AADJOLOC;
-	    sprintf(string, "New %s Unit %d Created",
+	    SPRINTF(string, "New %s Unit %d Created",
 		    ainfo_list[ARMY_TYPE].name, ARMY_ID);
 	    errormsg(string);
 	    army_sort(FALSE);
@@ -1288,7 +1288,7 @@ edit_info(int line, int choice)
 	  NADJOLOC;
 	  NAVY_CREW = MAXCVNCREW;
 	  NADJCREW;
-	  sprintf(string, "New Naval Fleet %d Created", NAVY_ID);
+	  SPRINTF(string, "New Naval Fleet %d Created", NAVY_ID);
 	  errormsg(string);
 
 	  /* now adjust the page pointer if needed */
@@ -1412,7 +1412,7 @@ edit_info(int line, int choice)
 	  VADJOLOC;
 	  CVN_CREW = MAXNAVYCREW;
 	  VADJCREW;
-	  sprintf(string, "New Caravan %d Created", CVN_ID);
+	  SPRINTF(string, "New Caravan %d Created", CVN_ID);
 	  errormsg(string);
 
 	  /* now adjust the page pointer if needed */

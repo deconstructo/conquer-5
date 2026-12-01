@@ -887,8 +887,8 @@ int dstatus_number = (sizeof(dipname)/sizeof(char *));
 /* miscellaneous declarations */
 FILE *fexe, *fnews = NULL, *fm, *fupdate = NULL;
 DMODE_PTR dmode_list = NULL, dmode_tptr;
-char string[BIGLTH], nationname[BIGLTH], datadirname[BIGLTH];
-char defaultdir[FILELTH+1], loginname[NAMELTH+1], datadir[FILELTH+1];
+char string[BIGLTH], nationname[NAMELTH+1], datadirname[BIGLTH];
+char defaultdir[FILELTH+1], loginname[LOGINLTH+1], datadir[FILELTH+1];
 char prog_name[FILELTH+1], helpdir[FILELTH+1], progdir[FILELTH+1];
 long *visibility_data = NULL;
 short *sum_weights = NULL;

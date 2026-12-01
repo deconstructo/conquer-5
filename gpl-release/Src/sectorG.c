@@ -212,7 +212,7 @@ change_desg(void)
 	  if ((city_ptr = citybyloc(ntn_ptr, XREAL, YREAL)) != NULL) {
 	    /* copy the city */
 	    city_tptr = new_city();
-	    strcpy(CITYT_NAME, CITY_NAME);
+	    STRCPY(CITYT_NAME, CITY_NAME);
 	    CITYT_XLOC = CITY_XLOC;
 	    CITYT_YLOC = CITY_YLOC;
 	    CITYT_PEOPLE = CITY_PEOPLE;
@@ -501,16 +501,16 @@ change_desg(void)
 
       /* query the building */
       if (conq_expert == FALSE) {
-	strcpy(outbuf, "Cost:");
+	STRCPY(outbuf, "Cost:");
 	for (count = 0; count < MTRLS_NUMBER; count++) {
 	  if (cost_ptr->mtrls[count] > 0) {
-	    sprintf(string, " %.0f %s",
+	    SPRINTF(string, " %.0f %s",
 		    (double) cost_ptr->mtrls[count],
 		    mtrls_info[count].name);
-	    strcat(outbuf, string);
+	    STRCAT(outbuf, string);
 	  }
 	}
-	strcat(outbuf, "; Continue? ");
+	STRCAT(outbuf, "; Continue? ");
 	bottommsg(outbuf);
 	if (y_or_n() == FALSE) {
 	  free(cost_ptr);
@@ -759,9 +759,9 @@ construct(void)
     /* show show it */
     if (((MIN_START << count) == MIN_DEVASTATED) &&
 	(minor_desg(sct_ptr->designation, MIN_DEVASTATED))) {
-      strcpy(string, "Undevastate");
+      STRCPY(string, "Undevastate");
     } else {
-      strcpy(string, min_desg_selects[count]);
+      STRCPY(string, min_desg_selects[count]);
     }
 
     /* check positioning */
@@ -844,16 +844,16 @@ construct(void)
 
     /* query them */
     if (conq_expert == FALSE) {
-      strcpy(outbuf, "Cost:");
+      STRCPY(outbuf, "Cost:");
       for (count = 0; count < MTRLS_NUMBER; count++) {
 	if (cost_ptr->mtrls[count] > 0) {
-	  sprintf(string, " %.0f %s",
+	  SPRINTF(string, " %.0f %s",
 		  (double) cost_ptr->mtrls[count],
 		  mtrls_info[count].name);
-	  strcat(outbuf, string);
+	  STRCAT(outbuf, string);
 	}
       }
-      strcat(outbuf, "; Continue? ");
+      STRCAT(outbuf, "; Continue? ");
       bottommsg(outbuf);
       if (y_or_n() == FALSE) {
 	free(cost_ptr);
@@ -1009,14 +1009,14 @@ sect_info(void)
        (country == UNOWNED)) &&
       (SUM_WEIGHTS(XREAL, YREAL) == 0)) {
     if (minor_desg(s1_ptr->designation, MIN_DEVASTATED)) {
-      strcpy(string, "=NoSpt/Dvst=");
+      STRCPY(string, "=NoSpt/Dvst=");
     } else {
-      strcpy(string, "=No=Support=");
+      STRCPY(string, "=No=Support=");
     }
   } else if (minor_desg(s1_ptr->designation, MIN_DEVASTATED)) {
-    strcpy(string, "*Devastated*");
+    STRCPY(string, "*Devastated*");
   } else {
-    strcpy(string, "Construction");
+    STRCPY(string, "Construction");
   }
   mvaddstr(line++, col_val + width, string);
   standend();

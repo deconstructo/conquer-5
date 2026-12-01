@@ -104,7 +104,7 @@ dflt_disp_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* invalid */
-      sprintf(string, "%s [%d]: unknown position for highlight",
+      SPRINTF(string, "%s [%d]: unknown position for highlight",
 	      fstr, lnum);
       errormsg(string);
 
@@ -121,7 +121,7 @@ dflt_disp_setup(char *str, char *fstr, int lnum)
 
       /* valid or not? */
       if (hstyle == HI_MAXIMUM + 1) {
-	sprintf(string, "%s [%d]: unknown highlighting style option",
+	SPRINTF(string, "%s [%d]: unknown highlighting style option",
 		fstr, lnum);
 	errormsg(string);
       } else {
@@ -146,14 +146,14 @@ dflt_disp_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* invalid */
-      sprintf(string, "%s [%d]: unknown position for target",
+      SPRINTF(string, "%s [%d]: unknown position for target",
 	      fstr, lnum);
       errormsg(string);
 
     } else if (hl_targets(display_mode.highlight[fposit]) == FALSE) {
 
       /* no target highlighting */
-      sprintf(string, "%s [%d]: %s highlight doesn't need target",
+      SPRINTF(string, "%s [%d]: %s highlight doesn't need target",
 	      fstr, lnum, hex_list[fposit]);
       errormsg(string);
 
@@ -186,7 +186,7 @@ dflt_disp_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* bad setting */
-      sprintf(string, "%s [%d]: unknown focus position",
+      SPRINTF(string, "%s [%d]: unknown focus position",
 	      fstr, lnum);
       errormsg(string);
 
@@ -206,7 +206,7 @@ dflt_disp_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* invalid */
-      sprintf(string, "%s [%d]: unknown default-display option",
+      SPRINTF(string, "%s [%d]: unknown default-display option",
 	      fstr, lnum);
       errormsg(string);
 
@@ -223,7 +223,7 @@ dflt_disp_setup(char *str, char *fstr, int lnum)
 
       /* valid or not? */
       if (dstyle == DI_MAXIMUM + 1) {
-	sprintf(string, "%s [%d]: unknown display style option",
+	SPRINTF(string, "%s [%d]: unknown display style option",
 		  fstr, lnum);
 	errormsg(string);
       } else {
@@ -255,7 +255,7 @@ display_setup(char *str, char *fstr, int lnum)
   /* check it */
   if (*str == '\0') {
     /* just weren't nothing there */
-    sprintf(string, "%s [%d]: could not find display mode name",
+    SPRINTF(string, "%s [%d]: could not find display mode name",
 	    fstr, lnum);
     errormsg(string);
     return;
@@ -288,7 +288,7 @@ display_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* invalid */
-      sprintf(string, "%s [%d]: unknown position for highlight",
+      SPRINTF(string, "%s [%d]: unknown position for highlight",
 	      fstr, lnum);
       errormsg(string);
 
@@ -305,7 +305,7 @@ display_setup(char *str, char *fstr, int lnum)
 
       /* valid or not? */
       if (hstyle == HI_MAXIMUM + 1) {
-	sprintf(string, "%s [%d]: unknown highlighting style option",
+	SPRINTF(string, "%s [%d]: unknown highlighting style option",
 		fstr, lnum);
 	errormsg(string);
       } else {
@@ -330,14 +330,14 @@ display_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* invalid */
-      sprintf(string, "%s [%d]: unknown position for target",
+      SPRINTF(string, "%s [%d]: unknown position for target",
 	      fstr, lnum);
       errormsg(string);
 
     } else if (hl_targets(work_ptr->d.highlight[fposit]) == FALSE) {
 
       /* no target highlighting */
-      sprintf(string, "%s [%d]: %s highlight doesn't need target",
+      SPRINTF(string, "%s [%d]: %s highlight doesn't need target",
 	      fstr, lnum, hex_list[fposit]);
       errormsg(string);
 
@@ -370,7 +370,7 @@ display_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* bad setting */
-      sprintf(string, "%s [%d]: unknown focus position",
+      SPRINTF(string, "%s [%d]: unknown focus position",
 	      fstr, lnum);
       errormsg(string);
 
@@ -390,7 +390,7 @@ display_setup(char *str, char *fstr, int lnum)
     if (fposit == HXPOS_NUMBER) {
 
       /* invalid */
-      sprintf(string, "%s [%d]: unknown display-mode option",
+      SPRINTF(string, "%s [%d]: unknown display-mode option",
 	      fstr, lnum);
       errormsg(string);
 
@@ -407,7 +407,7 @@ display_setup(char *str, char *fstr, int lnum)
 
       /* valid or not? */
       if (dstyle == DI_MAXIMUM + 1) {
-	sprintf(string, "%s [%d]: unknown display style option",
+	SPRINTF(string, "%s [%d]: unknown display style option",
 		fstr, lnum);
 	errormsg(string);
       } else {
@@ -437,7 +437,7 @@ keysys_setup(int action, char *str, char *fstr, int lnum)
 
   /* check if we found a system name */
   if (len == 0) {
-    sprintf(string, "%s [%d]: could not find keypad type",
+    SPRINTF(string, "%s [%d]: could not find keypad type",
 	    fstr, lnum);
     errormsg(string);
   }
@@ -466,7 +466,7 @@ keysys_setup(int action, char *str, char *fstr, int lnum)
     curmap_keysys = &xfer_keysys;
     list_of_keys = &xfer_bindings;
   } else {
-    sprintf(string, "%s [%d]: unknown key map type encountered",
+    SPRINTF(string, "%s [%d]: unknown key map type encountered",
 	    fstr, lnum);
     errormsg(string);
     return;
@@ -476,7 +476,7 @@ keysys_setup(int action, char *str, char *fstr, int lnum)
   trim_str(str, FALSE);
   if (((start_ch = *str) != '"') &&
       (start_ch != '\'')) {
-    sprintf(string, "%s [%d]: could not find key binding",
+    SPRINTF(string, "%s [%d]: could not find key binding",
 	    fstr, lnum);
     errormsg(string);
     return;
@@ -494,7 +494,7 @@ keysys_setup(int action, char *str, char *fstr, int lnum)
 
   /* was it found? */
   if (*str == '\0') {
-    sprintf(string, "%s [%d]: could not find key binding",
+    SPRINTF(string, "%s [%d]: could not find key binding",
 	    fstr, lnum);
     errormsg(string);
     return;
@@ -517,7 +517,7 @@ keysys_setup(int action, char *str, char *fstr, int lnum)
     /* get the function */
     if ((func_ptr = func_match(str, curmap_keysys->parse_p,
 			       curmap_keysys->num_parse)) == NULL) {
-      sprintf(string, "%s [%d]: unknown %s function", fstr,
+      SPRINTF(string, "%s [%d]: unknown %s function", fstr,
 	      lnum, ksysname);
       errormsg(string);
       break;
@@ -547,7 +547,7 @@ check_spells(int spellnum, int xloc, int yloc)
   /* check it */
   if (spellnum > spell_number) {
     /* unknown spell? */
-    sprintf(string, "Error: Unknown spell #%d in [%d,%d]",
+    SPRINTF(string, "Error: Unknown spell #%d in [%d,%d]",
 	    spellnum, xloc, yloc);
     errormsg(string);
   }

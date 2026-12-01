@@ -13,7 +13,7 @@
 extern int check_lock(char *filename, int keeplock);
 
 /* GET_USERID -- Find the user name if possible */
-extern char * get_userid(char *outname);
+extern char * get_userid(char *outname, size_t len);
 
 /* KILL_LOCK -- Remove a previously set lock, by number */
 extern void kill_lock(int fid, char *fname);
@@ -93,16 +93,16 @@ extern int completion(char *s1, char *s2);
 extern void convert_kbind(char *str);
 
 /* FORM_STR -- Create a string of characters for later use */
-extern void form_str(char *out_str, char *in_str, int full);
+extern void form_str(char *out_str, size_t out_len, char *in_str, int full);
 
 /* LIST_MAGICS -- List any magic powers encountered into a string */
-extern int list_magics(char *out_str, int mcls, long powlist);
+extern int list_magics(char *out_str, size_t out_len, int mcls, long powlist);
 
 /* NON_CNTRL -- return the non-control value of a control character */
 extern int non_cntrl(int ch);
 
 /* NTN_REALNAME -- Find the proper name for a nation */
-extern int ntn_realname(char *outstr, int who);
+extern int ntn_realname(char *outstr, size_t len, int who);
 
 /* POPTOWORKERS -- Determine the number of workers based on population */
 extern long poptoworkers(long population);
@@ -113,7 +113,7 @@ extern int roman_base(int value);
 
 /* ROMAN_NUMBER -- This routine places a string containing the roman
                    numeral representation of a number.               */
-extern void roman_number(char *str, int value);
+extern void roman_number(char *str, size_t len, int value);
 
 /* TO_CNTRL -- return the control value of a non-control character */
 extern int to_cntrl(int ch);
@@ -265,6 +265,9 @@ extern int read_data(void);
 
 /* SYSERR_MSG -- Try to make use of perror if the system has it */
 extern void syserr_msg(char *estr);
+
+/* DATA_FILE_PATH -- Name of the data file of the current campaign */
+extern int data_file_path(char *buf, size_t len);
 
 /* WRITE_DATA -- Routine to store the user information in a data file */
 extern void write_data(void);
@@ -465,6 +468,65 @@ extern int move_cost(int x, int y, int type);
 
 /* SET_MOVEPOTENTIAL -- Set the movement potential for a unit */
 extern void set_movepotential(int type);
+
+/* secureX.c: privilege handling, bounded strings and process control */
+
+/* CQ_CRYPT -- hash a password into the PASSLTH form stored in the data */
+extern void cq_crypt(char *out, const char *pw);
+
+/* CQ_EXEC_USER -- in a child process: run a program as the player */
+extern void cq_exec_user(char *const argv[]);
+
+/* CQ_GETPASS -- read a password from the terminal; never NULL */
+extern char * cq_getpass(void);
+
+/* CQ_NAME_OK -- TRUE if a name may safely be used in a file name */
+extern int cq_name_ok(const char *name, int maxlen);
+
+/* CQ_PCLOSE -- close a cq_popen_*() stream; 0 only if all succeeded */
+extern int cq_pclose(FILE *fp);
+
+/* CQ_POPEN_READ -- start a filter reading infile; return its output */
+extern FILE * cq_popen_read(char *const argv[], const char *infile);
+
+/* CQ_POPEN_WRITE -- start a filter writing to outfile; return its input */
+extern FILE * cq_popen_write(char *const argv[], const char *outfile);
+
+/* CQ_READ_WORD -- bounded replacement for scanf("%s", buf) */
+extern int cq_read_word(char *buf, size_t len);
+
+/* CQ_REMOVE_FILES -- remove files matching prefix*suffix in "." */
+extern int cq_remove_files(const char *prefix, const char *suffix);
+
+/* CQ_RUN -- run a program without a shell and wait for it */
+extern int cq_run(char *const argv[]);
+
+/* CQ_WAITPID -- wait for a child; return its exit status, or -1 */
+extern int cq_waitpid(pid_t pid);
+
+/* CQ_STRLCAT -- bounded string concatenation; always terminates */
+extern size_t cq_strlcat(char *dst, const char *src, size_t size);
+
+/* CQ_STRLCPY -- bounded string copy; always terminates */
+extern size_t cq_strlcpy(char *dst, const char *src, size_t size);
+
+/* PRIV_DROP -- permanently become the invoking user */
+extern void priv_drop(void);
+
+/* PRIV_GAME -- return to the game identity after priv_user() */
+extern void priv_game(void);
+
+/* PRIV_INIT -- record identities and sanitize the environment */
+extern void priv_init(void);
+
+/* PRIV_IS_SETID -- TRUE if running with privileges from set[ug]id */
+extern int priv_is_setid(void);
+
+/* PRIV_TRUSTED -- TRUE if the invoking user may redirect the program */
+extern int priv_trusted(void);
+
+/* PRIV_USER -- temporarily act as the invoking user */
+extern void priv_user(void);
 
 /* sectorX.c: Routines concerning sector adjustment and reading are in this file */
 

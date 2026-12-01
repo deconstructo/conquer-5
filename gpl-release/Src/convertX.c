@@ -29,15 +29,26 @@
 
 /* FORM_STR -- Create a string of characters for later use */
 void
-form_str(char *out_str, char *in_str, int full)
+form_str(char *out_str, size_t out_len, char *in_str, int full)
 {
-  int o_cnt = 1, i_cnt, ch;
+  size_t o_cnt = 1;
+  int i_cnt, ch;
+
+  /* need room for at least the quoting and the terminator */
+  if (out_len < 8) {
+    if (out_len > 0) out_str[0] = '\0';
+    return;
+  }
 
   /* traverse the input string */
   for (i_cnt = 0; in_str[i_cnt] != '\0'; i_cnt++) {
 
+    /* each character produces at most 5 output characters,
+       and 2 more are needed to close the string */
+    if (o_cnt + 7 >= out_len) break;
+
     /* build it properly */
-    ch = in_str[i_cnt];
+    ch = (unsigned char) in_str[i_cnt];
     if (!isprint(ch)) {
       out_str[o_cnt++] = '^';
       out_str[o_cnt++] = non_cntrl(ch);
@@ -59,7 +70,7 @@ form_str(char *out_str, char *in_str, int full)
 
   /* form the border of the string */
   if (i_cnt == 0) {
-    strcpy(out_str, "'^@'");
+    cq_strlcpy(out_str, "'^@'", out_len);
   } else if (i_cnt == 1) {
     out_str[0] = '\'';
     out_str[o_cnt++] = '\'';
@@ -73,12 +84,13 @@ form_str(char *out_str, char *in_str, int full)
 
 /* LIST_MAGICS -- List any magic powers encountered into a string */
 int
-list_magics(char *out_str, int mcls, long powlist)
+list_magics(char *out_str, size_t out_len, int mcls, long powlist)
 {
   int i, num = 0;
 
   /* check input */
   if ((out_str == NULL) ||
+      (out_len == 0) ||
       (mcls < 0) ||
       (mcls >= MAG_NUMBER)) {
     return(num);
@@ -95,9 +107,9 @@ list_magics(char *out_str, int mcls, long powlist)
     if ((1L << i) & powlist) {
       num++;
       if (num > 1) {
-	strcat(out_str, ", ");
+	cq_strlcat(out_str, ", ", out_len);
       }
-      strcat(out_str, mclass_list[mcls].pow_list[i].name);
+      cq_strlcat(out_str, mclass_list[mcls].pow_list[i].name, out_len);
     }
   }
 
@@ -155,22 +167,25 @@ roman_base(int value)
 /* ROMAN_NUMBER -- This routine places a string containing the roman
                    numeral representation of a number.               */
 void
-roman_number(char *str, int value)
+roman_number(char *str, size_t len, int value)
 {
-  int neg = FALSE, count = 0, base;
+  int neg = FALSE, base;
+  size_t count = 0;
   long bval;
 
+  if (len == 0) return;
   if (value == 0) {
-    strcpy(str, "0");
+    cq_strlcpy(str, "0", len);
     return;
   }
 
   if (value < 0) {
     neg = TRUE;
-    value = -value;
+    value = (value == INT_MIN) ? INT_MAX : -value;
   }
 
-  while (value > 0) {
+  /* leave room for two numerals and the terminator */
+  while ((value > 0) && (count + 3 <= len)) {
 
     /* obtain the nearest base */
     base = roman_base( value );
@@ -191,7 +206,7 @@ roman_number(char *str, int value)
   str[count] = '\0';
   if (neg == TRUE) {
     /* why not? */
-    strcat( str, " BC");
+    cq_strlcat(str, " BC", len);
   }
 
 }
@@ -332,28 +347,28 @@ completion(char *s1, char *s2)
 
 /* NTN_REALNAME -- Find the proper name for a nation */
 int
-ntn_realname(char *outstr, int who)
+ntn_realname(char *outstr, size_t len, int who)
 {
   switch (who) {
   case NEWSPAPER:
     /* sending to the newspaper */
-    strcpy(outstr, newsfile);
+    cq_strlcpy(outstr, newsfile, len);
     break;
   case UNOWNED:
     /* sending to the almighty one */
-    strcpy(outstr, "god");
+    cq_strlcpy(outstr, "god", len);
     break;
   default:
     /* a normal nation... */
     if (!is_update && (country == who)) {
-      strcpy(outstr, nationname);
-    } else if ((who < 0) || (who > ABSMAXNTN) ||
+      cq_strlcpy(outstr, nationname, len);
+    } else if ((who < 0) || (who >= ABSMAXNTN) ||
 	       (ntn_tptr = world.np[who]) == NULL) {
-      strcpy(outstr, "bad-name");
+      cq_strlcpy(outstr, "bad-name", len);
       errormsg("Error in ntn_realname(): Unknown nation asked for");
       return(TRUE);
     } else {
-      strcpy(outstr, ntn_tptr->name);
+      cq_strlcpy(outstr, ntn_tptr->name, len);
     }
     break;
   }

@@ -184,8 +184,8 @@ zeroworld(void)
 static void
 bld_defaults(void)
 {
-  strcpy(world.demigod, LOGIN);
-  strcpy(world.addpwd, world.passwd);
+  STRCPY(world.demigod, LOGIN);
+  STRCPY(world.addpwd, world.passwd);
   START_TURN = 1;
   TURN = 1;
   world.mapx = DFLT_XSIZE - 1;
@@ -261,9 +261,9 @@ bld_item(int x, int y, int itemnum)
   case BLD_DEMIGOD:
     /* show the demi-god entry */
     if (strcmp(LOGIN, world.demigod) == 0) {
-      strcpy(info_str, "[none]");
+      STRCPY(info_str, "[none]");
     } else {
-      strcpy(info_str, world.demigod);
+      STRCPY(info_str, world.demigod);
     }
     break;
   case BLD_PASSWD:
@@ -275,227 +275,227 @@ bld_item(int x, int y, int itemnum)
     /* now show the true and false strings */
 #ifdef SECURITY
     if (world.demilimit == TRUE) {
-      strcpy(info_str, "True");
+      STRCPY(info_str, "True");
     } else if (world.demilimit == FALSE) {
-      strcpy(info_str, "False");
+      STRCPY(info_str, "False");
     } else {
-      strcpy(info_str, "ERROR");
+      STRCPY(info_str, "ERROR");
     }
 #else
-    strcpy(info_str, "UNIMP");
+    STRCPY(info_str, "UNIMP");
 #endif /* SECURITY */
     break;
   case BLD_DEMIBUILD:
     /* now show the true and false strings */
     if (world.demibuild == TRUE) {
-      strcpy(info_str, "True");
+      STRCPY(info_str, "True");
     } else if (world.demibuild == FALSE) {
-      strcpy(info_str, "False");
+      STRCPY(info_str, "False");
     } else {
-      strcpy(info_str, "ERROR");
+      STRCPY(info_str, "ERROR");
     }
     break;
   case BLD_MAPTYPE:
     /* determine the maptype */
     if (world.hexmap) {
-      strcpy(info_str, "HexMap");
+      STRCPY(info_str, "HexMap");
     } else {
-      strcpy(info_str, "RectMap");
+      STRCPY(info_str, "RectMap");
     }
     break;
   case BLD_RELATIVE:
     /* now show the true and false strings */
     if (world.relative_map == TRUE) {
-      strcpy(info_str, "True");
+      STRCPY(info_str, "True");
     } else if (world.relative_map == FALSE) {
-      strcpy(info_str, "False");
+      STRCPY(info_str, "False");
     } else {
-      strcpy(info_str, "ERROR");
+      STRCPY(info_str, "ERROR");
     }
     break;
   case BLD_VRFYLOGIN:
     /* now show the true and false strings */
     if (world.verify_login == TRUE) {
-      strcpy(info_str, "True");
+      STRCPY(info_str, "True");
     } else if (world.verify_login == FALSE) {
-      strcpy(info_str, "False");
+      STRCPY(info_str, "False");
     } else {
-      strcpy(info_str, "ERROR");
+      STRCPY(info_str, "ERROR");
     }
     break;
   case BLD_HIDESCORES:
     /* now show the true and false strings */
     if (world.hide_scores == TRUE) {
-      strcpy(info_str, "True");
+      STRCPY(info_str, "True");
     } else if (world.hide_scores == FALSE) {
-      strcpy(info_str, "False");
+      STRCPY(info_str, "False");
     } else {
-      strcpy(info_str, "ERROR");
+      STRCPY(info_str, "ERROR");
     }
     break;
   case BLD_HIDELOGIN:
     /* now show the true and false strings */
     if (world.hide_login == TRUE) {
-      strcpy(info_str, "True");
+      STRCPY(info_str, "True");
     } else if (world.hide_login == FALSE) {
-      strcpy(info_str, "False");
+      STRCPY(info_str, "False");
     } else {
-      strcpy(info_str, "ERROR");
+      STRCPY(info_str, "ERROR");
     }
     break;
   case BLD_XSIZE:
-    sprintf(info_str, "%d", MAPX);
+    SPRINTF(info_str, "%d", MAPX);
     break;
   case BLD_YSIZE:
-    sprintf(info_str, "%d", MAPY);
+    SPRINTF(info_str, "%d", MAPY);
     break;
   case BLD_POINTS:
-    sprintf(info_str, "%d", MAXPTS);
+    SPRINTF(info_str, "%d", MAXPTS);
     break;
   case BLD_BUILDDIST:
-    sprintf(info_str, "%d", BUILDDIST);
+    SPRINTF(info_str, "%d", BUILDDIST);
     break;
   case BLD_EXPOSURE:
-    sprintf(info_str, "%d.%d", EXPOSURE / 10, EXPOSURE % 10);
+    SPRINTF(info_str, "%d.%d", EXPOSURE / 10, EXPOSURE % 10);
     break;
   case BLD_GROWTH:
-    sprintf(info_str, "%d.%d", GROWTH / 10, GROWTH % 10);
+    SPRINTF(info_str, "%d.%d", GROWTH / 10, GROWTH % 10);
     break;
   case BLD_LATESTART:
     if (world.latestart) {
-      sprintf(info_str, "%d", world.latestart);
+      SPRINTF(info_str, "%d", world.latestart);
     } else {
-      strcpy(info_str, "Off");
+      STRCPY(info_str, "Off");
     }
     break;
   case BLD_FLEETCBVAL:
-    sprintf(info_str, "%+d", FLEET_CBVAL);
+    SPRINTF(info_str, "%+d", FLEET_CBVAL);
     break;
   case BLD_WAGONCBVAL:
-    sprintf(info_str, "%+d", WAGON_CBVAL);
+    SPRINTF(info_str, "%+d", WAGON_CBVAL);
     break;
   case BLD_DICE:
-    sprintf(info_str, "%d", NUMDICE);
+    SPRINTF(info_str, "%d", NUMDICE);
     break;
   case BLD_AVGDAM:
-    sprintf(info_str, "%d%%", AVG_DAMAGE);
+    SPRINTF(info_str, "%d%%", AVG_DAMAGE);
     break;
   case BLD_DAMLIM:
-    sprintf(info_str, "%d%%", DAMAGE_LIMIT);
+    SPRINTF(info_str, "%d%%", DAMAGE_LIMIT);
     break;
   case BLD_OVERMATCH:
-    sprintf(info_str, "%d%%", OVERMATCH_ADJ);
+    SPRINTF(info_str, "%d%%", OVERMATCH_ADJ);
     break;
   case BLD_PMINDAM:
-    sprintf(info_str, "%d%%", PMINDAMAGE);
+    SPRINTF(info_str, "%d%%", PMINDAMAGE);
     break;
   case BLD_YEAR:
-    sprintf(info_str, "%d", YEAR(TURN));
+    SPRINTF(info_str, "%d", YEAR(TURN));
     break;
   case BLD_MONTH:
-    sprintf(info_str, "%s", PMONTH(TURN));
+    SPRINTF(info_str, "%s", PMONTH(TURN));
     break;
   case BLD_PWATER:
-    sprintf(info_str, "%d%%", PWATER);
+    SPRINTF(info_str, "%d%%", PWATER);
     break;
   case BLD_PMOUNT:
-    sprintf(info_str, "%d%%", PMOUNT);
+    SPRINTF(info_str, "%d%%", PMOUNT);
     break;
   case BLD_LRANGE:
-    sprintf(info_str, "%d", world.land_range);
+    SPRINTF(info_str, "%d", world.land_range);
     break;
   case BLD_PREJLAND:
-    sprintf(info_str, "%d%%", world.preject_land);
+    SPRINTF(info_str, "%d%%", world.preject_land);
     break;
   case BLD_PTRADE:
-    sprintf(info_str, "%d%%", PTRADE);
+    SPRINTF(info_str, "%d%%", PTRADE);
     break;
   case BLD_PTGMETAL:
-    sprintf(info_str, "%d%%", PTGMETAL);
+    SPRINTF(info_str, "%d%%", PTGMETAL);
     break;
   case BLD_PTGJEWEL:
-    sprintf(info_str, "%d%%", PTGJEWEL);
+    SPRINTF(info_str, "%d%%", PTGJEWEL);
     break;
   case BLD_PTGSPELL:
-    sprintf(info_str, "%d%%", PTGSPELL);
+    SPRINTF(info_str, "%d%%", PTGSPELL);
     break;
   case BLD_NPCS:
-    sprintf(info_str, "%d", world.npcs);
+    SPRINTF(info_str, "%d", world.npcs);
     break;
   case BLD_PREVOLT:
-    sprintf(info_str, "%d%%", PREVOLT);
+    SPRINTF(info_str, "%d%%", PREVOLT);
     break;
   case BLD_PMONSTER:
-    sprintf(info_str, "%d%%", PMONSTER);
+    SPRINTF(info_str, "%d%%", PMONSTER);
     break;
   case BLD_LIZARD:
-    sprintf(info_str, "%d", world.lizards);
+    SPRINTF(info_str, "%d", world.lizards);
     break;
   case BLD_SAVAGE:
-    sprintf(info_str, "%d", world.savages);
+    SPRINTF(info_str, "%d", world.savages);
     break;
   case BLD_NOMAD:
-    sprintf(info_str, "%d", world.nomads);
+    SPRINTF(info_str, "%d", world.nomads);
     break;
   case BLD_PIRATE:
-    sprintf(info_str, "%d", world.pirates);
+    SPRINTF(info_str, "%d", world.pirates);
     break;
   case BLD_PSCOUT:
-    sprintf(info_str, "%d%%", PSCOUT);
+    SPRINTF(info_str, "%d%%", PSCOUT);
     break;
   case BLD_NUMRANDOM:
-    sprintf(info_str, "%d", NUMRANDOM);
+    SPRINTF(info_str, "%d", NUMRANDOM);
     break;
   case BLD_NUMWEATHER:
-    sprintf(info_str, "%d", NUMWEATHER);
+    SPRINTF(info_str, "%d", NUMWEATHER);
     break;
   case BLD_MERCMEN:
-    sprintf(info_str, "%ld", MERCMEN);
+    SPRINTF(info_str, "%ld", MERCMEN);
     break;
   case BLD_MERCATT:
-    sprintf(info_str, "%+d", MERCATT);
+    SPRINTF(info_str, "%+d", MERCATT);
     break;
   case BLD_MERCDEF:
-    sprintf(info_str, "%+d", MERCDEF);
+    SPRINTF(info_str, "%+d", MERCDEF);
     break;
   case BLD_PMERCVAL:
-    sprintf(info_str, "%d%%", PMERCVAL);
+    SPRINTF(info_str, "%d%%", PMERCVAL);
     break;
   case BLD_PMERCMONST:
-    sprintf(info_str, "%d%%", PMERCMONST);
+    SPRINTF(info_str, "%d%%", PMERCMONST);
     break;
   case BLD_MAXDIPADJ:
-    sprintf(info_str, "%d", MAXDIPADJ);
+    SPRINTF(info_str, "%d", MAXDIPADJ);
     break;
   case BLD_BRIBE:
-    sprintf(info_str, "%ld", BRIBELEVEL);
+    SPRINTF(info_str, "%ld", BRIBELEVEL);
     break;
   case BLD_MAXSUPPLIES:
     if (MAXSUPPLIES == 0) {
-      strcpy(info_str, "disabled");
+      STRCPY(info_str, "disabled");
     } else {
-      sprintf(info_str, "%d", MAXSUPPLIES);
+      SPRINTF(info_str, "%d", MAXSUPPLIES);
     }
     break;
   case BLD_NVSPLYDIST:
     if (NVSPLYDIST == NTN_DISTIND) {
-      strcpy(info_str, "ntn comm");
+      STRCPY(info_str, "ntn comm");
     } else {
-      sprintf(info_str, "%d", NVSPLYDIST);
+      SPRINTF(info_str, "%d", NVSPLYDIST);
     }
     break;
   case BLD_CITYDIST:
     if (CITYXFDIST == NTN_DISTIND) {
-      strcpy(info_str, "ntn comm");
+      STRCPY(info_str, "ntn comm");
     } else {
-      sprintf(info_str, "%d", CITYXFDIST);
+      SPRINTF(info_str, "%d", CITYXFDIST);
     }
     break;
   case BLD_SMOOTH:
-    sprintf(info_str, "%d", world.smoothings);
+    SPRINTF(info_str, "%d", world.smoothings);
     break;
   default:
-    strcpy(info_str, "?huh?");
+    STRCPY(info_str, "?huh?");
     break;
   }
 
@@ -609,15 +609,15 @@ bld_change(int itemnum)
   case BLD_DEMIGOD:
     /* find a user name */
     if (get_string(string, STR_NORM, NAMELTH) > 0) {
-      if (strcmp(string, "[none]") == 0) strcpy(string, LOGIN);
+      if (strcmp(string, "[none]") == 0) STRCPY(string, LOGIN);
 
       /* verify that it is an actual user */
       if (user_exists(string) == TRUE) {
-	strcpy(world.demigod, string);
+	STRCPY(world.demigod, string);
 	if (strcmp(string, LOGIN) == 0) {
 	  bottommsg("There will be no demi-god for this world");
 	} else {
-	  sprintf(string, "The demi-god %s may rule in this world",
+	  SPRINTF(string, "The demi-god %s may rule in this world",
 		  world.demigod);
 	  bottommsg(string);
 	}
@@ -697,12 +697,7 @@ bld_change(int itemnum)
     if (strcmp(loginname, LOGIN) != 0) {
       bottommsg("PLEASE ENTER THE CURRENT ==>GOD<== PASSWORD: ");
       value = get_pass(passwd);
-#ifdef CRYPT
-      strncpy(string, crypt(passwd, SALT), PASSLTH);
-#else
-      strncpy(string, passwd, PASSLTH);
-#endif /* CRYPT */
-      string[PASSLTH] = '\0';
+      cq_crypt(string, passwd);
       if (strcmp(world.passwd, string) != 0) {
 	errormsg("Sorry, the password will remain unchanged");
 	break;
@@ -739,23 +734,11 @@ bld_change(int itemnum)
     }
 
     /* now store it */
-#ifdef CRYPT
     if (itemnum == BLD_ADDPWD) {
-      strncpy(world.addpwd, crypt(passwd, SALT), PASSLTH);
-      world.addpwd[PASSLTH] = '\0';
+      cq_crypt(world.addpwd, passwd);
     } else {
-      strncpy(world.passwd, crypt(passwd, SALT), PASSLTH);
-      world.passwd[PASSLTH] = '\0';
+      cq_crypt(world.passwd, passwd);
     }
-#else
-    if (itemnum == BLD_ADDPWD) {
-      strncpy(world.addpwd, passwd, PASSLTH);
-      world.addpwd[PASSLTH] = '\0';
-    } else {
-      strncpy(world.passwd, passwd, PASSLTH);
-      world.passwd[PASSLTH] = '\0';
-    }
-#endif /* CRYPT */
     if (itemnum == BLD_ADDPWD) {
       bottommsg("Password Recorded... Remember it to add a new nation.");
     } else {
@@ -1158,7 +1141,7 @@ bld_change(int itemnum)
 static void
 bld_title(char *desc_str, char *title_str)
 {
-  sprintf(string, "Datadir: %s", datadirname);
+  SPRINTF(string, "Datadir: %.400s", datadirname);
   errorbar(desc_str, string);
   standout();
   mvaddstr(0, (COLS - strlen(title_str)) / 2, title_str);
@@ -1234,12 +1217,7 @@ makeworld(int rflag)
   }
 
   /* now store it */
-#ifdef CRYPT
-  strncpy(world.passwd, crypt(passwd, SALT), PASSLTH);
-#else
-  strncpy(world.passwd, passwd, PASSLTH);
-#endif /* CRYPT */
-  world.passwd[PASSLTH] = '\0';
+  cq_crypt(world.passwd, passwd);
   errormsg("Password Recorded... Remember it to access God mode");
 
   /* set the default values for the world */
@@ -1258,12 +1236,12 @@ makeworld(int rflag)
   }
 
   /* open the news file */
-  sprintf(tnews_fname, "tmp%s.%03d", newsfile, 0);
+  SPRINTF(tnews_fname, "tmp%s.%03d", newsfile, 0);
   if( (fnews = fopen(tnews_fname, "w")) != NULL ) {
     fprintf(fnews, "1\tGLOBAL HEADLINE NEWS -- The Epoch\n");
     fprintf(fnews, "5\tPERSONAL LISTINGS -- The Epoch\n");
   } else {
-    sprintf(string, "error opening news file <%s>\n", string);
+    SPRINTF(string, "error opening news file <%s>", tnews_fname);
     errormsg(string);
     return;
   }
@@ -1282,24 +1260,18 @@ makeworld(int rflag)
   unum_defaults();
   write_data();
 
-  /* remove all of the prior data files */
-#ifndef VMS
-  sprintf(string, "%s *%s *%s *%s %s* %s 2> /dev/null", REMOVE_NAME,
-	  exetag, msgtag, isontag, newsfile, timefile);
-#else
-  sprintf (string, "%s *.%s;*, *.%s;*, *.%s;*, %s.*;*, %s*.;*/nolog",
-	   REMOVE_NAME, exetag, msgtag, isontag, newsfile, timefile);
-#endif /* VMS */
-#ifdef DEBUG
-  fprintf(stderr, "%s\n", string);
-#endif /* DEBUG */
-  system(string);
+  /* remove all of the prior data files (no shell involved) */
+  (void) cq_remove_files("", exetag);
+  (void) cq_remove_files("", msgtag);
+  (void) cq_remove_files("", isontag);
+  (void) cq_remove_files(newsfile, "");
+  (void) unlink(timefile);
 
   /* finish off news file */
   fclose(fnews);
 
   /* now relocate it */
-  sprintf(string, "%s.%03d", newsfile, 0);
+  SPRINTF(string, "%s.%03d", newsfile, 0);
   if (move_file(tnews_fname, string) == -1) {
     fprintf(stderr, "warning:  could not rename the starting news file");
   } else {

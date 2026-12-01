@@ -68,155 +68,130 @@ win_size_change(void)
 }
 
 #ifdef ALLOW_EDIT_FORK
-/* COPY_FILE -- function to copy from the first into the second */
-static void
-copy_file(char *from_file, char *to_file)
+/* largest file accepted back from the editor */
+#define EDIT_MAXSIZE	(256L * 1024L)
+
+/* COPY_FD -- copy at most limit bytes between descriptors; 0 on success */
+static int
+copy_fd(int from_fd, int to_fd, long limit)
 {
-  FILE *fp1, *fp2;
-  int ch;
+  char buf[4096];
+  ssize_t got, put, off;
+  long total = 0;
 
-  /* open the source file */
-  if ((fp1 = fopen(from_file, "r")) == NULL) {
-    sprintf(string, "Unable to open file <%s> for reading.",
-	    from_file);
-    errormsg(string);
-    return;
+  while ((got = read(from_fd, buf, sizeof(buf))) != 0) {
+    if (got < 0) {
+      if (errno == EINTR) continue;
+      return(-1);
+    }
+    if ((total += got) > limit) {
+      return(-1);
+    }
+    for (off = 0; off < got; off += put) {
+      if ((put = write(to_fd, buf + off, (size_t) (got - off))) < 0) {
+	if (errno == EINTR) {
+	  put = 0;
+	  continue;
+	}
+	return(-1);
+      }
+    }
   }
-
-  /* open the target file */
-  if ((fp2 = fopen(to_file, "w")) == NULL) {
-    sprintf(string, "Unable to open file <%s> for writing.",
-	    to_file);
-    errormsg(string);
-    return;
-  }
-
-  /* perform the copy */
-  while (!feof(fp1) &&
-	 ((ch = getc(fp1)) != EOF)) {
-    putc(ch, fp2);
-  }
-
-  /* close up */
-  fclose(fp1);
-  fclose(fp2);
+  return(0);
 }
 #endif /* ALLOW_EDIT_FORK */
 
-/* FORK_EDIT_ON_FILE -- execute an edit on a file copy, then copy in */
+/* FORK_EDIT_ON_FILE -- execute an edit on a file copy, then copy in
+ *
+ * The editor is the player's choice ($EDITOR), so it must never run
+ * with the game's privileges or see the game's open files:
+ *   - the scratch copy is made with mkstemp() as the player;
+ *   - the editor runs after a permanent privilege drop, with every
+ *     inherited descriptor closed;
+ *   - the result is read back as the player (so it cannot be swapped
+ *     for a link to a game file), with a size limit.
+ */
 void
 fork_edit_on_file(char *fname, char *pstr)
 {
-  /*ARGSUSED*/
 #ifdef ALLOW_EDIT_FORK
-  int proc_id, wproc_id;
-  char edit_prog[FILELTH], tmp_file_targ[FILELTH];
-#ifdef SWITCHID
-#ifdef SYSV4
-  uid_t uid, euid;
-#else
-  int uid, euid;
-#endif /* SYSV4 */
+  pid_t proc_id;
+  char tmp_file_targ[FILELTH];
+  char *edit_argv[3];
+  const char *editor;
+  int tmp_fd, game_fd;
 
-  uid = getuid();
-  euid = geteuid();
-#endif /* SWITCHID */
+  /* create a private scratch file belonging to the player */
+  if ((size_t) SPRINTF(tmp_file_targ, "%s/conqXXXXXX", TMP_DIR) >=
+      sizeof(tmp_file_targ)) {
+    errormsg("Unable to name a temporary file for editing");
+    return;
+  }
+  priv_user();
+  tmp_fd = mkstemp(tmp_file_targ);
+  priv_game();
+  if (tmp_fd < 0) {
+    errormsg("Unable to create a temporary file for editing");
+    return;
+  }
 
-  /* build the name of the temporary file */
-  sprintf(tmp_file_targ, TMP_FILE_FMT, fname, getpid());
+  /* make a copy of the original */
+  if ((game_fd = open(fname, O_RDONLY | O_NOFOLLOW)) >= 0) {
+    if (copy_fd(game_fd, tmp_fd, EDIT_MAXSIZE) != 0) {
+      errormsg("Unable to copy the file for editing");
+    }
+    (void) close(game_fd);
+  }
+  (void) close(tmp_fd);
 
   /* spawn the editor */
+  fflush(NULL);
   switch (proc_id = fork()) {
   case -1:
     errormsg("Unable to create an additional process for editing");
     break;
   case 0:
-    /* attempt to get rid of any old file */
-    (void) unlink(tmp_file_targ);
-
-#ifndef VMS
-    /* make sure file is editable by player */
-    (void) umask(FULLWRITE_UMASK);
-#endif /* VMS */
-
-    /* make a copy of the original */
-    if (exists(fname) == 0) {
-      /* begin by copying the file over */
-      copy_file(fname, tmp_file_targ);
-    }
-
-    /* now switch uids */
-#ifdef SWITCHID
-    if (euid != uid) {
-#ifdef SETREUID
-      setreuid(euid, uid);
-#else /* SETREUID */
-      setuid(euid);
-#endif /* SETREUID */
-    }
-#endif /* SWITCHID */
-
-    /* generate the name of the editor process */
-    if (getenv(ENV_EDITOR)) {
-      strcpy(edit_prog, getenv(ENV_EDITOR));
-    } else {
-      strcpy(edit_prog, DEFAULT_EDITOR);
-    }
-
-    /* now totally become the original person */
-#ifdef SWITCHID
-    if (euid != uid) {
-#ifdef SETREUID
-      setreuid(uid, uid);
-#endif /* SETREUID */
-    }
-#endif /* SWITCHID */
-
-    /* change the default directory */
-    if (chdir(TMP_DIR)) {
-      errormsg("Unable to access temporary directory");
-      exit(FAIL);
-    }
-
     /* final message */
     if (pstr != NULL) errormsg(pstr);
 
-    /* for security purposes close up possible open files */
-    if (fexe != NULL) {
-      fclose(fexe);
+    /* generate the name of the editor process */
+    if (((editor = getenv(ENV_EDITOR)) == NULL) || (editor[0] == '\0')) {
+      editor = DEFAULT_EDITOR;
+    }
+    edit_argv[0] = (char *) editor;
+    edit_argv[1] = tmp_file_targ;
+    edit_argv[2] = NULL;
+
+    /* change the default directory */
+    if (chdir(TMP_DIR) != 0) {
+      _exit(FAIL);
     }
 
-    /* spawn the new editor process */
-#ifdef SEARCH_PATHENV
-    if (execlp(edit_prog, edit_prog, tmp_file_targ, (char *)0) == -1) {
-      errormsg("Unable to start the editor process");
-      exit(FAIL);
-    }
-#else
-    if (execl(edit_prog, edit_prog, tmp_file_targ, (char *)0) == -1) {
-      errormsg("Unable to start the editor process");
-      exit(FAIL);
-    }
-#endif /* SEARCH_PATHENV */
-    exit(SUCCESS);
+    /* become the player for good and run the editor */
+    cq_exec_user(edit_argv);
     break;
   default:
     /* this is the parent of a bouncing baby process */
-    do {
-      sleep(1);
-      wproc_id = wait(0);
-    } while ((wproc_id != proc_id) &&
-	     (wproc_id != -1));
+    (void) cq_waitpid(proc_id);
 
-    /* gather up the file, if it exists */
-    if (exists(tmp_file_targ) == 0) {
-
-      /* relocate it back into the current directory */
-      copy_file(tmp_file_targ, fname);
-
-      /* attempt to get rid of the old file */
-      (void) unlink(tmp_file_targ);
+    /* gather up the file, reading it as the player */
+    priv_user();
+    tmp_fd = open(tmp_file_targ, O_RDONLY | O_NOFOLLOW);
+    priv_game();
+    if (tmp_fd >= 0) {
+      game_fd = open(fname, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0666);
+      if ((game_fd < 0) ||
+	  (copy_fd(tmp_fd, game_fd, EDIT_MAXSIZE) != 0)) {
+	errormsg("Unable to store the edited file");
+      }
+      if (game_fd >= 0) (void) close(game_fd);
+      (void) close(tmp_fd);
     }
+
+    /* attempt to get rid of the scratch file */
+    priv_user();
+    (void) unlink(tmp_file_targ);
+    priv_game();
 
     /* be sure that raw mode is properly enabled, if needed */
     if (in_curses) {
@@ -226,8 +201,10 @@ fork_edit_on_file(char *fname, char *pstr)
     break;
   }
 #else
+  UNUSED(fname);
+  UNUSED(pstr);
   errormsg("This function is unavailable within this version of conquer");
-#endif /* ALLOW_EDIT_FORK */  
+#endif /* ALLOW_EDIT_FORK */
 }
 
 /* DO_REDRAW -- Alternative method of refreshing the screen */
@@ -264,6 +241,10 @@ next_char(void)
       c = EXT_IGN;
     }
 #endif /* KEY_RESIZE */
+    /* the rest of conquer (and <ctype.h>) only expects byte values */
+    if (c > 0xff) {
+      c = EXT_IGN;
+    }
     return(c);
   } else {
     /* input from the stack */
@@ -509,7 +490,7 @@ show_str(char *str, int full)
   char str_data[LINELTH];
 
   /* show all of the characters in the string */
-  form_str(str_data, str, full);
+  form_str(str_data, sizeof(str_data), str, full);
   addstr(str_data);
 }
 
@@ -705,18 +686,18 @@ test_complete(char *s1, char *s2, char *bstr, char *cstr)
 
     /* is the first completion? */
     if (bstr[0] == '\0') {
-      (void) strcpy(bstr, s2);
-      (void) strcpy(cstr, bstr);
+      (void) cq_strlcpy(bstr, s2, BIGLTH);
+      (void) cq_strlcpy(cstr, bstr, BIGLTH);
     } else {
       /* find the smallest unique portion */
-      while ( !completion(cstr, s2) ) {
+      while ((cstr[0] != '\0') && !completion(cstr, s2)) {
 	cstr[strlen(cstr) - 1] = '\0';
       }
 
       /* append any matches */
       if (strlen(bstr) + strlen(s2) < BIGLTH - 2) {
-	(void) strcat(bstr, " ");
-	(void) strcat(bstr, s2);
+	(void) cq_strlcat(bstr, " ", BIGLTH);
+	(void) cq_strlcat(bstr, s2, BIGLTH);
       }
     }
   }
@@ -922,14 +903,14 @@ extend_str(char *str, int stype)
 	if (bufstr[count] != ' ') break;
       }
       bufstr[count] = '\0';
-      strcat(bufstr, " ...");
+      STRCAT(bufstr, " ...");
     }
 
     /* save the current screen location */
     getyx(stdscr, yspot, xspot);
 
     /* display list of completions */
-    sprintf(cmpstr, "Matches: %s", bufstr);
+    SPRINTF(cmpstr, "Matches: %s", bufstr);
     if (!isspace(count = errormsg(cmpstr))) {
       push_char(count);
     }
@@ -1153,7 +1134,7 @@ get_atype(void)
   }
 
   /* give back the results */
-  strcpy(string, buffer);
+  STRCPY(string, buffer);
   return(i);
 }
 
@@ -1174,7 +1155,7 @@ get_aclass(void)
   }
 
   /* give back the results */
-  strcpy(string, buffer);
+  STRCPY(string, buffer);
   return(i);
 }
 
@@ -1248,7 +1229,7 @@ one_char(char *set, int fold)
   /* clean up and display selection */
   refresh();
   no_input = FALSE;
-  if (set) sprintf(emsg, "Choose one of \"%s\"", set);
+  if (set) SPRINTF(emsg, "Choose one of \"%s\"", set);
 
   /* must get one of the indicated set */
   for (;;) {

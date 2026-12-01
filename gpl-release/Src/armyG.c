@@ -103,7 +103,7 @@ comb_armies(ARMY_PTR a1_ptr, ARMY_PTR a2_ptr)
 
     /* check if status of the first unit prevents merging */
     if (nocomb_stat(stat1)) {
-      sprintf(string, "%s %d has a status of %s, and cannot merge",
+      SPRINTF(string, "%s %d has a status of %s, and cannot merge",
 	      ainfo_list[ARMY_TYPE].name, ARMY_ID,
 	      stat_info[stat1].name);
       errormsg(string);
@@ -112,7 +112,7 @@ comb_armies(ARMY_PTR a1_ptr, ARMY_PTR a2_ptr)
 
     /* check if status of the second unit prevents merging */
     if (nocomb_stat(stat2)) {
-      sprintf(string, "%s %d has a status of %s, and cannot merge",
+      SPRINTF(string, "%s %d has a status of %s, and cannot merge",
 	      ainfo_list[a2_ptr->unittype].name,
 	      a2_ptr->armyid, stat_info[stat2].name);
       errormsg(string);
@@ -450,7 +450,7 @@ add_group(ARMY_PTR a1_ptr, int use_selector)
   /* check if the stat is adjustable */
   stat1 = real_stat(army_ptr);
   if (nocomb_stat(stat1)) {
-    sprintf(string, "Unit %d has a status of %s and cannot be grouped",
+    SPRINTF(string, "Unit %d has a status of %s and cannot be grouped",
 	    ARMY_ID, stat_info[unit_status(ARMY_STAT)].name);
     errormsg(string);
     return;
@@ -729,7 +729,7 @@ supply_army(ARMY_PTR a1_ptr, int level, int doquery)
 
   /* check if they really need them */
   if (a_freesupply(ARMY_TYPE)) {
-    sprintf(string, "Your %s %d does not need any supplies",
+    SPRINTF(string, "Your %s %d does not need any supplies",
 	    ainfo_list[ARMY_TYPE].name, ARMY_ID);
     hold = FALSE;
     goto bug_out;
@@ -747,7 +747,7 @@ supply_army(ARMY_PTR a1_ptr, int level, int doquery)
     if ((diff < 0) &&
 	(a_ismonster(ARMY_TYPE) ||
 	 a_needpay(ARMY_TYPE))) {
-      sprintf(string, "Your %s %d refuses to give back their pay",
+      SPRINTF(string, "Your %s %d refuses to give back their pay",
 	      ainfo_list[ARMY_TYPE].name, ARMY_ID);
       errormsg(string);
       goto bug_out;
@@ -768,10 +768,10 @@ supply_army(ARMY_PTR a1_ptr, int level, int doquery)
       if ((itest_ptr = find_resources(ARMY_XLOC, ARMY_YLOC, insectonly))
 	  == NULL) {
 	if (insectonly) {
-	  sprintf(string, "%s %d can only get resources from that sector",
+	  SPRINTF(string, "%s %d can only get resources from that sector",
 		  ainfo_list[ARMY_TYPE].name, ARMY_ID);
 	} else {
-	  sprintf(string, "%s %d cannot find enough available resources",
+	  SPRINTF(string, "%s %d cannot find enough available resources",
 		  ainfo_list[ARMY_TYPE].name, ARMY_ID);
 	}
 	errormsg(string);
@@ -782,7 +782,7 @@ supply_army(ARMY_PTR a1_ptr, int level, int doquery)
       ok_val = TRUE;
       for (cnt = 0; cnt < MTRLS_NUMBER; cnt++) {
 	if (itest_ptr->mtrls[cnt] < supt_cost.mtrls[cnt]) {
-	  sprintf(string, "There are not %ld %s for %s %d",
+	  SPRINTF(string, "There are not %ld %s for %s %d",
 		  (long) supt_cost.mtrls[cnt],
 		  mtrls_info[cnt].lname,
 		  ainfo_list[ARMY_TYPE].name,
@@ -802,16 +802,16 @@ supply_army(ARMY_PTR a1_ptr, int level, int doquery)
       if (doquery &&
 	  !conq_expert) {
 	char tmp_str[LINELTH];
-	strcpy(string, "Supplies: ");
+	STRCPY(string, "Supplies: ");
 	for (cnt = 0; cnt < MTRLS_NUMBER; cnt++) {
 	  if (supt_cost.mtrls[cnt] > 0) {
-	    sprintf(tmp_str, " %.0f %s",
+	    SPRINTF(tmp_str, " %.0f %s",
 		    (double) supt_cost.mtrls[cnt],
 		    mtrls_info[cnt].lname);
-	    strcat(string, tmp_str);
+	    STRCAT(string, tmp_str);
 	  }
 	}
-	strcat(string, "; Continue? ");
+	STRCAT(string, "; Continue? ");
 	bottommsg(string);
 	if (y_or_n() == FALSE) {
 	  free(itest_ptr);
@@ -838,7 +838,7 @@ supply_army(ARMY_PTR a1_ptr, int level, int doquery)
 
       /* otherwise, just redistribute them in */
       if (send_resources(ARMY_XLOC, ARMY_YLOC, &supt_cost, insectonly)) {
-	sprintf(string, "The supplies of %s %d would be lost",
+	SPRINTF(string, "The supplies of %s %d would be lost",
 		ainfo_list[ARMY_TYPE].name, ARMY_ID);
 	errormsg(string);
 	goto bug_out;
@@ -936,7 +936,7 @@ astat_ok(int new_stat, int verbal)
 
       /* the status may not be adjusted */
       if (verbal) {
-	sprintf(string, "%s %d has a status of %s and cannot be adjusted",
+	SPRINTF(string, "%s %d has a status of %s and cannot be adjusted",
 		ainfo_list[ARMY_TYPE].name, ARMY_ID,
 		stat_info[old_stat].name );
 	errormsg(string);
@@ -1080,9 +1080,9 @@ ext_armyinfo(ARMY_PTR a1_ptr)
   move(LINES - 4, 0);
   printw("  Status: %s;", stat_info[unit_status(ARMY_STAT)].name);
   if (unit_flight(ARMY_STAT)) {
-    sprintf(string, "Fly %s",  speedname[unit_speed(ARMY_STAT)]);
+    SPRINTF(string, "Fly %s",  speedname[unit_speed(ARMY_STAT)]);
   } else {
-    strcpy(string, speedname[unit_speed(ARMY_STAT)]);
+    STRCPY(string, speedname[unit_speed(ARMY_STAT)]);
   }
   printw(" Speed: %s;", string);
   printw(" Move Left: %d%%;", (int) ARMY_MOVE);
@@ -1185,7 +1185,7 @@ ext_armycmd(int armie)
   move(y++, x);
   hip_string("# Renum, ", 1, TRUE);
   for (i = 0; i < SPD_STUCK; i++) {
-    sprintf(string, "%s %s, ", shortspeed[i], speedname[i]);
+    SPRINTF(string, "%s %s, ", shortspeed[i], speedname[i]);
     hip_string(string, 1, aspeed_ok(i, FALSE));
   }
   hip_string("Disband, ", 1, !a_isleader(ARMY_TYPE));
@@ -1521,9 +1521,9 @@ aunit_numbering(void)
   }
   redraw = DRAW_FULL;
   if (ntn_ptr == NULL) {
-    strcpy(title, "World Default Army Numbering");
+    STRCPY(title, "World Default Army Numbering");
   } else {
-    sprintf(title, "Nation %s Army Numbering", ntn_ptr->name);
+    SPRINTF(title, "Nation %s Army Numbering", ntn_ptr->name);
   }
   ltitle = strlen(title);
 
@@ -1708,7 +1708,7 @@ aunit_numbering(void)
       /* check the range */
       if ((x <= 0) ||
 	  (x > MAX_IDTYPE)) {
-	sprintf(string, "A unit number must be between 1 and %ld",
+	SPRINTF(string, "A unit number must be between 1 and %ld",
 		MAX_IDTYPE);
 	errormsg(string);
       } else {
@@ -1739,7 +1739,7 @@ aunit_numbering(void)
 	/* check the range */
 	if ((x <= 0) ||
 	    (x > MAX_IDTYPE)) {
-	  sprintf(string, "A unit number must be between 1 and %ld",
+	  SPRINTF(string, "A unit number must be between 1 and %ld",
 		  MAX_IDTYPE);
 	  errormsg(string);
 	} else {
@@ -1771,7 +1771,7 @@ aunit_numbering(void)
 	/* check the range */
 	if ((x <= 0) ||
 	    (x > MAX_IDTYPE)) {
-	  sprintf(string, "A unit number must be between 1 and %ld",
+	  SPRINTF(string, "A unit number must be between 1 and %ld",
 		  MAX_IDTYPE);
 	  errormsg(string);
 	} else {

@@ -234,10 +234,10 @@ showitem(int line, int item)
 {
   move(line, 15);
   if (item == AU_LOCATE) {
-    sprintf(string,"%s %s", AU_LType[spent[item]], AU_items[item]);
+    SPRINTF(string,"%s %s", AU_LType[spent[item]], AU_items[item]);
     printw("%23s", string);
   } else {
-    sprintf(string,"%ld %s", spent[item] * AU_values[item], AU_items[item]);
+    SPRINTF(string,"%ld %s", spent[item] * AU_values[item], AU_items[item]);
     printw("%23s", string);
   }
 
@@ -247,50 +247,50 @@ showitem(int line, int item)
 
   /* now show the extras for the Raw Materials */
 #if AU_WOOD == AU_JEWELS && AU_JEWELS == AU_METALS
-  sprintf(string, "%ld wood, jewels & metal",
+  SPRINTF(string, "%ld wood, jewels & metal",
 	  spent[AU_RAWGOODS] * AU_WOOD);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line, COLS / 2 + 13, "%ld wood, jewels & metal", AU_WOOD);
 #else
 #if AU_WOOD == AU_JEWELS
-  sprintf(string, "%ld wood & jewels",
+  SPRINTF(string, "%ld wood & jewels",
 	  spent[AU_RAWGOODS] * AU_JEWELS);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line++, COLS / 2 + 10, "%ld wood & jewels", AU_JEWELS);
-  sprintf(string, "%ld metal",
+  SPRINTF(string, "%ld metal",
 	   spent[AU_RAWGOODS] * AU_METALS);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line, COLS / 2 + 13, "%ld metals", AU_METALS);
 #else
 #if AU_WOOD == AU_METALS
-  sprintf(string, "%ld wood & metals",
+  SPRINTF(string, "%ld wood & metals",
 	  spent[AU_RAWGOODS] * AU_METALS);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line++, COLS / 2 + 10, "%ld wood & metals", AU_METALS);
-  sprintf(string, "%ld jewels",
+  SPRINTF(string, "%ld jewels",
 	   spent[AU_RAWGOODS] * AU_JEWELS);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line, COLS / 2 + 13, "%ld jewels", AU_JEWELS);
 #else
 #if AU_JEWELS == AU_METALS
-  sprintf(string, "%ld wood",
+  SPRINTF(string, "%ld wood",
 	   spent[AU_RAWGOODS] * AU_WOOD);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line++, COLS / 2 + 13, "%ld wood", AU_WOOD);
-  sprintf(string, "%ld jewels & metals",
+  SPRINTF(string, "%ld jewels & metals",
 	  spent[AU_RAWGOODS] * AU_JEWELS);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line, COLS / 2 + 10, "%ld jewels & metals", AU_JEWELS);
 #else
-  sprintf(string, "%ld wood",
+  SPRINTF(string, "%ld wood",
 	  spent[AU_RAWGOODS] * AU_WOOD);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line++, COLS / 2 + 10, "%ld wood", AU_WOOD);
-  sprintf(string, "%ld jewels",
+  SPRINTF(string, "%ld jewels",
 	  spent[AU_RAWGOODS] * AU_JEWELS);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line++, COLS / 2 + 10, "%ld jewels", AU_JEWELS);
-  sprintf(string, "%ld metal",
+  SPRINTF(string, "%ld metal",
 	   spent[AU_RAWGOODS] * AU_METALS);
   mvprintw(line, 0, "%38s", string);
   mvprintw(line, COLS / 2 + 13, "%ld metals", AU_METALS);
@@ -350,12 +350,9 @@ convert(void)
   long x;
 
   /* set the names and password */
-  strncpy(ntn_ptr->leader, AU_lname, LEADERLTH);
-  ntn_ptr->leader[LEADERLTH] = '\0';
-  strncpy(ntn_ptr->name, AU_name, NAMELTH);
-  ntn_ptr->name[NAMELTH] = '\0';
-  strncpy(ntn_ptr->passwd, AU_passwd, PASSLTH);
-  ntn_ptr->passwd[PASSLTH] = '\0';
+  STRCPY(ntn_ptr->leader, AU_lname);
+  STRCPY(ntn_ptr->name, AU_name);
+  STRCPY(ntn_ptr->passwd, AU_passwd);
   ntn_ptr->mark = AU_mark;
 
   /* now set the nation statistics */
@@ -813,7 +810,7 @@ place(int xloc, int yloc)
 
     } else if (ntn_ptr->location == AU_FAIR) {
 
-      sprintf(string, "Fair place failed, trying again; adding %ld people",
+      SPRINTF(string, "Fair place failed, trying again; adding %ld people",
 	      AU_units[AU_PEOPLE] * AU_values[AU_PEOPLE] / AU_cost[AU_PEOPLE]);
       errormsg(string);
 
@@ -825,7 +822,7 @@ place(int xloc, int yloc)
 
     } else if (ntn_ptr->location == AU_GOOD) {
 
-      sprintf(string, "Great place failed, trying again; adding %ld people",
+      SPRINTF(string, "Great place failed, trying again; adding %ld people",
 	      AU_units[AU_PEOPLE] * AU_values[AU_PEOPLE] / AU_cost[AU_PEOPLE]);
       errormsg(string);
 
@@ -838,7 +835,7 @@ place(int xloc, int yloc)
 
     } else if (ntn_ptr->location == AU_EXCELLENT) {
 
-      sprintf(string, "Excellent place failed, trying again; adding %ld people",
+      SPRINTF(string, "Excellent place failed, trying again; adding %ld people",
 	      AU_units[AU_PEOPLE] * AU_values[AU_PEOPLE] / AU_cost[AU_PEOPLE]);
       errormsg(string);
 
@@ -1001,14 +998,14 @@ newlogin(int makenpcs)
 
     /* provide information */
     if (makenpcs == TRUE) {
-      strcpy(string, "Npc Nation");
+      STRCPY(string, "Npc Nation");
     } else {
-      sprintf(string, "Country #%d", country);
+      SPRINTF(string, "Country #%d", country);
     }
 
     /* give them the bottom info */
     errorbar("Nation Builder", string);
-    strcpy(string, "=== Hit the ESCape Key to abort nation creation ===");
+    STRCPY(string, "=== Hit the ESCape Key to abort nation creation ===");
     standout();
     mvaddstr(LINES - 4, (COLS - strlen(string)) / 2, string);
     standend();
@@ -1052,7 +1049,12 @@ newlogin(int makenpcs)
 	/* check the length */
 	errormsg("Invalid Name Length");
 	valid = FALSE;
-      } else if ( strcmp(string,"god") == 0 || strcmp(string,"unowned") == 0) {
+      } else if (!cq_name_ok(string, NAMELTH)) {
+	/* the name is used to build file names */
+	errormsg("Please use only letters, digits, '_' and '-' in the name");
+	valid = FALSE;
+      } else if ( strcmp(string,"god") == 0 || strcmp(string,"unowned") == 0 ||
+		  strcmp(string, "news") == 0) {
 	/*check if already used*/
 	errormsg("There is already a nation by that name");
 	valid = FALSE;
@@ -1062,7 +1064,7 @@ newlogin(int makenpcs)
       }
 
     }
-    strcpy(AU_name, string);
+    STRCPY(AU_name, string);
     move(0,0);
     clrtoeol();
     move(1,0);
@@ -1120,12 +1122,7 @@ newlogin(int makenpcs)
 	  errormsg("Invalid Password Match");
 	} else valid = TRUE;
       }
-#ifdef CRYPT
-      strncpy(AU_passwd, crypt(string, SALT), PASSLTH);
-#else
-      strncpy(AU_passwd, string, PASSLTH);
-#endif /*CRYPT*/
-      AU_passwd[PASSLTH] = '\0';
+      cq_crypt(AU_passwd, string);
     }
     bottommsg("");
     
@@ -1150,7 +1147,7 @@ newlogin(int makenpcs)
 	errormsg("Invalid Name Length");
 	valid = FALSE;
       } else {
-	strcpy(AU_lname, string);
+	STRCPY(AU_lname, string);
       }
     }
 
@@ -1457,7 +1454,7 @@ newlogin(int makenpcs)
 	  spent[AU_PEOPLE] += temp;
 	  showitem(ypos + AU_PEOPLE, AU_PEOPLE);
 	  points = 0;
-	  sprintf(string,"Buying %ld more civilians", x);
+	  SPRINTF(string,"Buying %ld more civilians", x);
 	  errormsg(string);
 	}
 	bottommsg("Are you done building this nation? (y or n)");
@@ -1528,7 +1525,7 @@ newlogin(int makenpcs)
 	/* now check if it is added or removed */
 	if (direct == ADDITION) {
 	  if (AU_cost[choice] > points) {
-	    sprintf(string, "You do not have %d points to spend",
+	    SPRINTF(string, "You do not have %d points to spend",
 		    AU_cost[choice]);
 	    errormsg(string);
 	  } else if (spent[choice] + temp > AU_Maxval[choice]) {
@@ -1568,7 +1565,7 @@ newlogin(int makenpcs)
       if (makenpcs != TRUE) {
 
 	/* create player nation storage file */
-	sprintf(string, "%s.%s", AU_name, exetag);
+	SPRINTF(string, "%s.%s", AU_name, exetag);
 	if ((fexe = fopen(string, "w")) == NULL) {
 	  errormsg("ERROR: Could not create the nation information file!");
 	  cq_reset();
@@ -1576,7 +1573,7 @@ newlogin(int makenpcs)
 	}
 
 	/* append to the news file */
-	sprintf(string, "%s.%03d", newsfile, TURN - START_TURN);
+	SPRINTF(string, "%s.%03d", newsfile, TURN - START_TURN);
 	if( (fnews = fopen(string, "a")) == NULL ) {
 	  errormsg("ERROR: Could not append to the news file");
 	  cq_reset();
@@ -1733,9 +1730,9 @@ read_npc(int amount)
 
     /* check the default one */
 #ifndef VMS
-    sprintf(string, "%s/%s", defaultdir, npcfile);
+    SPRINTF(string, "%s/%s", defaultdir, npcfile);
 #else
-    sprintf(string, "%s%s", defaultdir, npcfile);
+    SPRINTF(string, "%s%s", defaultdir, npcfile);
 #endif /* VMS */
     if ((fexe = fopen(string, "r")) == NULL) {
       errormsg("Could not find any npc configurations; no NPCs created");
@@ -1746,7 +1743,7 @@ read_npc(int amount)
   }
 
   /* passwords set to the default */
-  strcpy(AU_passwd, world.passwd);
+  STRCPY(AU_passwd, world.passwd);
 
   /* go through the entire data file */
   while ((nations < amount) && !feof(fexe)) {
@@ -1761,10 +1758,16 @@ read_npc(int amount)
          the nation name, the leader name, the nation mark,
          the nation race, the nation class, and the activity value
      */
-    if (sscanf(line, "%s %s %d %d %d %d",
+    if (sscanf(line, "%" CQ_XSTR(NAMELTH) "s %" CQ_XSTR(LEADERLTH)
+	       "s %d %d %d %d",
 	    AU_name, AU_lname, &AU_mark, &AU_race, &AU_class, &AU_active)
 	!= 6) {
-      sprintf(string, "Error: \"%s\" incomplete", line);
+      SPRINTF(string, "Error: \"%.60s\" incomplete", line);
+      errormsg(string);
+      break;
+    }
+    if (!cq_name_ok(AU_name, NAMELTH)) {
+      SPRINTF(string, "Error: invalid nation name \"%s\"", AU_name);
       errormsg(string);
       break;
     }
@@ -1779,7 +1782,7 @@ read_npc(int amount)
     line_ptr = &(line[0]);
     for (count = 0; count < AU_NUMBER; count++) {
       if (sscanf(line_ptr, "%d ", &(spent[count])) != 1) {
-	sprintf(string, "Error: could not read %s value",
+	SPRINTF(string, "Error: could not read %s value",
 		AU_labels[count]);
 	errormsg(string);
 	break;
@@ -1794,7 +1797,7 @@ read_npc(int amount)
 
     /* check the name */
     if (ntnbyname(AU_name) != NULL) {
-      sprintf(string, "Nation name of %s already in use; skipping...\n",
+      SPRINTF(string, "Nation name of %s already in use; skipping...\n",
 	      AU_name);
       bottommsg(string);
       continue;
@@ -1818,7 +1821,7 @@ read_npc(int amount)
     }
 
     /* now build it */
-    sprintf(string, "Building %s nation %s\n",
+    SPRINTF(string, "Building %s nation %s\n",
 	    race_info[AU_race].name, AU_name);
     bottommsg(string);
     ntn_ptr = crt_ntn(AU_name, AU_active);
@@ -1842,7 +1845,7 @@ read_npc(int amount)
 
   /* check how many were read in */
   if (nations != amount) {
-    sprintf(string, "Only %d npc nations were available", nations);
+    SPRINTF(string, "Only %d npc nations were available", nations);
     errormsg(string);
   }
 

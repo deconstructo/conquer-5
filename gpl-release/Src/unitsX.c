@@ -117,7 +117,7 @@ a_issupplyable(ARMY_PTR a1_ptr, int x, int y, int sayit)
       ((a1_ptr->xloc != x) ||
        (a1_ptr->yloc != y))) {
     if (sayit) {
-      sprintf(string,
+      SPRINTF(string,
 	      "Unit %d has a status of %s and can't be supplied from here",
 	      a1_ptr->armyid,
 	      stat_info[unit_status(a1_ptr->status)].name);
@@ -190,7 +190,7 @@ v_issupplyable(CVN_PTR v1_ptr, int x, int y, int sayit)
       ((v1_ptr->xloc != x) ||
        (v1_ptr->yloc != y))) {
     if (sayit) {
-      sprintf(string,
+      SPRINTF(string,
 	      "Caravan %d has a status of %s and can't be supplied from here",
 	      v1_ptr->cvnid,
 	      stat_info[unit_status(v1_ptr->status)].name);
@@ -1591,7 +1591,7 @@ utype_ok(NTN_PTR n1_ptr, CITY_PTR c1_ptr, int utype, int upg_men, int eout)
       (utype < 0) ||
       (utype >= num_armytypes)) {
     if (eout) {
-      strcpy(string, "Error: invalid parameters to utype_ok()");
+      STRCPY(string, "Error: invalid parameters to utype_ok()");
       errormsg(string);
     }
     return(FALSE);
@@ -2080,15 +2080,15 @@ startnumber(char *str, char *estr)
   char s1[LINELTH], strtype[LINELTH];
 
   /* check the for the information */
-  strcpy(s1, str);
+  STRCPY(s1, str);
   if (sscanf(s1, "%s %d", strtype, &slot) != 2) {
-    sprintf(string, "error%s: startnumber, invalid format <%s>",
+    SPRINTF(string, "error%s: startnumber, invalid format <%s>",
 	    estr, str);
     errormsg(string);
     return(0);
   }
   if ((slot <= 0) || (slot > MAX_IDTYPE)) {
-    sprintf(string, "error%s: startnumber, number %d out of range",
+    SPRINTF(string, "error%s: startnumber, number %d out of range",
 	    estr, slot);
     errormsg(string);
     return(0);
@@ -2098,7 +2098,7 @@ startnumber(char *str, char *estr)
   if (str_ntest(strtype, "all_", 4) == 0) {
     type = 1;
     if ((which = uclassbyname(&(strtype[4]))) == -1) {
-      sprintf(string, "error%s: startnumber unknown class <%s>",
+      SPRINTF(string, "error%s: startnumber unknown class <%s>",
 	      estr, &(strtype[4]));
       errormsg(string);
       return(0);
@@ -2107,7 +2107,7 @@ startnumber(char *str, char *estr)
     /* get the unit type */
     type = 2;
     if ((which = unitbyname(strtype)) == -1) {
-      sprintf(string, "error%s: startnumber unknown unittype <%s>",
+      SPRINTF(string, "error%s: startnumber unknown unittype <%s>",
 	      estr, strtype);
       errormsg(string);
       return(0);

@@ -74,6 +74,9 @@ main(int argc, char **argv)
   int Qflag = 0;
   extern char *optarg;
 
+  /* record identities and clean up the environment first */
+  priv_init();
+
   /* find the program name */
   fupdate = stderr;
   mflag = strlen(argv[0]);
@@ -83,7 +86,7 @@ main(int argc, char **argv)
       break;
     }
   }
-  strcpy(prog_name, &(argv[0][rflag]));
+  STRCPY(prog_name, &(argv[0][rflag]));
 
   /* initialization */
   mflag = aflag = xflag = rflag = Aflag = 0;
@@ -98,7 +101,7 @@ main(int argc, char **argv)
   /* check conquer options */
   if ((argc < 2) ||
       (strcmp(argv[1], "-nc") != 0)) {
-    sprintf(string, "~/%s", CONQRC_FILE);
+    SPRINTF(string, "~/%s", CONQRC_FILE);
     read_custom(string);
   }
   read_environ();
@@ -134,10 +137,13 @@ main(int argc, char **argv)
         fprintf (stderr, "ERROR: Mapfile stem longer than %d\n", NAMELTH);
         exit (FAIL);
       }
-      strcpy (scenario, optarg);
+      STRCPY(scenario, optarg);
       break;
     case 'd':
-      strcpy (datadirname, optarg);
+      if (STRCPY(datadirname, optarg) >= sizeof(datadirname)) {
+	fprintf(stderr, "%s: directory name too long\n", prog_name);
+	exit(FAIL);
+      }
       break;
     case 'Q':
       /* simple test routine of items */
@@ -153,7 +159,10 @@ main(int argc, char **argv)
       break;
     case 'o':
       /* set the output file */
-      strcpy (upd_outfile, optarg);
+      if (STRCPY(upd_outfile, optarg) >= sizeof(upd_outfile)) {
+	fprintf(stderr, "%s: output file name too long\n", prog_name);
+	exit(FAIL);
+      }
       break;
     case '?':              /*  print out command line arguments */
       goto usage_list;
@@ -162,7 +171,11 @@ main(int argc, char **argv)
   /* assign the output file pointer */
   if ((upd_outfile[0] != '\0') &&
       (xflag || Iflag)) {
-    if ((fupdate = fopen(upd_outfile, "w")) == NULL) {
+    /* the output file belongs to the invoking user */
+    priv_user();
+    fupdate = fopen(upd_outfile, "w");
+    priv_game();
+    if (fupdate == NULL) {
       fprintf(stderr, "Error: Unable to open output file <%s>\n",
 	      upd_outfile);
       exit(1);
@@ -174,19 +187,10 @@ main(int argc, char **argv)
   }
 
   /* may now replace user identity */
-#ifndef VAXC
-  /*
-   *  Set the real uid to the effective.  This will avoid a
-   *  number of problems involving file protection if the
-   *  executable is setuid.
-   */
-  if (getuid() != geteuid()) {		/* we are running suid */
-    (void) umask(DEFAULT_UMASK);	/* nobody else can read files */
-#ifndef SETREUID
-    (void) setuid (geteuid ()) ;
-#endif
+  /* game files are private to the game when running with privileges */
+  if (priv_is_setid()) {
+    (void) umask(DEFAULT_UMASK);
   }
-#endif /* VAXC */
 
   /* set proper defaultdir */
   init_datadir();
@@ -255,7 +259,7 @@ main(int argc, char **argv)
 
       /* check for the enabling of logins */
       fprintf(fupdate, "Logins currently disabled.  Enable them? ");
-      scanf("%s", string);
+      (void) cq_read_word(string, sizeof(string));
       if ((strcmp (string, "yes") != 0) &&
 	  (strcmp (string, "y") != 0)) {
 	exit (SUCCESS);
@@ -271,7 +275,7 @@ main(int argc, char **argv)
 
       /* ask if it needs to be created */
       fprintf(fupdate, "Logins currently enabled.  Disable them? ");
-      scanf("%s", string);
+      (void) cq_read_word(string, sizeof(string));
       if ((strcmp (string, "yes") != 0) &&
 	  (strcmp (string, "y") != 0)) {
 	exit (SUCCESS);
@@ -365,7 +369,7 @@ main(int argc, char **argv)
   if (Eflag) {
 
     /* check for updates */
-    sprintf (string, "godup.%s", isontag);
+    SPRINTF(string, "godup.%s", isontag);
     if (check_lock (string, FALSE) == -1) {
       fprintf (fupdate, "Conquer is updating\n");
       fprintf (fupdate, "Please try again later.\n");
@@ -373,7 +377,7 @@ main(int argc, char **argv)
     }
 
     /* lock the additions file */
-    sprintf (lock_string, "godadd.%s", isontag);
+    SPRINTF(lock_string, "godadd.%s", isontag);
     if ((addlocknum = check_lock(lock_string, TRUE)) == -1) {
       fprintf (fupdate, "Someone is adding a nation.\n");
       fprintf (fupdate, "Please try again later.\n");
@@ -421,7 +425,7 @@ main(int argc, char **argv)
     int old_numdice;
 
     /* check for player additions */
-    sprintf (string, "godadd.%s", isontag);
+    SPRINTF(string, "godadd.%s", isontag);
     if (check_lock (string, FALSE) == -1) {
       fprintf (fupdate, "Someone is adding a new nation\n");
       fprintf (fupdate, "Please try again later.\n");
@@ -429,7 +433,7 @@ main(int argc, char **argv)
     }
 
     /* check if an update is going on */
-    sprintf (lock_string, "godup.%s", isontag);
+    SPRINTF(lock_string, "godup.%s", isontag);
     if ((uplocknum = check_lock(lock_string, TRUE)) == -1) {
       fprintf (fupdate, "An update is still executing.\n");
       fprintf (fupdate, "Dice test aborted.\n");
@@ -465,7 +469,7 @@ main(int argc, char **argv)
 
     /* store the change, if it took place */
     if (old_numdice != NUMDICE) {
-      sprintf(string, "Do you wish to set the combat dice to %d? ",
+      SPRINTF(string, "Do you wish to set the combat dice to %d? ",
 	      NUMDICE);
       bottommsg(string);
       if (y_or_n()) {
@@ -486,18 +490,13 @@ main(int argc, char **argv)
   /* check for data file */
   if (mflag || rflag) {
 #ifdef REMAKE
-    /* check if datafile already exists */
-    strcpy(string, datafile);
-#ifdef COMPRESS
-    strcat(string, COMP_SFX);
-#endif /*COMPRESS*/
     /* check if datafile currently exists */
-    if (exists(string) == 0) {
+    if (data_file_path(string, sizeof(string)) == 0) {
 
       /* read in the data */
       if (read_data() == FALSE) {
 	remake = FALSE;
-	strcpy(world.demigod, LOGIN);
+	STRCPY(world.demigod, LOGIN);
       } else {
 	remake = TRUE;
 	verify_data(__FILE__, __LINE__);
@@ -532,13 +531,13 @@ main(int argc, char **argv)
 	fprintf(fupdate, "     There is already a game in progress.\n\n");
 	fprintf(fupdate, "***********************************************\n\n");
 	fprintf(fupdate, "Do you wish to destroy the current game? ");
-	scanf ("%s", string);
+	(void) cq_read_word(string, sizeof(string));
 	if (strcmp (string, "yes") != 0 && strcmp (string, "y") != 0) {
 	  fprintf (fupdate, "Okay... the world is left intact\n");
 	  exit (FAIL);
 	}
 	fprintf (fupdate, "Are you absolutely certain? ");
-	scanf ("%s", string);
+	(void) cq_read_word(string, sizeof(string));
 	if (strcmp (string, "yes") != 0 && strcmp (string, "y") != 0) {
 	  fprintf (fupdate, "Okay... the world is left intact\n");
 	  exit (FAIL);
@@ -561,11 +560,7 @@ main(int argc, char **argv)
     }
 
     /* check if datafile already exists */
-    strcpy(string, datafile);
-#ifdef COMPRESS
-    strcat(string, COMP_SFX);
-#endif /*COMPRESS*/
-    if (exists(string) == 0) {
+    if (data_file_path(string, sizeof(string)) == 0) {
       fprintf (fupdate, "ABORTING: File %s exists\n", datafile);
       fprintf (fupdate, "\tthis means that a game is in progress. To proceed, you must remove \n");
       fprintf (fupdate, "\tthe existing data file. This will, of course, destroy that game.\n\n");
@@ -574,7 +569,7 @@ main(int argc, char **argv)
 #endif /* REMAKE */
 
     makeworld (rflag);
-    sprintf (string, "godup.%s", isontag);
+    SPRINTF(string, "godup.%s", isontag);
     unlink (string);
     exit (SUCCESS);
   }
@@ -582,8 +577,16 @@ main(int argc, char **argv)
   /* add a new player to the game */
   if (aflag) {
 
+    /* the nation records only have room for NAMELTH characters */
+    if (strlen(loginname) > NAMELTH) {
+      fprintf(fupdate, "Sorry -- login names longer than %d characters\n",
+	      NAMELTH);
+      fprintf(fupdate, "cannot be recorded as the owner of a nation.\n");
+      exit(FAIL);
+    }
+
     /* prevent more than one addition */
-    sprintf (lock_string, "godadd.%s", isontag);
+    SPRINTF(lock_string, "godadd.%s", isontag);
     if ((addlocknum = check_lock(lock_string, TRUE)) == -1) {
       fprintf (fupdate, "Someone else is adding\n");
       fprintf (fupdate, "Please try again later.\n");
@@ -625,13 +628,8 @@ main(int argc, char **argv)
 
       /* get password and perform any encryption */
       fprintf(fupdate, "\nWhat is the Conquer Add Nation Password:");
-      strncpy(tmppass, getpass(""), PASSLTH + 1);
-#ifdef CRYPT
-      strncpy(string, crypt(tmppass, SALT), PASSLTH);
-#else
-      strncpy(string, tmppass, PASSLTH);
-#endif
-      string[PASSLTH] = '\0';
+      cq_strlcpy(tmppass, cq_getpass(), sizeof(tmppass));
+      cq_crypt(string, tmppass);
       if (strncmp(string, world.addpwd, PASSLTH) != 0) {
         fprintf (fupdate, "sorry...\n");
 	kill_lock(addlocknum, lock_string);
@@ -667,7 +665,7 @@ main(int argc, char **argv)
     need_hangup = TRUE;
 
     /* check for player additions */
-    sprintf (string, "godadd.%s", isontag);
+    SPRINTF(string, "godadd.%s", isontag);
     if (check_lock (string, FALSE) == -1) {
       fprintf (fupdate, "Someone is adding a new nation\n");
       fprintf (fupdate, "Please try again later.\n");
@@ -675,7 +673,7 @@ main(int argc, char **argv)
     }
 
     /* check if an update is going on */
-    sprintf (lock_string, "godup.%s", isontag);
+    SPRINTF(lock_string, "godup.%s", isontag);
     if ((uplocknum = check_lock(lock_string, TRUE)) == -1) {
       fprintf (fupdate, "Another update is still executing.\n");
       fprintf (fupdate, "Update aborted.\n");
@@ -706,7 +704,7 @@ main(int argc, char **argv)
   retry_sleep_check:
     /* check if any players are on */
     for (i = 0; i < MAXNTN; i++) if ((ntn_ptr = world.np[i]) != NULL) {
-      sprintf (string, "%s.%s", ntn_ptr->name, isontag);
+      SPRINTF(string, "%s.%s", ntn_ptr->name, isontag);
       if (check_lock(string, FALSE) == -1) {
         fprintf (fupdate, "Nation %s is still in the game.\n", ntn_ptr->name);
         fprintf (fupdate, "Sleeping %d seconds.\n", UPDATESLEEP);
@@ -717,7 +715,7 @@ main(int argc, char **argv)
 #else /* UPDATESLEEP */
     /* check if any players are on */
     for (i = 0; i < MAXNTN; i++) if ((ntn_ptr = world.np[i]) != NULL) {
-      sprintf (string, "%s.%s", ntn_ptr->name, isontag);
+      SPRINTF(string, "%s.%s", ntn_ptr->name, isontag);
       if (check_lock(string, FALSE) == -1) {
         fprintf (fupdate, "Nation %s is still in the game.\n", ntn_ptr->name);
         fprintf (fupdate, "Update aborted.\n");
@@ -741,18 +739,12 @@ main(int argc, char **argv)
       fprintf(fupdate, "Warning: could not store update time\n");
     }
     kill_lock(uplocknum, lock_string);
-#ifndef VMS
-    sprintf (string, "%s *%s *%s *%s.%03d 2> /dev/null", REMOVE_NAME,
-	     isontag, exetag, newsfile, TURN - START_TURN - MAXNEWS);
-#else
-    sprintf (string, "%s *.%s;*, *.%s;*, %s.%03d;* /nolog",
-	     REMOVE_NAME, isontag, exetag, newsfile,
-	     TURN - START_TURN - MAXNEWS);
-#endif
-#ifdef DEBUG
-    fprintf(fupdate, "%s\n", string);
-#endif /* DEBUG */
-    system(string);
+
+    /* clean up lock files, execution files and old news (no shell) */
+    (void) cq_remove_files("", isontag);
+    (void) cq_remove_files("", exetag);
+    SPRINTF(string, "%s.%03d", newsfile, TURN - START_TURN - MAXNEWS);
+    (void) cq_remove_files("", string);
     exit (SUCCESS);
   }
 
