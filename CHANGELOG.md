@@ -55,8 +55,9 @@ any of these releases (or by the original v5.0b) remain compatible.
 ### Testing
 - `gpl-release/tests/run-tests.sh` builds, creates a world and plays
   five turns with a fixed random seed, comparing the results with
-  those of the original code; GitHub Actions runs it on Linux, macOS
-  and the BSDs.
+  those of the original code; GitHub Actions runs it on Linux (glibc,
+  musl, and with ASan/UBSan) and macOS, and CodeQL scans the code.
+  (The BSDs are supported by the build but not currently tested.)
 
 ## 5.1+scath
 

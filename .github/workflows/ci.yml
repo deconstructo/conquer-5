@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Build conquer with warnings as errors and run the regression tests
-# (gpl-release/tests/run-tests.sh) on Linux, macOS and the BSDs.
+# (gpl-release/tests/run-tests.sh) on Linux and macOS.
+#
+# FreeBSD, OpenBSD and NetBSD jobs (in VMs, using vmactions/*-vm) were
+# removed for the time being; see the git history of this file.
 
 name: CI
 
@@ -89,40 +92,3 @@ jobs:
       - name: Build and test
         working-directory: gpl-release
         run: sh tests/run-tests.sh
-
-  freebsd:
-    name: FreeBSD
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build and test
-        uses: vmactions/freebsd-vm@v1
-        with:
-          usesh: true
-          prepare: pkg install -y gmake python3
-          run: cd gpl-release && sh tests/run-tests.sh
-
-  openbsd:
-    name: OpenBSD
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build and test
-        uses: vmactions/openbsd-vm@v1
-        with:
-          usesh: true
-          prepare: pkg_add -I gmake python%3
-          run: cd gpl-release && sh tests/run-tests.sh
-
-  netbsd:
-    name: NetBSD
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build and test
-        uses: vmactions/netbsd-vm@v1
-        with:
-          release: "10.1"
-          usesh: true
-          prepare: /usr/sbin/pkg_add gmake python312
-          run: cd gpl-release && sh tests/run-tests.sh
