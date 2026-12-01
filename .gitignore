@@ -1,0 +1,49 @@
+# Build artifacts and packages
+packages/
+*.apk
+*.deb
+*.tar.gz
+*.changes
+*.rpm
+*.pkg
+
+# Melange build files  
+melange.rsa
+melange.rsa.pub
+
+# Debian build artifacts
+debian/files
+debian/.debhelper/
+debian/conquerv5/
+debian/conquerv5.substvars
+debian/conquerv5.debhelper.log
+
+# Temporary build directories
+build/
+dist/
+.build/
+**/build/
+**/dist/
+
+# Editor files
+*~
+*.swp
+*.swo
+.*.swp
+.*.swo
+*.bak
+*.tmp
+
+# OS generated files  
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.code-workspace
