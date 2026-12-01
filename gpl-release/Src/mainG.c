@@ -347,8 +347,8 @@ main(int argc, char **argv)
   /* now start with the title */
   if (!sflag && !whoflag) {
     fprintf(stderr,
-      "Conquer %s.%d: Copyright (c) 1992 by Edward M Barlow and Adam Bryant\n",
-      VERSION, PATCHLEVEL);
+      "Conquer %s: Copyright (c) 1992 by Edward M Barlow and Adam Bryant\n",
+      RELEASE);
   }
 
   /* now check for the nologin indicator */

@@ -7,7 +7,7 @@ SCRIPT_DIR="$(dirname "$0")"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
-VERSION=5.0
+VERSION=5.1.1  # 5.1.1+scath; apk versions cannot contain "+"
 BUILD_DIR="$REPO_ROOT/build"
 TARBALL="$BUILD_DIR/conquerv5-release.tar.gz"
 MELANGE_YAML="$BUILD_DIR/melange.yaml"

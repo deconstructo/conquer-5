@@ -42,7 +42,9 @@ Conquer is a classic multi-player strategy game set in Middle Earth, originally 
 
 ## Version Information
 
-This repository contains **Conquer v5**, which includes:
+This repository contains **Conquer v5**, release **5.1.1+scath** (the
+"scath" line of the GPL release; see [CHANGELOG.md](CHANGELOG.md)).  The
+original import is tagged `v5.1+scath`.  Conquer v5 includes:
 - Enhanced data file conversion system
 - Improved stability and bug fixes
 - Better administrative tools

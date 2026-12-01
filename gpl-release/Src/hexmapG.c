@@ -42,6 +42,7 @@
 #define USE_CODES
 #define PRINT_CODES
 #include "worldX.h"
+#include "patchlevel.h"
 
 /* SHOW_CURSOR -- Move the cursor to the proper position */
 void
@@ -1462,8 +1463,8 @@ print_map(int widemap)
   /* show the title */
   ch = display_list[choice][0];
   if (islower(ch)) ch = toupper(ch);
-  fprintf(stdout, "Conquer %s.%d:  %c%s ",
-	  VERSION, PATCHLEVEL, ch, &(display_list[choice][1]));
+  fprintf(stdout, "Conquer %s:  %c%s ",
+	  RELEASE, ch, &(display_list[choice][1]));
   if (widemap && hichoice != HI_NONE) {
     ch = highl_list[hichoice][0];
     if (islower(ch)) ch = toupper(ch);

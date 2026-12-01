@@ -978,7 +978,7 @@ copyscreen(void)
   FILE *timefp;
 
   standout();
-  SPRINTF(string, "Conquer %s.%d", VERSION, PATCHLEVEL);
+  SPRINTF(string, "Conquer %s", RELEASE);
   mvaddstr(3, COLS / 2 - ((int) strlen(string) + 2) / 2, string);
   standend();
   mvaddstr(5, COLS / 2 - 27,

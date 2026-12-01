@@ -74,6 +74,8 @@
     #include <fcntl.h>
 #endif
 
+/* data file format identifier: stored in and checked against every data
+   file, so do not change it (the release is RELEASE in patchlevel.h) */
 #define VERSION "Version 5.0b"
 
 /* Super User Information - LOGIN can be overridden by Makefile */

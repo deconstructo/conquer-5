@@ -1,6 +1,6 @@
 package:
   name: conquerv5
-  version: 5.0
+  version: 5.1.1  # 5.1.1+scath (apk versions cannot contain "+")
   epoch: 0
   description: "Modernized classic ncurses multiplayer fantasy war game. ConquerV5 brings the 1980s Unix gaming experience to modern systems with cross-platform support."
   url: https://github.com/vejeta/conquerv5

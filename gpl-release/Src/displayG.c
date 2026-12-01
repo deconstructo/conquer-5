@@ -689,8 +689,7 @@ makebottom(void)
 
   /* show the quiting commands and turn status */
   roman_number(string, sizeof(string), TURN - START_TURN + 1);
-  mvprintw(LINES - 4, 0, "Conquer: %s.%d Turn %s", VERSION,
-	   PATCHLEVEL, string);
+  mvprintw(LINES - 4, 0, "Conquer: %s Turn %s", RELEASE, string);
   mvaddstr(LINES - 2, 0, "  Type 'Q' to end turn");
   mvaddstr(LINES - 3, 0, "  Type 'q' to save & exit");
   mvaddstr(LINES - 1, 0, "  Type '?' for help");
