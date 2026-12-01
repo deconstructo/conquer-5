@@ -71,7 +71,7 @@ monster_growth(void)
        navy_ptr = navy_ptr->next) {
     for (i = 0; i <= N_HEAVY; i++) {
       j = (int) N_CNTSHIPS(NAVY_SHIPS[NSHP_WARSHIPS], i);
-      if (j * rate_inc > rand_val(1200)) {
+      if ((long) j * rate_inc > rand_val(1200)) {
 	NAVY_SHIPS[NSHP_WARSHIPS] =
 	  navy_addships(NAVY_SHIPS[NSHP_WARSHIPS], i, 1);
       }

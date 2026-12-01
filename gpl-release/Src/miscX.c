@@ -129,13 +129,17 @@ rand_val(int limit)
 char *
 mach_time(void)
 {
+  static char buf[64];
   time_t timeval;
 
   /* first get the time */
   timeval = time(NULL);
 
   /* now find the string using ctime */
-  return(ctime(&timeval));
+  if (ctime_r(&timeval, buf) == NULL) {
+    STRCPY(buf, "[unknown time]\n");
+  }
+  return(buf);
 }
 
 /* MARKOK -- Is the nation mark valid?  If so, return TRUE */

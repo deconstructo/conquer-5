@@ -356,7 +356,7 @@ cq_popen_write(char *const argv[], const char *outfile)
   int fds[2], out_fd;
 
   if (pipe_fp != NULL) return(NULL);
-  out_fd = open(outfile, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0666);
+  out_fd = open(outfile, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0600);
   if (out_fd < 0) {
     return(NULL);
   }

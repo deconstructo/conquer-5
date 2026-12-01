@@ -622,7 +622,7 @@ enlist_navy(void)
   } else {
 
     /* check the crew */
-    lvalue = (size + 1) * number * MAXNAVYCREW;
+    lvalue = (long) (size + 1) * number * MAXNAVYCREW;
     if ((CITY_PEOPLE < lvalue) ||
 	(sct_ptr->people < lvalue)) {
       lvalue = min(CITY_PEOPLE, sct_ptr->people);
@@ -649,7 +649,7 @@ enlist_navy(void)
       ninfo_list[type].woodcost * (size + 1) * number;
     food_limit = crew_limit * (size + 1) * number;
     cost_mtrls[MTRLS_FOOD] =
-      4 * conq_supply_level * food_limit;
+      (itemtype) 4 * conq_supply_level * food_limit;
 
     /* check for reductions */
     sct_cost_adjust(0, sct_ptr, &(cost_mtrls[0]));
@@ -672,7 +672,7 @@ enlist_navy(void)
 	  bottommsg(string);
 	  if (y_or_n() == FALSE) return;
 	  food_limit = CITY_MTRLS[j] / food_limit;
-	  cost_mtrls[j] = food_limit * crew_limit * (size + 1) * number;
+	  cost_mtrls[j] = (itemtype) food_limit * crew_limit * (size + 1) * number;
 	}
       } else if (j == MTRLS_FOOD) {
 	food_limit = 4 * conq_supply_level;
@@ -694,7 +694,7 @@ enlist_navy(void)
       spt_talons = food_limit * NAVYMAINT * (size + 1) * number;
     }
     cost_mtrls[j] += spt_talons;
-    cost_mtrls[MTRLS_FOOD] = food_limit * crew_limit * (size + 1) * number;
+    cost_mtrls[MTRLS_FOOD] = (itemtype) food_limit * crew_limit * (size + 1) * number;
 
     /* query them */
     if (conq_expert == FALSE) {
@@ -811,7 +811,7 @@ enlist_navy(void)
     }
 
     /* now take the people */
-    lvalue = (size + 1) * number * crew_limit;
+    lvalue = (long) (size + 1) * number * crew_limit;
     sct_ptr->people -= lvalue;
     SADJPEOP;
     CITY_PEOPLE -= lvalue;
@@ -869,7 +869,7 @@ enlist_cvn(void)
     cost_mtrls[MTRLS_TALONS] = CARAVANCOST * number;
     cost_mtrls[MTRLS_WOOD] = CARAVANWOOD * number;
     food_limit = crew_limit * number;
-    cost_mtrls[MTRLS_FOOD] = food_limit * 2 * conq_supply_level;
+    cost_mtrls[MTRLS_FOOD] = (itemtype) food_limit * 2 * conq_supply_level;
 
     /* check adjustments */
     sct_cost_adjust(0, sct_ptr, &(cost_mtrls[0]));
@@ -893,7 +893,7 @@ enlist_cvn(void)
 	  bottommsg(string);
 	  if (y_or_n() == FALSE) return;
 	  food_limit = CITY_MTRLS[i] / food_limit;
-	  cost_mtrls[i] = food_limit * crew_limit * number;
+	  cost_mtrls[i] = (itemtype) food_limit * crew_limit * number;
 	}
       } else if (i == MTRLS_FOOD) {
 	food_limit = 2 * conq_supply_level;
@@ -915,7 +915,7 @@ enlist_cvn(void)
       spt_talons = food_limit * CVNMAINT * number;
     }
     cost_mtrls[i] += spt_talons;
-    cost_mtrls[MTRLS_FOOD] = food_limit * crew_limit * number;
+    cost_mtrls[MTRLS_FOOD] = (itemtype) food_limit * crew_limit * number;
 
     /* query them */
     if (conq_expert == FALSE) {
@@ -994,7 +994,7 @@ enlist_cvn(void)
 
   /* check crew */
   if (CVN_CREW != crew_limit) {
-    lvalue = (long) CVN_CREW * CVN_SIZE + number * crew_limit;
+    lvalue = (long) CVN_CREW * CVN_SIZE + (long) number * crew_limit;
     CVN_CREW = (uns_char) (lvalue / (CVN_SIZE + number));
     VADJCREW;
   }
@@ -1004,7 +1004,7 @@ enlist_cvn(void)
     VADJPEOP;
   }
   if (CVN_SPLY != food_limit) {
-    lvalue = (long) CVN_SPLY * CVN_SIZE + number * food_limit;
+    lvalue = (long) CVN_SPLY * CVN_SIZE + (long) number * food_limit;
     CVN_SPLY = (uns_char) (lvalue / (double) (CVN_SIZE + number) + 0.5);
     VADJSPLY;
   }
@@ -1030,7 +1030,7 @@ enlist_cvn(void)
     }
 
     /* now take the people */
-    lvalue = number * crew_limit;
+    lvalue = (long) number * crew_limit;
     sct_ptr->people -= lvalue;
     SADJPEOP;
     CITY_PEOPLE -= lvalue;

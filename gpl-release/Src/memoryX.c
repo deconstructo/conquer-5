@@ -39,7 +39,7 @@
 
 /* CLR_MEMORY -- Clear out a patch of memory */
 void
-clr_memory(char *mem_ptr, int len)
+clr_memory(char *mem_ptr, size_t len)
 {
   /* clean out len bytes of data */
 #ifdef BZERO
@@ -428,7 +428,7 @@ new_mapchar(char *mem_ptr)
   }
 
   /* zeroify it */
-  clr_memory( mem_ptr, MAPX * MAPY * sizeof(char));
+  clr_memory( mem_ptr, (size_t) MAPX * MAPY * sizeof(char));
   return(mem_ptr);
 }
 
@@ -446,7 +446,7 @@ new_mapshort(short *mem_ptr)
   }
 
   /* zeroify it */
-  clr_memory( (char *) mem_ptr, MAPX * MAPY * sizeof(short) );
+  clr_memory( (char *) mem_ptr, (size_t) MAPX * MAPY * sizeof(short) );
   return(mem_ptr);
 }
 
@@ -463,7 +463,7 @@ new_maplong(long *mem_ptr)
   }
 
   /* zeroify it */
-  clr_memory( (char *) mem_ptr, MAPX * MAPY * sizeof(long) );
+  clr_memory( (char *) mem_ptr, (size_t) MAPX * MAPY * sizeof(long) );
   return(mem_ptr);
 }
 

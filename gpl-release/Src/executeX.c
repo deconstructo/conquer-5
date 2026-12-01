@@ -1651,19 +1651,19 @@ execute(int cntry)
 	cmdhold = 0;
 	if (line[0] == 'D') {
 	  /* double values -- %lf needed no matter what anyone says */
-	  if (sscanf(line, "%s\t%d\t%d\t%lf\t%lf\t%12s\t%12s", string,
+	  if (sscanf(line, "%" CQ_XSTR(BIGLTH_W) "s	%d\t%d\t%lf\t%lf\t%12s\t%12s", string,
 		     &cmdhold, &idnum, &dval1, &dval2, str1, str2) != 7) {
 	    err = TRUE;
 	  }
 	} else if (line[0] == 'L') {
 	  /* long values */
-	  if (sscanf(line, "%s\t%d\t%d\t%ld\t%ld\t%12s\t%12s", string,
+	  if (sscanf(line, "%" CQ_XSTR(BIGLTH_W) "s	%d\t%d\t%ld\t%ld\t%12s\t%12s", string,
 		     &cmdhold, &idnum, &lval1, &lval2, str1, str2) != 7) {
 	    err = TRUE;
 	  }
 	} else {
 	  /* integer values */
-	  if (sscanf(line, "%s\t%d\t%d\t%d\t%d\t%12s\t%12s", string,
+	  if (sscanf(line, "%" CQ_XSTR(BIGLTH_W) "s	%d\t%d\t%d\t%d\t%12s\t%12s", string,
 		     &cmdhold, &idnum, &ival1, &ival2, str1, str2) != 7) {
 	    err = TRUE;
 	  }

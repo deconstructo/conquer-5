@@ -179,7 +179,7 @@ fork_edit_on_file(char *fname, char *pstr)
     tmp_fd = open(tmp_file_targ, O_RDONLY | O_NOFOLLOW);
     priv_game();
     if (tmp_fd >= 0) {
-      game_fd = open(fname, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0666);
+      game_fd = open(fname, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0600);
       if ((game_fd < 0) ||
 	  (copy_fd(tmp_fd, game_fd, EDIT_MAXSIZE) != 0)) {
 	errormsg("Unable to store the edited file");

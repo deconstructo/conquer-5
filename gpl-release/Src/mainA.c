@@ -190,10 +190,8 @@ main(int argc, char **argv)
   }
 
   /* may now replace user identity */
-  /* game files are private to the game when running with privileges */
-  if (priv_is_setid()) {
-    (void) umask(DEFAULT_UMASK);
-  }
+  /* game files are private to the game (whatever the caller's umask) */
+  (void) umask(DEFAULT_UMASK);
 
   /* set proper defaultdir */
   init_datadir();

@@ -141,7 +141,7 @@ priority(void)
   FILE *in;
   char line[LINE_LEN];
   time_t clock_val;
-  struct tm *t;
+  struct tm tm_buf, *t;
   char *p, *day, *values;
   char c1, c2;
   int d;
@@ -151,7 +151,10 @@ priority(void)
   if (in == NULL) {
     return('O');
   }
-  t = localtime(&clock_val);
+  if ((t = localtime_r(&clock_val, &tm_buf)) == NULL) {
+    fclose(in);
+    return('O');
+  }
   while (fgets(line, LINE_LEN, in) != NULL) {
     p = line;
     SKIP_SPACE(p);

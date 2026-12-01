@@ -64,6 +64,7 @@
 #define LINELTH		100	/* Num characters in generic string */
 #define FILELTH		255	/* Num characters in maximum file name */
 #define BIGLTH		500	/* Num characters in large string */
+#define BIGLTH_W	499	/* scanf() width for a BIGLTH buffer */
 #define OPT_LTH		40	/* maximum characters for option names */
 #define MOTDLINES	4	/* Maximum number of lines in MOTD */
 #define FULLPCT		100	/* Maximum setting of national stats */

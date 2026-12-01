@@ -1548,7 +1548,7 @@ read_data(void)
 
   /* read in the sector information */
   checkval = MAPX * MAPY;
-  if ((bytes = fread(*sct, sizeof(struct s_sector), MAPX * MAPY, fdata))
+  if ((bytes = fread(*sct, sizeof(struct s_sector), (size_t) MAPX * MAPY, fdata))
      != checkval) {
     fprintf(fupdate, "ERROR: sector data not read\n");
     fprintf(fupdate, "Wrong data size (%ld vs. %d)\n", bytes, checkval);

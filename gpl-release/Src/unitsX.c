@@ -221,10 +221,10 @@ navy_support(NAVY_PTR n1_ptr, itemtype *out_costs, int amount)
   /* compute food costs */
   for (i = 0; i < NSHP_NUMBER; i++) {
     val = cargo_holds(n1_ptr->ships[i]);
-    out_costs[MTRLS_FOOD] += val * n1_ptr->crew * amount;
+    out_costs[MTRLS_FOOD] += (itemtype) val * n1_ptr->crew * amount;
     out_costs[MTRLS_TALONS] += val * NAVYMAINT * amount;
     if (i == NSHP_GALLEYS) {
-      out_costs[MTRLS_FOOD] += val * n1_ptr->people * amount;
+      out_costs[MTRLS_FOOD] += (itemtype) val * n1_ptr->people * amount;
     }
   }
   mgk_cost_adjust(2, out_costs);
@@ -1318,7 +1318,7 @@ set_armycosts(NTN_PTR n1_ptr, itemtype *cost_ptr, int type, int size)
   /* figure out the costs */
   cost_ptr[MTRLS_TALONS] = size * ainfo_list[type].tal_enlist;
   cost_ptr[MTRLS_METALS] = size * ainfo_list[type].ore_enlist;
-  cost_ptr[MTRLS_FOOD] = size * conq_supply_level;
+  cost_ptr[MTRLS_FOOD] = (itemtype) size * conq_supply_level;
 
   /* check for sapper */
   if (a_sapper(type) &&

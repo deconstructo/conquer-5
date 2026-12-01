@@ -94,7 +94,7 @@
 #define CQ_IS_ARRAY(a) \
   (!__builtin_types_compatible_p(__typeof__(a), __typeof__(&(a)[0])))
 #define CQ_ARRAY_SIZE(a) (sizeof(a) + 0 * sizeof(struct { \
-  int destination_must_be_an_array: CQ_IS_ARRAY(a) ? 1 : -1; }))
+  unsigned int destination_must_be_an_array: CQ_IS_ARRAY(a) ? 1 : -1; }))
 #else
 #define CQ_ARRAY_SIZE(a) sizeof(a)
 #endif

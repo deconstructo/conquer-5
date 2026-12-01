@@ -1818,9 +1818,9 @@ rand_sector(int x, int y, int range, int nowater, int visionrand)
     if ((visionrand) &&
 	(count++ < 20)) {
       newx = x - range +
-	rand_val(distort_vision(x , y, range, MAPX * MAPY) + 1);
+	rand_val(distort_vision(x , y, range, (long) MAPX * MAPY) + 1);
       newy = y - range +
-	rand_val(distort_vision(x , y, range, MAPX * MAPY) + 1);
+	rand_val(distort_vision(x , y, range, (long) MAPX * MAPY) + 1);
     } else {
       newx = x + (range - rand_val(range + 1));
       newy = y + (range - rand_val(range + 1));

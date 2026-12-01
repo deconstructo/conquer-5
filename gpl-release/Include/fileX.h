@@ -327,7 +327,7 @@ extern void army_sort(int skipnears);
 extern void city_sort(void);
 
 /* CLR_MEMORY -- Clear out a patch of memory */
-extern void clr_memory(char *mem_ptr, int len);
+extern void clr_memory(char *mem_ptr, size_t len);
 
 /* CRT_ARMY -- Build an army unit assigning an id number to it
                   based on the type of the new unit.              */
