@@ -62,7 +62,7 @@ show_cursor(void)
 
   /* determine original vertical offset */
   if ((curmap_screen[zoom_level].oddlift) &&
-      (xcurs % 2 == 1)) {
+      (xcurs % 2 != 0)) {
     yhold = 1;
   } else {
     yhold = 0;
@@ -103,7 +103,7 @@ max_ycurs(int xval)
 
   /* check for adjustments */
   if (curmap_screen[zoom_level].oddlift &&
-      ((xval - xoffset) % 2 == 1)) {
+      ((xval - xoffset) % 2 != 0)) {
     /* hopefully this will work in all cases */
     available--;
   }
@@ -145,7 +145,7 @@ centermap(void)
 
   /* assure that edge is set properly */
   if ((curmap_screen[zoom_level].oddlift) &&
-      (((xoffset + MAPX) % 2) == 1)) {
+      (((xoffset + MAPX) % 2) != 0)) {
     xoffset++;
     xcurs--;
   }
@@ -1298,7 +1298,7 @@ show_sect(int x, int y, int x_loc, int y_loc, int method)
     x_loc = (tmp - xoffset) * curmap_screen[zoom_level].xshift;
     y_loc = (y - yoffset) * curmap_screen[zoom_level].yshift;
     if (curmap_screen[zoom_level].oddlift &&
-	((x % 2) == 1)) {
+	((x % 2) != 0)) {
       y_loc++;
     }
     y_loc = SCREEN_Y_SIZE - y_loc - 1;

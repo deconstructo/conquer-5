@@ -90,7 +90,7 @@ map_within(int xa, int ya, int xb, int yb, int range)
   if (world.hexmap) {
 
     /* translate */
-    if ((xa % 2) == 1) {
+    if ((xa % 2) != 0) {
       ydiff = -ydiff;
     }
 
