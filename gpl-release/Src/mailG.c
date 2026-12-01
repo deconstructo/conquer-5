@@ -51,7 +51,7 @@ extern int email_collim;
 
 /* ML_FIRST -- Find the first unread mail message */
 static int
-ml_first PARM_0(void)
+ml_first(void)
 {
   /* search through the list of mail messages */
   cur_count = 1;
@@ -80,7 +80,7 @@ ml_first PARM_0(void)
 
 /* ML_COUNTEM -- Find the current pointer position and totals */
 static int
-ml_countem PARM_0(void)
+ml_countem(void)
 {
   RMAIL_PTR rmail_tmp;
 
@@ -101,7 +101,7 @@ ml_countem PARM_0(void)
 
 /* ML_HELP -- Show some documentation */
 static int
-ml_help PARM_0(void)
+ml_help(void)
 {
   /* create the help system */
   create_help("Conquer Mail Reader Command List",
@@ -111,7 +111,7 @@ ml_help PARM_0(void)
 
 /* RMAIL_HEADER -- Retrieve the header from the file */
 static int
-rmail_header PARM_1(FILE *, infp)
+rmail_header(FILE *infp)
 {
   char buf[BIGLTH];
   int lstr = 0;
@@ -200,7 +200,7 @@ rmail_header PARM_1(FILE *, infp)
 
 /* OPEN_MAILBOX -- Read in all of the messages inside the mail box */
 static int
-open_mailbox PARM_0(void)
+open_mailbox(void)
 {
   RMAIL_PTR rmail_ptr = NULL;
   MAILD_PTR maild_ptr = NULL, nextmail_ptr = NULL;
@@ -281,7 +281,7 @@ static int lockid;
 
 /* RMAIL_CLOSE -- Store the mail messages and remove the lock */
 void
-rmail_close PARM_0(void)
+rmail_close(void)
 {
   /* remove the original file */
   sprintf(string, "%s.%s", nationname, msgtag);
@@ -305,7 +305,7 @@ rmail_close PARM_0(void)
 
 /* FORMAT_STR -- Generate a string from the supplied format */
 static void
-format_str PARM_3 (RMAIL_PTR, rmail_ptr, char *, format, char *, outstr)
+format_str(RMAIL_PTR rmail_ptr, char *format, char *outstr)
 {
   int i, j = 0;
   char *ch_ptr;
@@ -362,7 +362,7 @@ format_str PARM_3 (RMAIL_PTR, rmail_ptr, char *, format, char *, outstr)
 
 /* RMAIL_MSTART -- Prepare a mail message for editing */
 static void
-rmail_mstart PARM_3(int, isreply, int, quotemsg, RMAIL_PTR, msg_ptr )
+rmail_mstart(int isreply, int quotemsg, RMAIL_PTR msg_ptr)
 {
   MAILD_PTR in_line, out_line = NULL;
   char buf[LINELTH];
@@ -539,7 +539,7 @@ rmail_mstart PARM_3(int, isreply, int, quotemsg, RMAIL_PTR, msg_ptr )
 
 /* DO_EMAIL -- Send a normal mail message */
 int
-do_email PARM_0(void)
+do_email(void)
 {
   /* call the prefix routine */
   rmail_mstart(FALSE, FALSE, NULL);
@@ -548,7 +548,7 @@ do_email PARM_0(void)
 
 /* ML_CENTER_HSTART -- Align the header starting position to center current */
 static void
-ml_center_hstart PARM_0(void)
+ml_center_hstart(void)
 {
   hdr_start = cur_count - (LINES - 8) / 2;
   if (hdr_start < 1) hdr_start = 1;
@@ -556,7 +556,7 @@ ml_center_hstart PARM_0(void)
 
 /* ML_REALIGN -- Realign the bottom portion of the mail message */
 static int
-ml_realign PARM_0(void)
+ml_realign(void)
 {
   if (read_line != NULL) {
     travel_line = read_line->next;
@@ -578,7 +578,7 @@ ml_realign PARM_0(void)
 
 /* ML_DOWNONE -- Move down one line */
 static int
-ml_downone PARM_0(void)
+ml_downone(void)
 {
   /* go down a single line */
   if ((read_line != NULL) &&
@@ -593,7 +593,7 @@ ml_downone PARM_0(void)
 
 /* ML_BOTTOM -- Move down to the bottom of the message */
 static int
-ml_bottom PARM_0(void)
+ml_bottom(void)
 {
   /* go down all the way */
   while ((read_line != NULL) &&
@@ -608,7 +608,7 @@ ml_bottom PARM_0(void)
 
 /* ML_TOP -- Move to the very top of the current mail message */
 static int
-ml_top PARM_0(void)
+ml_top(void)
 {
   /* set back to the beginning */
   if (read_msg != NULL) {
@@ -619,7 +619,7 @@ ml_top PARM_0(void)
 
 /* ML_PAGEUP -- Move up a page of text */
 static int
-ml_pageup PARM_0(void)
+ml_pageup(void)
 {
   /* page mail up */
   if (read_line != NULL) {
@@ -638,7 +638,7 @@ ml_pageup PARM_0(void)
 
 /* ML_UPONE -- Move upward one line */
 static int
-ml_upone PARM_0(void)
+ml_upone(void)
 {
   if ((read_line != NULL) &&
       (read_line->prev != NULL)) {
@@ -649,7 +649,7 @@ ml_upone PARM_0(void)
 
 /* ML_TO_NEXT -- Move to the appropriate next mail message */
 static
-void ml_to_next PARM_1(int, non_deleted)
+void ml_to_next(int non_deleted)
 {
   /* is there a current and a next? */
   if ((read_msg != NULL) &&
@@ -681,7 +681,7 @@ void ml_to_next PARM_1(int, non_deleted)
 
 /* ML_NEXT -- Move to the next mail message */
 static int
-ml_next PARM_0(void)
+ml_next(void)
 {
   ml_to_next(FALSE);
   return(0);
@@ -689,7 +689,7 @@ ml_next PARM_0(void)
 
 /* ML_NEXTUND -- Move to the next undeleted mail message */
 static int
-ml_nextund PARM_0(void)
+ml_nextund(void)
 {
   ml_to_next(TRUE);
   return(0);
@@ -697,7 +697,7 @@ ml_nextund PARM_0(void)
 
 /* ML_PAGEDOWN -- Move the currently viewed message down one screen */
 static int
-ml_pagedown PARM_0(void)
+ml_pagedown(void)
 {
   MAILD_PTR readl_hold = read_line;
 
@@ -735,7 +735,7 @@ ml_pagedown PARM_0(void)
 
 /* ML_TO_PREV -- Move to the appropriate previous mail message */
 static
-void ml_to_prev PARM_1(int, non_deleted)
+void ml_to_prev(int non_deleted)
 {
   /* go to the previous non-deleted message */
   if ((read_msg != NULL) &&
@@ -767,7 +767,7 @@ void ml_to_prev PARM_1(int, non_deleted)
 
 /* ML_PREV -- Move to the previous mail message */
 static int
-ml_prev PARM_0(void)
+ml_prev(void)
 {
   ml_to_prev(FALSE);
   return(0);
@@ -775,7 +775,7 @@ ml_prev PARM_0(void)
 
 /* ML_PREVUND -- Move to the previous undeleted mail message */
 static int
-ml_prevund PARM_0(void)
+ml_prevund(void)
 {
   ml_to_prev(TRUE);
   return(0);
@@ -783,7 +783,7 @@ ml_prevund PARM_0(void)
 
 /* ML_PURGE -- Purge all of the deleted mail messages */
 static int
-ml_purge PARM_0(void)
+ml_purge(void)
 {
   RMAIL_PTR rmail_tmp;
 
@@ -847,7 +847,7 @@ ml_purge PARM_0(void)
 
 /* ML_QUIT -- Exit the mail reader */
 static int
-ml_quit PARM_0(void)
+ml_quit(void)
 {
   ml_done = TRUE;
   return(0);
@@ -855,7 +855,7 @@ ml_quit PARM_0(void)
 
 /* ML_PANDQ -- Purge the mail and then exit */
 static int
-ml_pandq PARM_0(void)
+ml_pandq(void)
 {
   ml_quit();
   ml_purge();
@@ -864,7 +864,7 @@ ml_pandq PARM_0(void)
 
 /* ML_GOTO -- Jump to a specified mail message */
 static int
-ml_goto PARM_0(void)
+ml_goto(void)
 {
   /* query them */
   mvaddstr(LINES - 1, 0, "Move to what mail message? ");
@@ -897,7 +897,7 @@ ml_goto PARM_0(void)
 
 /* ML_DELETE -- Mark the current message for deletion */
 static int
-ml_delete PARM_0(void)
+ml_delete(void)
 {
   /* do it */
   if (read_msg != NULL) {
@@ -908,7 +908,7 @@ ml_delete PARM_0(void)
 
 /* ML_DMARKALL -- Mark all (or all read) messages for deletion */
 static void
-ml_dmarkall PARM_1(int, readonly)
+ml_dmarkall(int readonly)
 {
   RMAIL_PTR rmail_tmp;
 
@@ -926,7 +926,7 @@ ml_dmarkall PARM_1(int, readonly)
 
 /* ML_DELREAD -- Query user to Mark ALL read messages for deletion */
 static int
-ml_delread PARM_0(void)
+ml_delread(void)
 {
   bottommsg("Mark all mail that has been read for deletion? ");
   if (y_or_n()) {
@@ -937,7 +937,7 @@ ml_delread PARM_0(void)
 
 /* ML_DELALL -- Query user to Mark ALL messages for deletion */
 static int
-ml_delall PARM_0(void)
+ml_delall(void)
 {
   bottommsg("Mark ALL mail messages for deletion? ");
   if (y_or_n()) {
@@ -948,7 +948,7 @@ ml_delall PARM_0(void)
 
 /* ML_DELNEXT -- Delete the current message and go to the next */
 static int
-ml_delnext PARM_0(void)
+ml_delnext(void)
 {
   ml_delete();
   ml_nextund();
@@ -957,7 +957,7 @@ ml_delnext PARM_0(void)
 
 /* ML_DELPREV -- Delete the current message and go to the previous */
 static int
-ml_delprev PARM_0(void)
+ml_delprev(void)
 {
   ml_delete();
   ml_prevund();
@@ -966,7 +966,7 @@ ml_delprev PARM_0(void)
 
 /* ML_UNDELETE -- Undelete the current or previously deleted message */
 static int
-ml_undelete PARM_0(void)
+ml_undelete(void)
 {
   RMAIL_PTR rmail_tmp;
 
@@ -996,7 +996,7 @@ ml_undelete PARM_0(void)
 
 /* ML_UNREAD -- Unread the current or previously read message */
 static int
-ml_unread PARM_0(void)
+ml_unread(void)
 {
   RMAIL_PTR rmail_tmp;
 
@@ -1026,7 +1026,7 @@ ml_unread PARM_0(void)
 
 /* ML_TOGGLE -- Toggle the header mode */
 static int
-ml_toggle PARM_0(void)
+ml_toggle(void)
 {
   header_mode ^= TRUE;
   return(0);
@@ -1034,7 +1034,7 @@ ml_toggle PARM_0(void)
 
 /* ML_MAIL -- Send some mail */
 static int
-ml_mail PARM_0(void)
+ml_mail(void)
 {
   rmail_mstart(FALSE, FALSE, NULL);
   return(0);
@@ -1042,7 +1042,7 @@ ml_mail PARM_0(void)
 
 /* ML_QREPLY -- Send a quoted reply */
 static int
-ml_qreply PARM_0(void)
+ml_qreply(void)
 {
   rmail_mstart(TRUE, TRUE, read_msg);
   return(0);
@@ -1050,7 +1050,7 @@ ml_qreply PARM_0(void)
 
 /* ML_REPLY -- Send a quoted reply */
 static int
-ml_reply PARM_0(void)
+ml_reply(void)
 {
   rmail_mstart(TRUE, FALSE, read_msg);
   return(0);
@@ -1058,7 +1058,7 @@ ml_reply PARM_0(void)
 
 /* ML_QFORWARD -- Send a quoted reply */
 static int
-ml_qforward PARM_0(void)
+ml_qforward(void)
 {
   rmail_mstart(FALSE, TRUE, read_msg);
   return(0);
@@ -1066,7 +1066,7 @@ ml_qforward PARM_0(void)
 
 /* ML_FORWARD -- Send a quoted reply */
 static int
-ml_forward PARM_0(void)
+ml_forward(void)
 {
   rmail_mstart(FALSE, -1, read_msg);
   return(0);
@@ -1074,7 +1074,7 @@ ml_forward PARM_0(void)
 
 /* ML_SHOW -- Show the mail message */
 static void
-ml_show PARM_0(void)
+ml_show(void)
 {
   /* clean up shop */
   line_pos = 0;
@@ -1259,7 +1259,7 @@ ml_show PARM_0(void)
 
 /* RMAIL_PARSE -- Peruse all of the mail for the user */
 int
-rmail_parse PARM_0(void)
+rmail_parse(void)
 {
   int first_time = TRUE;
   FNCI fnc_ptr;
@@ -1340,7 +1340,7 @@ rmail_parse PARM_0(void)
 
 /* ML_OPTIONS -- Quickie command to allow the setting of options */
 static int
-ml_options PARM_0(void)
+ml_options(void)
 {
   option_cmd(reader_keysys, &reader_bindings);
   return(0);
@@ -1470,7 +1470,7 @@ KBIND_STRUCT reader_klist[] = {
 
 /* ALIGN_READER_KEYS -- Align all of the mail reader keys */
 void
-align_reader_keys PARM_0(void)
+align_reader_keys(void)
 {
   /* initialize the system */
   if (reader_bindings == NULL) {

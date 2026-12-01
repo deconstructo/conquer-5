@@ -30,7 +30,7 @@
 
 /* MIL_UPPOW -- Go upward with military powers */
 static void
-mil_uppow PARM_1(long, powerval)
+mil_uppow(long powerval)
 {
   /* increase statistics based on the power */
   switch (powerval) {
@@ -79,7 +79,7 @@ mil_uppow PARM_1(long, powerval)
 
 /* CIV_UPPOW -- Increase civilian statistics */
 static void
-civ_uppow PARM_1(long, powerval)
+civ_uppow(long powerval)
 {
   /* now increase statistics based on the power */
   switch (powerval) {
@@ -150,7 +150,7 @@ civ_uppow PARM_1(long, powerval)
 
 /* WIZ_UPPOW -- Increase wizardry statistics */
 static void
-wiz_uppow PARM_1(long, powerval)
+wiz_uppow(long powerval)
 {
   /* now increase statistics based on the power */
   switch (powerval) {
@@ -173,7 +173,7 @@ wiz_uppow PARM_1(long, powerval)
 
 /* MIL_DOWNPOW -- Decrease military statistics */
 static void
-mil_downpow PARM_1(long, powerval)
+mil_downpow(long powerval)
 {
   switch (powerval) {
   case MM_WARRIOR:
@@ -225,7 +225,7 @@ mil_downpow PARM_1(long, powerval)
 
 /* CIV_DOWNPOW -- Decrease civilian statistics */
 static void
-civ_downpow PARM_1(long, powerval)
+civ_downpow(long powerval)
 {
   /* now decrease statistics based on the power */
   switch (powerval) {
@@ -290,7 +290,7 @@ civ_downpow PARM_1(long, powerval)
 
 /* WIZ_DOWNPOW -- Increase wizardry statistics */
 static void
-wiz_downpow PARM_1(long, powerval)
+wiz_downpow(long powerval)
 {
   /* now decrease statistics based on the power */
   switch (powerval) {
@@ -313,7 +313,7 @@ wiz_downpow PARM_1(long, powerval)
 
 /* ADD_POWERS -- Provide enhancment from list of magic powers */
 void
-add_powers PARM_2(int, powtype, long, powlist)
+add_powers(int powtype, long powlist)
 {
   int count, maxval;
   long curpow = 1L;
@@ -354,7 +354,7 @@ add_powers PARM_2(int, powtype, long, powlist)
 
 /* KILL_POWERS -- Remove enhancment from list of magic powers */
 void
-kill_powers PARM_2(int, powtype, long, powlist)
+kill_powers(int powtype, long powlist)
 {
   int count, maxval;
   long curpow = 1L;
@@ -395,7 +395,7 @@ kill_powers PARM_2(int, powtype, long, powlist)
 
 /* MAGIC_OK -- Is the new magic power possible, for the given class? */
 int
-magic_ok PARM_2(int, magic_type, int, new_mint)
+magic_ok(int magic_type, int new_mint)
 {
   long new_magic = (1L << new_mint);
   MAGIC_PTR tmp_mgptr = NULL;
@@ -425,7 +425,7 @@ magic_ok PARM_2(int, magic_type, int, new_mint)
 
 /* RAND_MAGIC -- Assign a random magical power; return power if successful */
 long
-rand_magic PARM_1( int, magic_type )
+rand_magic(int magic_type)
 {
   long new_magic = 0L;
   int new_int, number, count = 0, was_set = FALSE;
@@ -458,7 +458,7 @@ rand_magic PARM_1( int, magic_type )
   
 /* MGK_SCTVAL -- Magical combat bonus for a given sector */
 int
-mgk_sctval PARM_3(NTN_PTR, n1_ptr, int, x, int, y)
+mgk_sctval(NTN_PTR n1_ptr, int x, int y)
 {
   int hold = 0;
 
@@ -507,6 +507,7 @@ mgk_sctval PARM_3(NTN_PTR, n1_ptr, int, x, int, y)
     if (MAGIC(n1_ptr->powers[MAG_WIZARDRY], MW_WATER)) {
       hold += 5;
     }
+    FALLTHROUGH;
   case VEG_JUNGLE:
     /* advantage in such sectors */
     if (MAGIC(n1_ptr->powers[MAG_CIVILIAN], MC_AMPHIBIAN)) {

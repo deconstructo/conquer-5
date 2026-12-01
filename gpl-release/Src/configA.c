@@ -163,7 +163,7 @@ static int cfg_world;
 
 /* ZEROWORLD -- Routine to initialize the entire world */
 void
-zeroworld PARM_0(void)
+zeroworld(void)
 {
   int i;
 
@@ -182,7 +182,7 @@ zeroworld PARM_0(void)
 
 /* BLD_DEFAULTS -- The routine sets the default world creation values */
 static void
-bld_defaults PARM_0(void)
+bld_defaults(void)
 {
   strcpy(world.demigod, LOGIN);
   strcpy(world.addpwd, world.passwd);
@@ -247,7 +247,7 @@ bld_defaults PARM_0(void)
 
 /* BLD_ITEM -- Show an item of information */
 static void
-bld_item PARM_3 (int, x, int, y, int, itemnum)
+bld_item(int x, int y, int itemnum)
 {
   char info_str[40];
   int count, len;
@@ -511,7 +511,7 @@ bld_item PARM_3 (int, x, int, y, int, itemnum)
 
 /* BLD_DISPLAY -- The routine shows all of the information for building */
 static void
-bld_display PARM_1(int, curnum)
+bld_display(int curnum)
 {
   int count, xloc = 1, yloc = BLD_START;
 
@@ -538,7 +538,7 @@ bld_display PARM_1(int, curnum)
 
 /* IN_AND_CHECK -- Enter and check the data */
 static long
-in_and_check PARM_3(long, min_val, long, max_val, char *, hstr)
+in_and_check(long min_val, long max_val, char *hstr)
 {
   long value;
 
@@ -560,7 +560,7 @@ in_and_check PARM_3(long, min_val, long, max_val, char *, hstr)
 
 /* BLD_CHANGE -- Routine to adjust values for creation customization */
 static void
-bld_change PARM_1 (int, itemnum)
+bld_change(int itemnum)
 {
   char passwd[PASSLTH + 1];
   int xloc, yloc, len;
@@ -1156,7 +1156,7 @@ bld_change PARM_1 (int, itemnum)
 
 /* BLD_TITLE -- Place the title of the interface on the screen */
 static void
-bld_title PARM_2(char *, desc_str, char *, title_str)
+bld_title(char *desc_str, char *title_str)
 {
   sprintf(string, "Datadir: %s", datadirname);
   errorbar(desc_str, string);
@@ -1168,7 +1168,7 @@ bld_title PARM_2(char *, desc_str, char *, title_str)
 /* MAKEWORLD -- This routine is the backbone for creation of the world
                 The rflag indicates that a scenario should be read in. */
 void
-makeworld PARM_1 (int, rflag)
+makeworld(int rflag)
 {
   char passwd[PASSLTH+1], tnews_fname[LINELTH];
   int i, valid, done;
@@ -1310,7 +1310,7 @@ makeworld PARM_1 (int, rflag)
 
 /* BLD_CONFIG -- Set the configurations of the world */
 int
-bld_config PARM_1(int, buildit)
+bld_config(int buildit)
 {
   char *help_str;
   int done, current;
@@ -1474,6 +1474,7 @@ bld_config PARM_1(int, buildit)
 	}
 	break;
       }
+      FALLTHROUGH;
     default:
       /* let 'em hear it */
       beep();

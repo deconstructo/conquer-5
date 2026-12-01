@@ -38,49 +38,11 @@
  *
  */
 
+
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
-#include <stdio.h>
-#include <ctype.h>
-
-/* Try to detect if standard headers exist */
-#ifdef __has_include
-    #if __has_include(<stdlib.h>)
-        #include <stdlib.h>
-        #define HAVE_STDLIB_H
-    #endif
-    #if __has_include(<string.h>)
-        #include <string.h>
-        #define HAVE_STRING_H
-    #endif
-#elif defined(__STDC__) && __STDC__
-    /* Assume C89 compliance */
-    #include <stdlib.h>
-    #include <string.h>
-    #define HAVE_STDLIB_H
-    #define HAVE_STRING_H
-#endif
-
-/* Fallback declarations for systems without standard headers */
-#ifndef HAVE_STDLIB_H
-extern char *malloc();
-extern void exit();
-#endif
-
-#ifndef HAVE_STRING_H
-extern char *strcpy();
-extern int strlen();
-extern int strcmp();
-#endif
-
-
-/* function checker */
-#ifndef toupper
-extern int toupper();
-#endif /* toupper */
-#ifndef islower
-extern int islower();
-#endif /* islower */
 
 /* system definitions just in case */
 #ifndef FALSE
@@ -108,71 +70,44 @@ typedef struct holder {
 } L_DATA, *L_PTR;
 
 /* pointer to head of list of lines */
-L_PTR head;
+static L_PTR head;
 
 /* usage string */
-static char usage[]="Usage: %s [-num -h] [infile] [outfile]\n\
+static const char usage[]="Usage: %s [-num -h] [infile] [outfile]\n\
 	-h		display this screen\n\
 	-i		treat upper and lower case characters as equivalent\n\
 	-num		Sort on first num characters\n";
 
 /* number of characters for comparison */
-int compnum = DEFAULT_COMP;
+static int compnum = DEFAULT_COMP;
 
 /* flag for folding upper and lowercase characters */
-int iflag = FALSE;
+static int iflag = FALSE;
 
 /* file pointers to infile and outfile */
-FILE *infile, *outfile;
+static FILE *infile, *outfile;
 
 /* macros */
-#define UPPER(x) ((islower(x))?(toupper(x)):(x))
+#define UPPER(x) (toupper((unsigned char) (x)))
 
-/* external system funtions */
-#ifdef BSD
-#include <strings.h>
-#else
-#include <string.h>
-#endif /* BSD */
-
-/* Only declare standard functions on very old systems */
-#if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 199901L
-#if !defined(__GNUC__) || __GNUC__ < 3
-#ifndef ULTRIX
-#ifndef AIX
-extern int fprintf();
-#endif /* AIX */
-#endif /* ULTRIX */
-#ifdef HPUX
-extern int __filbuf();
-#else
-extern int _filbuf();
-#endif /* HPUX */
-extern int fclose();
-extern void exit();
-extern char *malloc();
-#endif /* old GCC */
-#endif /* old C standard */
+static int get_line(char data[]);
+static void place(const char data[]);
+static void send_out(void);
+static int comp_line(const char *a, const char *b);
+static L_PTR build_node(const char data[], L_PTR nptr);
 
 /* the whole enchaladas */
 int
-main(argc, argv)
-  int argc;
-  char *argv[];
+main(int argc, char *argv[])
 {
-  /* declare temporary variables and functions */
+  /* declare temporary variables */
   int i, j, num_args = 0, l, innum = 0,outnum = 0;
-  FILE *fopen();
-  int get_line();
-  void place(), send_out();
 
   /* input string */
   char data[MAX_STR];
 
-#ifndef VAXC
   infile = stdin;
   outfile = stdout;
-#endif
 
   /* parse command line arguments */
   for (i = 1; i < argc; i++) {
@@ -193,19 +128,17 @@ main(argc, argv)
 	fprintf(stderr, "%s: Too many parameters\n", argv[0]);
 	fprintf(stderr, usage, argv[0]);
 	exit(EX_USAGE);
-	break;
       }
       continue;
     }
-    
+
     /* process switch statements */
-    l = strlen(argv[i]);
+    l = (int) strlen(argv[i]);
     for (j = 1; j < l; j++) {
       switch(argv[i][j]) {
       case 'h':
 	fprintf(stderr, usage, argv[0]);
 	exit(EX_OK);
-	break;
       case 'i':
 	iflag = TRUE;
 	break;
@@ -222,9 +155,12 @@ main(argc, argv)
 	/* assign new comparison number */
 	compnum = 0;
 	for(; j < l && argv[i][j] >= '0' && argv[i][j] <= '9'; j++) {
-	  compnum *= 10;
-	  compnum += argv[i][j] - '0';
+	  if (compnum < MAX_STR) {
+	    compnum *= 10;
+	    compnum += argv[i][j] - '0';
+	  }
 	}
+	if (compnum > MAX_STR) compnum = MAX_STR;
 	j--;
 	break;
       default:
@@ -232,11 +168,10 @@ main(argc, argv)
 		argv[0], argv[i][j], argv[i]);
 	fprintf(stderr, usage, argv[0]);
 	exit(EX_USAGE);
-	break;
       }
     }
   }
-  
+
   /* open input file now */
   if (innum != 0) {
     if ((infile = fopen(argv[innum], "r")) == (FILE *)NULL) {
@@ -263,7 +198,7 @@ main(argc, argv)
   if (infile != stdin) {
     (void) fclose(infile);
   }
-  
+
   /* open output file now */
   if(outnum != 0) {
     if ((outfile = fopen(argv[outnum], "w")) == (FILE *)NULL) {
@@ -276,27 +211,27 @@ main(argc, argv)
 
   /* close output file if not stdout */
   if (outfile != stdout) {
-    (void) fclose(outfile);
+    if (fclose(outfile) != 0) {
+      fprintf(stderr, "%s: error writing <%s>\n", argv[0], argv[outnum]);
+      exit(EX_CANTCREAT);
+    }
   }
 
-  exit(EX_OK);
-  return(0);
+  return(EX_OK);
 }
 
 /* routine to read all characters in until carriage returns */
-int
-get_line(data)
-  char data[];
+static int
+get_line(char data[])
 {
-  int in,ch;
+  int in = 0, ch;
 
   /* discard exceptionally long lines */
-  for (in = 0;
-      !feof(infile) && (in < MAX_STR - 1) && ((ch = getc(infile)) != '\n');
-      ) {
+  while ((ch = getc(infile)) != EOF && ch != '\n') {
     /* copy valid input into data */
-    if ((ch == '\t') || (ch == ' ') || ((ch >= ' ') && (ch <= '~'))) {
-      data[in] = ch;
+    if ((in < MAX_STR - 1) &&
+	((ch == '\t') || ((ch >= ' ') && (ch <= '~')))) {
+      data[in] = (char) ch;
       in++;
     }
   }
@@ -308,23 +243,26 @@ get_line(data)
 }
 
 /* routine to output entire sorted file to outfile */
-void
-send_out()
+static void
+send_out(void)
 {
   L_PTR temp = head, prev;
   int cnt = 0;
 
+  /* nothing was read */
+  if (temp == (L_PTR)NULL) return;
+
   fprintf(outfile, "%s\n", temp->line);
   prev = temp;
   temp = temp->next;
-  
+
   while (temp != (L_PTR)NULL) {
     if ((strcmp(temp->line, prev->line) == 0) &&
 	(prev->line[0] != '5')) {
       cnt++;
     } else if (cnt != 0) {
       fprintf(outfile, "%-*.*s\t\tLast message repeated %d more %s.\n",
- 	      compnum, compnum, prev->line, cnt,
+	      compnum, compnum, prev->line, cnt,
 	      (cnt == 1) ? "time" : "times");
       cnt = 0;
       fprintf(outfile, "%s\n", temp->line);
@@ -337,13 +275,10 @@ send_out()
 }
 
 /* routine to sort list as it comes in */
-void
-place(data)
-
-  char data[];
+static void
+place(const char data[])
 {
-  L_PTR temp, build_node();
-  int comp_line();
+  L_PTR temp;
 
   /* find location for placing input */
   if (head == (L_PTR)NULL) {
@@ -368,9 +303,8 @@ place(data)
 /*    returns:  0 on equal                           */
 /*             -1 on a preceding b                   */
 /*              1 on a following b                   */
-int
-comp_line(a, b)
-  char *a, *b;
+static int
+comp_line(const char *a, const char *b)
 {
   int i;
 
@@ -390,10 +324,8 @@ comp_line(a, b)
 
 /* create L_DATA structure containing a line of data */
 /* and the next value set to the given location      */
-L_PTR
-build_node(data, nptr)
-  char data[];
-  L_PTR nptr;
+static L_PTR
+build_node(const char data[], L_PTR nptr)
 {
   L_PTR temp;
 
@@ -402,14 +334,12 @@ build_node(data, nptr)
     fprintf(stderr, "Error in creating structure memory!\n");
     exit(EX_SOFTWARE);
   }
-  if ((temp->line = (char *)malloc((strlen(data) + 1) *
-				   sizeof(char))) == NULL) {
+  if ((temp->line = strdup(data)) == NULL) {
     fprintf(stderr, "Error in creating data memory!\n");
     exit(EX_SOFTWARE);
   }
 
   /* assign the values */
-  (void) strcpy(temp->line, data);
   temp->next = nptr;
   return(temp);
 }

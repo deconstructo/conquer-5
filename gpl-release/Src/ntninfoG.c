@@ -63,7 +63,7 @@ static int ni_cycle_forward;	/* Directional Indicator */
 
 /* NI_CLRTOENTER -- Clear the area needed to enter input */
 static void
-ni_clrtoenter PARM_1(int, len)
+ni_clrtoenter(int len)
 {
   int i;
 
@@ -86,7 +86,7 @@ ni_clrtoenter PARM_1(int, len)
 
 /* NI_IGNORE -- Ain't gonna do nothing */
 static void
-ni_ignore PARM_0(void)
+ni_ignore(void)
 {
   /* don't do much of anything */
   string[0] = '\0';
@@ -94,7 +94,7 @@ ni_ignore PARM_0(void)
 
 /* NI_TITLE -- Ain't gonna do nothing but the title */
 static void
-ni_title PARM_0(void)
+ni_title(void)
 {
   /* check the setting */
   string[0] = '\0';
@@ -107,7 +107,7 @@ ni_title PARM_0(void)
 
 /* NI_INATT -- Read in an attribute value */
 static void
-ni_inatt PARM_0(void)
+ni_inatt(void)
 {
   double tempflt;
   short tempval;
@@ -194,7 +194,7 @@ ni_inatt PARM_0(void)
 
 /* NI_OUTATT -- Send out an attribute value */
 static void
-ni_outatt PARM_0(void)
+ni_outatt(void)
 {
   int prev_ch, len;
   int value;
@@ -242,7 +242,7 @@ static char *hal_strings[] = {
 
 /* NI_OUTHAL -- Output a "High" "Avg" "Low" string based on the need */
 static void
-ni_outhal PARM_0(void)
+ni_outhal(void)
 {
   int value, range;
 
@@ -273,7 +273,7 @@ ni_outhal PARM_0(void)
 
 /* NI_INSTR -- Call to read in a new string */
 static void
-ni_instr PARM_0(void)
+ni_instr(void)
 {
   /* check the input */
   if ((current == NULL) ||
@@ -293,7 +293,7 @@ ni_instr PARM_0(void)
   if (string[0] == '\0') return;
 
   /* check the string lower */
-  if (strlen(string) < current->item->minval) {
+  if ((int) strlen(string) < current->item->minval) {
     errormsg("That string was too short to be used there");
     return;
   }
@@ -323,7 +323,7 @@ ni_instr PARM_0(void)
 
 /* NI_OUTSTR -- Simple function to send out the string */
 static void
-ni_outstr PARM_0(void)
+ni_outstr(void)
 {
   /* check the input */
   string[0] = '\0';
@@ -336,7 +336,7 @@ ni_outstr PARM_0(void)
 
 /* NI_INCHAR -- Enter in a single character */
 static void
-ni_inchar PARM_0(void)
+ni_inchar(void)
 {
   int new_char;
 
@@ -361,7 +361,7 @@ ni_inchar PARM_0(void)
 
 /* NI_OUTCHAR -- Send out the single character */
 static void
-ni_outchar PARM_0(void)
+ni_outchar(void)
 {
   char buf[2];
 
@@ -378,7 +378,7 @@ ni_outchar PARM_0(void)
 
 /* NI_CYCLE -- Cycle through the various items */
 static void
-ni_cycle PARM_0(void)
+ni_cycle(void)
 {
   int value, multer, adder, modify;
 
@@ -447,7 +447,7 @@ ni_cycle PARM_0(void)
 
 /* NI_OUTIVAL -- ready the itemtype values for output */
 static void
-ni_outival PARM_0(void)
+ni_outival(void)
 {
   /* check input */
   string[0] = '\0';
@@ -464,7 +464,7 @@ ni_outival PARM_0(void)
 
 /* NI_OUTLONG -- prepare a long value for output */
 static void
-ni_outlong PARM_0(void)
+ni_outlong(void)
 {
   /* check the input */
   string[0] = '\0';
@@ -481,7 +481,7 @@ ni_outlong PARM_0(void)
 
 /* NI_INCOORD -- input the coordinates */
 static void
-ni_incoord PARM_0(void)
+ni_incoord(void)
 {
   int xloc, yloc;
 
@@ -522,7 +522,7 @@ ni_incoord PARM_0(void)
 
 /* NI_OUTCOORD -- output the coordinates */
 static void
-ni_outcoord PARM_0(void)
+ni_outcoord(void)
 {
   /* check the input */
   string[0] = '\0';
@@ -544,7 +544,7 @@ ni_outcoord PARM_0(void)
 
 /* NI_SPECIAL -- output not like any of the other routines */
 static void
-ni_special PARM_0(void)
+ni_special(void)
 {
   int value;
 
@@ -628,7 +628,7 @@ ni_special PARM_0(void)
 static NI_ITEM items[NIT_NUMBER] = {
   /* the initial empty entry */
   { "= Identifiers =", NIT_BLANK, "", "", "", NI_EMPTY | NI_BOLD,
-      19, 0, 0, ni_ignore, ni_title },
+      19, 0, 0, ni_ignore, ni_title, { NULL } },
 
   /* the nation information */
   { "Nation", NIT_NATION,
@@ -636,57 +636,57 @@ static NI_ITEM items[NIT_NUMBER] = {
       "Please enter a new name for your nation",
       "That name is already in use by another nation",
       NI_PLAYER | NI_GOD | NI_NOSPACE,
-      1, NAMELTH, 0, ni_instr, ni_outstr },
+      1, NAMELTH, 0, ni_instr, ni_outstr, { NULL } },
   { "Nation Mark", NIT_MARK,
       "This character symbol is used to mark land owned by your nation",
       "Please enter a new character to be used as your nation mark", "",
       NI_PLAYER | NI_GOD,
-      1, 1, 0, ni_inchar, ni_outchar },
+      1, 1, 0, ni_inchar, ni_outchar, { NULL } },
   { "Leader", NIT_LEADER,
       "This is the name of the noble ruler of your nation",
       "Please enter a new name for your noble leader",
       "That name does not adequately reflect the valor your leader possesses",
       NI_PLAYER | NI_GOD,
-      1, LEADERLTH, 0, ni_instr, ni_outstr },
+      1, LEADERLTH, 0, ni_instr, ni_outstr, { NULL } },
   { "Race", NIT_RACE,
       "This entry indicates the race of which your nation is composed",
       "Changing the race of this nation...",
       "You are not able to change the race of this country",
       NI_GOD,
-      1, RACE_NUMBER - 1, 1, ni_cycle, ni_special },
+      1, RACE_NUMBER - 1, 1, ni_cycle, ni_special, { NULL } },
   { "Alignment", NIT_ALIGN,
       "This indicates the tendency your nation possesses for mischief",
       "Changing the alignment of this nation...",
       "You are not able to change the alignment of this country",
       NI_GOD,
-      0, ALIGN_EVIL, 1, ni_cycle, ni_special },
+      0, ALIGN_EVIL, 1, ni_cycle, ni_special, { NULL } },
   { "Class", NIT_CLASS,
       "This indicates the governmental and/or economical basis of the nation",
       "Changing the national class of this nation...",
       "You are not able to change the class of this country",
       NI_GOD,
-      0, 0, 1, ni_cycle, ni_special },
+      0, 0, 1, ni_cycle, ni_special, { NULL } },
   { "Aggression", NIT_AGGRESS,
       "This indicates the mode the computer will use if it updates the nation",
       "Changing the computer aggressional setting of this country",
       "You are not able to change the aggression setting of this country",
       NI_GOD | NI_PLAYER,
-      0, ACT_NUMBER - 1, 1, ni_cycle, ni_special },
+      0, ACT_NUMBER - 1, 1, ni_cycle, ni_special, { NULL } },
   { "NPC status", NIT_NPCSTAT,
       "This indicates whether or not the nation is a Non-Player Country",
       "Switching the NPC status of the nation",
       "Sorry, I just can't let you change that",
       NI_GOD | NI_PLAYER,
-      0, 1, 1, ni_cycle, ni_special },
+      0, 1, 1, ni_cycle, ni_special, { NULL } },
   { "Login", NIT_LOGIN,
       "This indicates the login name of the player owning this country",
       "Enter a new user name to run this nation",
       "I couldn't find that user on the system",
       NI_GOD | NI_GODSEE,
-      0, NAMELTH, 1, ni_instr, ni_outstr },
+      0, NAMELTH, 1, ni_instr, ni_outstr, { NULL } },
 
   /* blank line here */
-  { "", NIT_BLANK, "", "", "", NI_EMPTY, 0, 0, 0, ni_ignore, ni_ignore },
+  { "", NIT_BLANK, "", "", "", NI_EMPTY, 0, 0, 0, ni_ignore, ni_ignore, { NULL } },
 
   /* list the important economic settings */
   { NULL, NIT_TAXRATE,
@@ -694,231 +694,231 @@ static NI_ITEM items[NIT_NUMBER] = {
       "Enter a new tax rate for the nation",
       "That tax rate was much too high to be realistic",
       NI_PLAYER | NI_GOD,
-      0, 0, 0, ni_inatt, ni_outatt },
+      0, 0, 0, ni_inatt, ni_outatt, { NULL } },
   { NULL, NIT_CHARITY,
       NULL,
       "Enter a new charity setting for the nation",
       "That charity setting was much too high to be realistic",
       NI_PLAYER | NI_GOD,
-      0, 0, 0, ni_inatt, ni_outatt },
+      0, 0, 0, ni_inatt, ni_outatt, { NULL } },
   { NULL, NIT_CURRENCY,
       NULL,
       "Enter a new currency value rate for the nation",
       "That currency was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_INFLATION,
       NULL,
       "Enter a new inflation rate for the nation",
       "That inflation rate was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outatt },
+      0, 0, 0, ni_inatt, ni_outatt, { NULL } },
 
   /* attributes title */
   { "= Attributes =", NIT_BLANK, "", "", "", NI_EMPTY | NI_BOLD,
-      19, 0, 0, ni_ignore, ni_title },
+      19, 0, 0, ni_ignore, ni_title, { NULL } },
   { NULL, NIT_COMMRANGE,
       NULL,
       "Enter a new communication range for the nation",
       "That communication range was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outatt },
+      0, 0, 0, ni_inatt, ni_outatt, { NULL } },
   { NULL, NIT_EATRATE,
       NULL,
       "Enter a new eat rate for the nation",
       "That eat rate was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outatt },
+      0, 0, 0, ni_inatt, ni_outatt, { NULL } },
   { NULL, NIT_HEALTH,
       NULL,
       "Enter a health rate for the nation",
       "That health rate was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_JEWELWORK,
       NULL,
       "Enter a jewelcraft setting for the nation",
       "That jewelcraft setting was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_KNOWLEDGE,
       NULL,
       "Enter a new knowledge level for the nation",
       "That knowledge setting was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_MERCREP,
       NULL,
       "Enter a new mercenary reputation value for the nation",
       "That mercencary rep was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_METALWORK,
       NULL,
       "Enter a new metalcraft setting for the nation",
       "That metalcraft setting was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_MINING,
       NULL,
       "Enter a new mining rating for the nation",
       "That mining rating was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_MORALE,
       NULL,
       "Enter a new morale setting for the nation",
       "That morale setting was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_POPULARITY,
       NULL,
       "Enter a popularity rate for the nation",
       "That popularity rate was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_REPUTATION,
       NULL,
       "Enter a new reputation setting for the nation",
       "That reputation value was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outhal },
+      0, 0, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_SPELLPTS,
       NULL,
       "Enter a new spell point value for the nation",
       "That spell point setting was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outatt },
+      0, 0, 0, ni_inatt, ni_outatt, { NULL } },
   { NULL, NIT_SPOILRATE,
       NULL,
       "Enter a new spoil rate for the nation",
       "That spoil rate was out of the range of its limits",
       NI_GOD,
-      0, 0, 0, ni_inatt, ni_outatt },
+      0, 0, 0, ni_inatt, ni_outatt, { NULL } },
   { NULL, NIT_TERROR,
       NULL,
       "Enter a new terror setting for the nation",
       "That terror value was out of the range of its limits",
       NI_GOD,
-      0, 100, 0, ni_inatt, ni_outhal },
+      0, 100, 0, ni_inatt, ni_outhal, { NULL } },
   { NULL, NIT_WIZSKILL,
       NULL,
       "Enter a new wizardry skill value for the nation",
       "That wizardry skill was out of the range of its limits",
       NI_GOD,
-      0, 50, 0, ni_inatt, ni_outhal },
+      0, 50, 0, ni_inatt, ni_outhal, { NULL } },
 
   /* nation information title */
   { "= Abilities =", NIT_BLANK, "", "", "", NI_EMPTY | NI_BOLD,
-      4, 0, 0, ni_ignore, ni_title },
+      4, 0, 0, ni_ignore, ni_title, { NULL } },
   { "Attack Bonus", NIT_ATTACK,
       "This value indicates the combat bonus gained when your troops attack",
       "Enter a new offensive combat bonus for this nation",
       "Hmm... it looks as though that value is out of range",
       NI_GOD | NI_BONUS,
-      -50, 500, 1, ni_inatt, ni_outatt },
+      -50, 500, 1, ni_inatt, ni_outatt, { NULL } },
   { "Defense Bonus", NIT_DEFENSE,
       "This value indicates the combus bonus given when your troops defend",
       "Enter a new defensive combat bonus for this nation",
       "Hmm... it looks as though that value is out of range",
       NI_GOD | NI_BONUS,
-      -50, 500, 1, ni_inatt, ni_outatt },
+      -50, 500, 1, ni_inatt, ni_outatt, { NULL } },
   { "Reproduction", NIT_REPRO,
       "This value indicates the yearly reproduction rate of the nation",
       "Enter a new reproduction rate for the nation",
       "That reproduction rate was not within proper bounds",
       NI_GOD | NI_PERCENT,
-      4, 20, 1, ni_inatt, ni_outatt },
+      4, 20, 1, ni_inatt, ni_outatt, { NULL } },
   { "Movement", NIT_MOVE,
       "This value indicates the base movement rate of the nation",
       "Enter a new movement rate for the nation",
       "That movement rate is not within the proper bounds",
       NI_GOD,
-      4, 50, 1, ni_inatt, ni_outatt },
+      4, 50, 1, ni_inatt, ni_outatt, { NULL } },
 
   /* blank before raw materials */
   { "= Resources =", NIT_BLANK, "", "", "", NI_EMPTY | NI_BOLD,
-      5, 0, 0, ni_ignore, ni_title },
+      5, 0, 0, ni_ignore, ni_title, { NULL } },
   { "Talons", NIT_TALONS,
       "This is a total of the number of talons within the entire nation",
-      "", "", NI_DOLLAR, 0, 0, 0, ni_ignore, ni_outival },
+      "", "", NI_DOLLAR, 0, 0, 0, ni_ignore, ni_outival, { NULL } },
   { "Jewels", NIT_JEWELS,
       "This is the total number of jewels within the entire nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival, { NULL } },
   { "Metals", NIT_METALS,
       "This is the total number of metals within the entire nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival, { NULL } },
   { "Food", NIT_FOOD,
       "This is the total amount of food within the entire nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival, { NULL } },
   { "Wood", NIT_JEWELS,
       "This is the total amount of wood within the entire nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outival, { NULL } },
 
   /* blank before nation military summary */
   { "= Totals =", NIT_BLANK, "", "", "", NI_EMPTY | NI_BOLD,
-      8, 0, 0, ni_ignore, ni_title },
+      8, 0, 0, ni_ignore, ni_title, { NULL } },
   { "Leaders", NIT_LEADERS,
       "This indicates how many national leaders are within your nation",
-      "", "", 0L, 0, 0, 1, ni_ignore, ni_outlong },
+      "", "", 0L, 0, 0, 1, ni_ignore, ni_outlong, { NULL } },
   { "Soldiers", NIT_SOLDIERS,
       "This indicates how many soldiers are within your nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong, { NULL } },
   { "Civilians", NIT_CIVILIANS,
       "This indicates how many civilians are within your nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong, { NULL } },
   { "Monsters", NIT_MONSTERS,
       "This indicates how many monsters are under national control",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong, { NULL } },
   { "Ship Holds", NIT_SHIPS,
       "This indicates how many ships are within the nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outatt },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outatt, { NULL } },
   { "Wagons", NIT_WAGONS,
       "This indicates how many wagons are within the nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outatt },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outatt, { NULL } },
   { "Sectors", NIT_SECTORS,
       "This indicates how many sectors are owned by the nation",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outatt },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outatt, { NULL } },
   { "Score", NIT_SCORE,
       "This is a relative index of how well conquer thinks you are doing",
-      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong },
+      "", "", 0L, 0, 0, 0, ni_ignore, ni_outlong, { NULL } },
 
   /* Now only god sees these items */
   { "= Coordinates =", NIT_BLANK, "", "", "", NI_EMPTY | NI_BOLD | NI_GODSEE,
-      6, 0, 0, ni_ignore, ni_title },
+      6, 0, 0, ni_ignore, ni_title, { NULL } },
   { "Capital", NIT_CAPCOORD,
       "This position indicates the location of the national capital",
       "", "",
-      NI_GODSEE, 0, 0, 0, ni_ignore, ni_outcoord },
+      NI_GODSEE, 0, 0, 0, ni_ignore, ni_outcoord, { NULL } },
   { "Center", NIT_CENTERCOORD,
       "This position indicates the relative central focus of the nation",
       "Enter a new X coordinate for the central focus", "",
       NI_GODSEE | NI_GOD,
-      0, 0, 0, ni_incoord, ni_outcoord },
+      0, 0, 0, ni_incoord, ni_outcoord, { NULL } },
   { "West Edge", NIT_LEFTEDGE,
       "This indicates the western most boundary of the nation",
       "Enter a new western edge for the nation",
       "That value is not a possible western edge for the nation",
       NI_GODSEE | NI_GOD | NI_BOUNDARY,
-      -1, 0, 1, ni_inatt, ni_outatt },
+      -1, 0, 1, ni_inatt, ni_outatt, { NULL } },
   { "East Edge", NIT_RIGHTEDGE,
       "This indicates the eastern most boundary of the nation",
       "Enter a new eastern edge for the nation",
       "That value is not a possible eastern edge for the nation",
       NI_GODSEE | NI_GOD | NI_BOUNDARY,
-      0, 0, 1, ni_inatt, ni_outatt },
+      0, 0, 1, ni_inatt, ni_outatt, { NULL } },
   { "North Edge", NIT_TOPEDGE,
       "This indicates the northern most boundary of the nation",
       "Enter a new northern edge for the nation",
       "That value is not a possible northern edge for the nation",
       NI_GODSEE | NI_GOD | NI_BOUNDARY,
-      0, 0, 1, ni_inatt, ni_outatt },
+      0, 0, 1, ni_inatt, ni_outatt, { NULL } },
   { "South Edge", NIT_LEFTEDGE,
       "This indicates the southern most boundary of the nation",
       "Enter a new southern edge for the nation",
       "That value is not a possible southern edge for the nation",
       NI_GODSEE | NI_GOD | NI_BOUNDARY,
-      0, 0, 1, ni_inatt, ni_outatt }
+      0, 0, 1, ni_inatt, ni_outatt, { NULL } }
 };
 
 /* declaration of keybindings at bottom */
@@ -934,7 +934,7 @@ static NTN_STRUCT ni_backupvals;
 
 /* NI_ATTRUNIQ -- Treat this attribute uniquely */
 static int
-ni_attruniq PARM_1(int, atval)
+ni_attruniq(int atval)
 {
   int hold = FALSE;
 
@@ -954,7 +954,7 @@ ni_attruniq PARM_1(int, atval)
 
 /* NI_INIT -- initialize the variables contained within the screen */
 static void
-ni_init PARM_0(void)
+ni_init(void)
 {
   int i, count;
 
@@ -1042,14 +1042,14 @@ ni_init PARM_0(void)
 
 /* ni_setup_screen initializes the screen structure */
 static int
-ni_setup_screen PARM_0(void)
+ni_setup_screen(void)
 {
   int i, curline, curcol, linecount, itemcount;
-  int numlines, sections, maxsect, diffval;
+  int numlines, maxsect, diffval;
 
   /* initialize */
   numitems = numlines = 0;
-  sections = maxsect = 0;
+  maxsect = 0;
   ni_screen = NULL;
   items[NIT_CLASS].maxval = nclass_number - 1;
 
@@ -1060,7 +1060,6 @@ ni_setup_screen PARM_0(void)
 	if (items[i].stats & NI_BOLD) {
 	  numlines += 2;
 	  numitems++;
-	  sections++;
 	  if (items[i].minval > maxsect) {
 	    maxsect = items[i].minval + 1;
 	  }
@@ -1177,7 +1176,7 @@ ni_setup_screen PARM_0(void)
 
 /* NI_SHOWITEM -- Show the item on the screen */
 static void
-ni_showitem PARM_1(int, indx)
+ni_showitem(int indx)
 {
   int high_on = FALSE, len, count;
   NI_SCRPTR old_current = current;
@@ -1241,7 +1240,7 @@ ni_showitem PARM_1(int, indx)
 
 /* write the bottom message */
 static void
-ni_bottom PARM_0(void)
+ni_bottom(void)
 {
   standout();
   if (god_browsing == TRUE) {
@@ -1267,7 +1266,7 @@ ni_bottom PARM_0(void)
 
 /* NI_SHOW -- redraw the entire display, clear if needed */
 static void
-ni_show PARM_0(void)
+ni_show(void)
 {
   char *title = "National Information Screen";
   int i;
@@ -1295,7 +1294,7 @@ ni_show PARM_0(void)
 
 /* NI_SETCURSOR -- move the cursor to the end of the current item */
 static void
-ni_setcursor PARM_0(void)
+ni_setcursor(void)
 {
   if (current == NULL) return;
   move(current->line, current->col + colwidth - 1);
@@ -1304,7 +1303,7 @@ ni_setcursor PARM_0(void)
 
 /* change an item */
 static void
-ni_change PARM_0(void)
+ni_change(void)
 {
   /* check input */
   if ((current == NULL) ||
@@ -1329,7 +1328,7 @@ ni_change PARM_0(void)
 
 /* NI_RECORD -- make sure to record all that has changed */
 static void
-ni_record PARM_1(NTN_PTR,org)
+ni_record(NTN_PTR org)
 {
   int i;
 
@@ -1373,7 +1372,7 @@ ni_record PARM_1(NTN_PTR,org)
 
 /* NI_EXIT -- set flag for leaving */
 static int
-ni_exit PARM_0(void)
+ni_exit(void)
 {
   ni_doneflag = TRUE;
   return(0);
@@ -1381,7 +1380,7 @@ ni_exit PARM_0(void)
 
 /* NI_ALIGN -- align the current point */
 static void
-ni_align PARM_0(void)
+ni_align(void)
 {
   if ((currnum >= 0) &&
       (currnum < numitems)) {
@@ -1393,7 +1392,7 @@ ni_align PARM_0(void)
 
 /* NI_BACKWARD -- move upward among the items */
 static int
-ni_backward PARM_0(void)
+ni_backward(void)
 {
   /* go up one... checking boundaries */
   do {
@@ -1411,7 +1410,7 @@ ni_backward PARM_0(void)
 
 /* NI_FORWARD -- move forward among the items */
 static int
-ni_forward PARM_0(void)
+ni_forward(void)
 {
   /* go down one... checking boundaries */
   do {
@@ -1428,7 +1427,7 @@ ni_forward PARM_0(void)
 
 /* NI_UP -- move upward among the items */
 static int
-ni_up PARM_0(void)
+ni_up(void)
 {
   /* check input */
   if ((current == NULL) ||
@@ -1460,7 +1459,7 @@ ni_up PARM_0(void)
 
 /* NI_DOWN -- move upward among the items */
 static int
-ni_down PARM_0(void)
+ni_down(void)
 {
   /* check input */
   if ((current == NULL) ||
@@ -1492,7 +1491,7 @@ ni_down PARM_0(void)
 
 /* NI_LEFT -- move directly to the left */
 static int
-ni_left PARM_0(void)
+ni_left(void)
 {
   int target;
 
@@ -1517,7 +1516,7 @@ ni_left PARM_0(void)
 
 /* NI_RIGHT -- move directly to the right */
 static int
-ni_right PARM_0(void)
+ni_right(void)
 {
   int target;
 
@@ -1542,7 +1541,7 @@ ni_right PARM_0(void)
 
 /* NI_RESET -- Reset the values to the original settings */
 static int
-ni_reset PARM_0(void)
+ni_reset(void)
 {
   /* query them */
   bottommsg("Reset values back to their prior settings? ");
@@ -1555,7 +1554,7 @@ ni_reset PARM_0(void)
 
 /* NI_HELP -- Let the see the key binding description */
 static int
-ni_help PARM_0(void)
+ni_help(void)
 {
   /* create the help system */
   create_help("National Information Screen Command List",
@@ -1565,7 +1564,7 @@ ni_help PARM_0(void)
 
 /* NI_DESCRIPT -- Give a quick bit of information about the item */
 static int
-ni_descript PARM_0(void)
+ni_descript(void)
 {
   /* if the current item is available, describe it */
   if ((current == NULL) ||
@@ -1579,7 +1578,7 @@ ni_descript PARM_0(void)
 
 /* NI_BCHANGE -- Change the item... cycle back if possible */
 static int
-ni_bchange PARM_0(void)
+ni_bchange(void)
 {
   /* change in a backward direction */
   if (god_browsing == FALSE) {
@@ -1591,7 +1590,7 @@ ni_bchange PARM_0(void)
 
 /* NI_FCHANGE -- Change the item... cycle forward if possible */
 static int
-ni_fchange PARM_0(void)
+ni_fchange(void)
 {
   /* change in a forward direction */
   if (god_browsing == FALSE) {
@@ -1603,7 +1602,7 @@ ni_fchange PARM_0(void)
 
 /* NI_DESTROY -- eliminate this nation from the game */
 static int
-ni_destroy PARM_0(void)
+ni_destroy(void)
 {
   /* god may remove the nation */
   if (god_browsing == TRUE) return(0);
@@ -1621,7 +1620,7 @@ ni_destroy PARM_0(void)
 
 /* NI_PASSWD -- Change the password for the nation */
 static int
-ni_passwd PARM_0(void)
+ni_passwd(void)
 {
   int len;
   char tmp_passwd[LINELTH];
@@ -1686,7 +1685,7 @@ ni_passwd PARM_0(void)
     
 /* NTN_INFO - this is the nation information screen routine */
 int
-ntn_info PARM_0(void)
+ntn_info(void)
 {
   FNCI fnc_ptr;
 
@@ -1759,7 +1758,7 @@ ntn_info PARM_0(void)
 
 /* NI_OPTIONS -- Quickie command to allow the setting of options */
 static int
-ni_options PARM_0(void)
+ni_options(void)
 {
   option_cmd(ninfo_keysys, &ni_bindings);
   return(0);
@@ -1859,7 +1858,7 @@ KBIND_STRUCT ni_klist[] = {
 
 /* ALIGN_NINFO_KEYS -- Align all of the nation information mode keys */
 void
-align_ninfo_keys PARM_0(void)
+align_ninfo_keys(void)
 {
   /* initialize the system */
   if (ni_bindings == NULL) {

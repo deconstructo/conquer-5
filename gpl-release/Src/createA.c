@@ -63,7 +63,7 @@ static char **tplace;
 
 /* FILL_EDGE -- Subroutine to fill in a square edges with land or sea */
 static void
-fill_edge PARM_2 (int, AX, int, AY)
+fill_edge(int AX, int AY)
 {
   /*      1)   water
    *      2)   water with major islands (25% land)
@@ -181,7 +181,7 @@ fill_edge PARM_2 (int, AX, int, AY)
 
 /* CR_ALTCOUNT -- Count the altitude value of the sector */
 static void
-cr_altcount PARM_2(int, x, int, y)
+cr_altcount(int x, int y)
 {
   /* count all altitudes but WATER */
   if (sct[x][y].altitude != ELE_WATER) {
@@ -192,7 +192,7 @@ cr_altcount PARM_2(int, x, int, y)
 
 /* CR_TYPEWATER -- Eliminate initial peaks or valleys near water */
 static void
-cr_typewater PARM_2(int, x, int, y)
+cr_typewater(int x, int y)
 {
   if (type[x][y] == WORLD_WATER) {
     global_int++;
@@ -201,7 +201,7 @@ cr_typewater PARM_2(int, x, int, y)
 
 /* CR_WATERCOUNT -- Eliminate initial peaks or valleys near water */
 static void
-cr_watercount PARM_2(int, x, int, y)
+cr_watercount(int x, int y)
 {
   if (sct[x][y].altitude == ELE_WATER) {
     global_int++;
@@ -210,7 +210,7 @@ cr_watercount PARM_2(int, x, int, y)
 
 /* CR_SWAMPGROW -- Change a sector into a swamp */
 static void
-cr_swampgrow PARM_2(int, x, int, y)
+cr_swampgrow(int x, int y)
 {
   /* change into a swampland on random chance */
   if ((type[x][y] == WORLD_LAND) &&
@@ -227,7 +227,7 @@ cr_swampgrow PARM_2(int, x, int, y)
 
 /* CR_DESERTGROW -- Change a sector into a swamp */
 static void
-cr_desertgrow PARM_2(int, x, int, y)
+cr_desertgrow(int x, int y)
 {
   /* change into a swampland on random chance */
   if ((type[x][y] == WORLD_LAND) &&
@@ -243,7 +243,7 @@ cr_desertgrow PARM_2(int, x, int, y)
 
 /* CREATEWORLD -- This routine generates a new world */
 void
-createworld PARM_0(void)
+createworld(void)
 {
   int x, y, count, n, rnd;
   int number[5];		/* Number of sectors with type=[0-4] */
@@ -480,12 +480,13 @@ createworld PARM_0(void)
   /* calculate all 50% areas */
   for (i = 0; i < MAPX; i++)
   for (j = 0; j < MAPY; j++) {
-    if (type[i][j] == WORLD_HALF)
+    if (type[i][j] == WORLD_HALF) {
       if (rand_val(2)) {
 	type[i][j] = WORLD_LAND;
       } else {
 	type[i][j] = WORLD_WATER;
       }
+    }
   }
 
   /* count the water */
@@ -849,7 +850,7 @@ createworld PARM_0(void)
     /* Now insert the equator */
     for (j = (MAPY / 2) - 8; j <= (MAPY / 2) + 8; j++) {
 
-      if (type[i][j] == WORLD_LAND)
+      if (type[i][j] == WORLD_LAND) {
 	if (rand_val(10) == 0 && sct[i][j].altitude != ELE_PEAK) {
 	  sct[i][j].vegetation = VEG_DESERT;
 	} else {
@@ -860,6 +861,7 @@ createworld PARM_0(void)
 	    sct[i][j].vegetation++;
 	  }
 	}
+      }
 
     }
 
@@ -953,7 +955,7 @@ createworld PARM_0(void)
 
 /* LIZ_TAKEIT -- Claim land in the name of the lizards! */
 static void
-liz_takeit PARM_2(int, x, int, y)
+liz_takeit(int x, int y)
 {
   /* snag any land; make some into swamp */
   if ((sct[x][y].altitude != ELE_WATER) &&
@@ -968,7 +970,7 @@ liz_takeit PARM_2(int, x, int, y)
 
 /* BLD_LIZARDS -- Add any lizards cities to the world */
 static void
-bld_lizards PARM_0(void)
+bld_lizards(void)
 {
   int x, y, count = 0;
   int nlizards = 0, nwater;
@@ -1107,7 +1109,7 @@ bld_lizards PARM_0(void)
 
 /* BLD_SAVAGES -- Add any savage armies to the world */
 static void
-bld_savages PARM_0(void)
+bld_savages(void)
 {
   int nsavages = 0, x, y, count, infantry_type;
 
@@ -1216,7 +1218,7 @@ bld_savages PARM_0(void)
 
 /* BLD_NOMADS -- Add any nomad armies to the world */
 static void
-bld_nomads PARM_0(void)
+bld_nomads(void)
 {
   int nnomads = 0, x, y, count, dragoon_type, cav_type, hvycav_type;
 
@@ -1340,7 +1342,7 @@ bld_nomads PARM_0(void)
 
 /* PIR_OKSECT -- Check if the sector is liked by pirates */
 static void
-pir_oksect PARM_2(int, x, int, y)
+pir_oksect(int x, int y)
 {
   if (sct[x][y].owner != UNOWNED) {
     global_int = FALSE;
@@ -1351,7 +1353,7 @@ pir_oksect PARM_2(int, x, int, y)
 
 /* PIR_TAKEIT -- Clean up surrounding land */
 static void
-pir_takeit PARM_2(int, x, int, y)
+pir_takeit(int x, int y)
 {
   sct[x][y].vegetation = VEG_NONE;
   sct[x][y].altitude = ELE_WATER;
@@ -1361,7 +1363,7 @@ pir_takeit PARM_2(int, x, int, y)
 
 /* BLD_PIRATES -- Add any pirate bases to the world */
 static void
-bld_pirates PARM_0(void)
+bld_pirates(void)
 {
   int npirates = 0, x, y, i, valid, count, infantry_type;
   char rand_cname[NAMELTH+1];
@@ -1509,7 +1511,7 @@ bld_pirates PARM_0(void)
 
 /* POPULATE -- allocate populations of the world */
 static void
-populate PARM_0(void)
+populate(void)
 {
   FILE *fp;
   int i;
@@ -1563,7 +1565,7 @@ populate PARM_0(void)
 
 /* RAWMATERIALS -- Place the jewels, metals and tradegoods */
 void
-rawmaterials PARM_0(void)
+rawmaterials(void)
 {
   register int x, y;
   int i, rnd;

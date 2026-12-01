@@ -51,7 +51,7 @@ NPCINFO_STRUCT military_stats;
 
 /* CPU_UPDATE -- computer controlled update of the nation */
 static void
-cpu_update PARM_0(void)
+cpu_update(void)
 {
   /* give the outward indicator */
   fprintf(fupdate,
@@ -87,7 +87,7 @@ cpu_update PARM_0(void)
 
 /* MOVE_FOR_NTN -- perform a turn of movement for the current nation */
 void
-move_for_ntn PARM_0(void)
+move_for_ntn(void)
 {
   /* check data being worked on */
   if ((ntn_ptr == NULL) || (country == UNOWNED)) return;
@@ -120,7 +120,7 @@ move_for_ntn PARM_0(void)
 
 /* ROVER_VALUE -- Determine the value of a sector to rover units */
 static int
-rover_value PARM_2(int, x, int, y)
+rover_value(int x, int y)
 {
   /* start with a simple ownership check */
   if (!XY_ONMAP(x, y) ||
@@ -139,14 +139,14 @@ static int rvn_total;
 
 /* BUILD_ROVE -- Add in the rover total of the current sector */
 static void
-build_rove PARM_2(int, x, int, y)
+build_rove(int x, int y)
 {
   rvn_total += rover_value(x, y);
 }
 
 /* ROVE_LOOPFUNC -- Determine the best sector for relocation */
 static void
-rove_loopfunc PARM_2(int, x, int, y)
+rove_loopfunc(int x, int y)
 {
   /* get the value for this sector */
   int mytot = rover_value(x, y);
@@ -173,7 +173,7 @@ rove_loopfunc PARM_2(int, x, int, y)
 
 /* ROVE_ARMY -- Take the current army unit and have it rove about */
 void
-rove_army PARM_0(void)
+rove_army(void)
 {
   int count = 0;
 

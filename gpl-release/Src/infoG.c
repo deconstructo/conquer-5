@@ -76,7 +76,7 @@ static int city_finish, city_start;
 
 /* DISP_CITY_INFO -- Provide information on city/region */
 static void
-disp_city_info PARM_2 (int, xpos, int, line)
+disp_city_info(int xpos, int line)
 {
   SHEET_STRUCT nation_consume, nation_produce;
   SHEET_PTR cityconsume_ptr, cityproduce_ptr;
@@ -604,7 +604,7 @@ disp_city_info PARM_2 (int, xpos, int, line)
 
 /* DISP_INFO -- Show information about the selected item */
 static void
-disp_info PARM_3 (int, x, int, y, Infotype, choice)
+disp_info(int x, int y, Infotype choice)
 {
   int i, j, k;
 
@@ -937,7 +937,7 @@ disp_info PARM_3 (int, x, int, y, Infotype, choice)
 
 /* TITLE_INFO -- Display the desired titles for the information */
 static void
-title_info PARM_1 (Infotype, choice)
+title_info(Infotype choice)
 {
   char str[BIGLTH];
   int i, j, k;
@@ -999,7 +999,7 @@ title_info PARM_1 (Infotype, choice)
 
 /* DESC_INFO -- Display decription of each row */
 static void
-desc_info PARM_2 (int, line, Infotype, choice)
+desc_info(int line, Infotype choice)
 {
   int j;
 
@@ -1105,7 +1105,7 @@ desc_info PARM_2 (int, line, Infotype, choice)
 
 /* INC_INFO -- Select the next item for display */
 static void
-inc_info PARM_1 (Infotype, choice)
+inc_info(Infotype choice)
 {
   switch (choice) {
   case INFO_ARMY:
@@ -1156,7 +1156,7 @@ inc_info PARM_1 (Infotype, choice)
 
 /* DONE_INFO -- Return test result if search is done */
 static int
-done_info PARM_1 (Infotype, choice)
+done_info(Infotype choice)
 {
   int hold;
 
@@ -1191,7 +1191,7 @@ done_info PARM_1 (Infotype, choice)
 
 /* INIT_INFO -- Begin from the beginning of the list of items */
 static void
-init_info PARM_1 (Infotype, choice)
+init_info(Infotype choice)
 {
   switch (choice) {
   case INFO_ARMY:
@@ -1247,7 +1247,7 @@ init_info PARM_1 (Infotype, choice)
 
 /* SAVEPAGE_INFO -- Note which item is at the beginning of the page */
 static void
-savepage_info PARM_1 (Infotype, choice)
+savepage_info(Infotype choice)
 {
   switch (choice) {
   case INFO_ARMY:
@@ -1276,7 +1276,7 @@ savepage_info PARM_1 (Infotype, choice)
 
 /* SETPAGE_INFO -- Reset to the beginning of the page */
 static void
-setpage_info PARM_1 (Infotype, choice)
+setpage_info(Infotype choice)
 {
   switch (choice) {
   case INFO_ARMY:
@@ -1305,7 +1305,7 @@ setpage_info PARM_1 (Infotype, choice)
 
 /* SEARCH_INFO -- Go to a selected item */
 static void
-search_info PARM_1 (Infotype, choice)
+search_info(Infotype choice)
 {
   int num;
 
@@ -1391,7 +1391,7 @@ search_info PARM_1 (Infotype, choice)
 
 /* SHOW_INFO -- Page through information on a selected item */
 int
-show_info PARM_1 (int, inchoice)
+show_info(int inchoice)
 {
   Infotype choice = inchoice;
   static int god_inits = FALSE;
@@ -1602,7 +1602,7 @@ show_info PARM_1 (int, inchoice)
 
 /* SHOW_CITY_INFO -- Filter to call the show_info routine */
 int
-show_city_info PARM_0(void)
+show_city_info(void)
 {
   /* check the input */
   if ((city_mode < CINFO_RESOURCE) || (city_mode > CINFO_SUMMARY)) {

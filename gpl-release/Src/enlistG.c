@@ -46,7 +46,7 @@ static int food_limit;
 
 /* UPGRADE_ARMY -- Upgrade the army unit */
 static void
-upgrade_army PARM_0(void)
+upgrade_army(void)
 {
   itemtype cost_mtrls[MTRLS_NUMBER];
   int i, choice;
@@ -136,7 +136,7 @@ upgrade_army PARM_0(void)
 
 /* REMOTE_ENLIST -- Enlist a spy class unit from another population */
 static void
-remote_enlist PARM_0(void)
+remote_enlist(void)
 {
   itemtype cost_mtrls[MTRLS_NUMBER];
   int i, count, choice, okval;
@@ -175,7 +175,7 @@ remote_enlist PARM_0(void)
 
     /* query them */
     if (conq_expert == FALSE) {
-      sprintf(bufstr, "Cost (%ld %s):", 1, ainfo_list[choice].name);
+      sprintf(bufstr, "Cost (%d %s):", 1, ainfo_list[choice].name);
       for (count = 0; count < MTRLS_NUMBER; count++) {
 	if (cost_mtrls[count] > 0) {
 	  sprintf(string, " %.0f %s",
@@ -226,7 +226,7 @@ remote_enlist PARM_0(void)
 
 /* ENLIST_ARMY -- Enlist an army unit in the current sector */
 static void
-enlist_army PARM_0(void)
+enlist_army(void)
 {
   itemtype cost_mtrls[MTRLS_NUMBER];
   int i, combine = FALSE, count, choice, effval;
@@ -499,7 +499,7 @@ enlist_army PARM_0(void)
 
 /* ENLIST_NAVY -- Enlist a navy unit in the current sector */
 static void
-enlist_navy PARM_0(void)
+enlist_navy(void)
 {
   int i = 0, j, desg, number, type, size, okval;
   itemtype spt_talons, cost_mtrls[MTRLS_NUMBER];
@@ -823,7 +823,7 @@ enlist_navy PARM_0(void)
 
 /* ENLIST_CVN -- Enlist a carvan in the current sector */
 static void
-enlist_cvn PARM_0(void)
+enlist_cvn(void)
 {
   int i, number, okval;
   itemtype spt_talons, cost_mtrls[MTRLS_NUMBER];
@@ -1042,7 +1042,7 @@ enlist_cvn PARM_0(void)
 
 /* ENLIST -- Select whether to enlist armies, navies or caravans */
 int
-enlist PARM_0(void)
+enlist(void)
 {
   ARMY_PTR a1_ptr = NULL;
   int slct_type = 0;
@@ -1152,6 +1152,7 @@ enlist PARM_0(void)
 	  enlist_navy();
 	  break;
 	}
+	FALLTHROUGH;
       default:
 	/* that ain't right */
 	errormsg("That was not among your choices");

@@ -45,7 +45,7 @@
 
 /* DO_UNIMPLEMENTED -- Just indicate that this function is not yet done */
 int
-do_unimplemented PARM_0(void)
+do_unimplemented(void)
 {
   errormsg("This command has not yet been written");
   return(0);
@@ -53,7 +53,7 @@ do_unimplemented PARM_0(void)
 
 /* DO_QUIT -- goodbye cruel world! */
 int
-do_quit PARM_0(void)
+do_quit(void)
 {
   extern int conquer_done;
 
@@ -69,7 +69,7 @@ do_quit PARM_0(void)
 
 /* DO_MOVEPEOP -- Relocate people from the current sector */
 int
-do_movepeop PARM_0(void)
+do_movepeop(void)
 {
   ITEM_PTR cost_ptr = NULL;
   long people_to_move;
@@ -202,7 +202,7 @@ do_movepeop PARM_0(void)
 
 /* JMP_SITE -- If the sector is a possible jumping location */
 static void
-jmp_site PARM_2(int, x, int, y)
+jmp_site(int x, int y)
 {
   if (VIS_CHECK(x, y)) {
     global_int = TRUE;
@@ -211,7 +211,7 @@ jmp_site PARM_2(int, x, int, y)
 
 /* JUMP_TO -- Go to a chosen location */
 static void
-jump_to PARM_1(int, jtype)
+jump_to(int jtype)
 {
   NTN_PTR n1_ptr;
   int jumped = FALSE, xjump, yjump;
@@ -349,7 +349,7 @@ jump_to PARM_1(int, jtype)
 
 /* DO_OPTIONS -- Select and adjust the global options */
 int
-do_options PARM_0(void)
+do_options(void)
 {
   extern KEYSYS_STRUCT global_keysys;
   option_cmd(global_keysys, &cq_bindings);
@@ -358,7 +358,7 @@ do_options PARM_0(void)
 
 /* OPTION_CMD -- Adjust some options */
 void
-option_cmd PARM_2(KEYSYS_STRUCT, key_info, KLIST_PTR *, list_of_keys)
+option_cmd(KEYSYS_STRUCT key_info, KLIST_PTR *list_of_keys)
 {
   KLIST_PTR klist_ptr;
   PARSE_PTR parse_ptr;
@@ -380,7 +380,7 @@ option_cmd PARM_2(KEYSYS_STRUCT, key_info, KLIST_PTR *, list_of_keys)
       addstr(", ");
       x += 2;
     }
-    if (x + strlen(string) > COLS - 1) {
+    if (x + (int) strlen(string) > COLS - 1) {
       x = 1;
       y++;
     }
@@ -698,7 +698,7 @@ option_cmd PARM_2(KEYSYS_STRUCT, key_info, KLIST_PTR *, list_of_keys)
 
 /* DO_REFRESH -- Refresh the screen */
 int
-do_refresh PARM_0(void)
+do_refresh(void)
 {
   /* should redraw it fully */
   redraw = DRAW_FULL;
@@ -707,7 +707,7 @@ do_refresh PARM_0(void)
 
 /* ARMY_REPORT -- Show the army information for the nation */
 int
-army_report PARM_0(void)
+army_report(void)
 {
   /* do it */
   if (show_info(INFO_ARMY) == TRUE) {
@@ -718,7 +718,7 @@ army_report PARM_0(void)
 
 /* DO_NARMY -- Go to the next army in the nation */
 int
-do_narmy PARM_0(void)
+do_narmy(void)
 {
   goto_army(-1);
   return(0);
@@ -726,7 +726,7 @@ do_narmy PARM_0(void)
 
 /* DO_SARMY -- Go to a specified army */
 int
-do_sarmy PARM_0(void)
+do_sarmy(void)
 {
   /* begin */
   clear_bottom(0);
@@ -746,7 +746,7 @@ do_sarmy PARM_0(void)
 
 /* GROUP_REPORT -- Show the army information for a particular sector */
 int
-group_report PARM_0(void)
+group_report(void)
 {
   /* do it */
   if (show_info(INFO_GRPARM) == TRUE) {
@@ -757,7 +757,7 @@ group_report PARM_0(void)
 
 /* NAVY_REPORT -- Show the navy information for the nation */
 int
-navy_report PARM_0(void)
+navy_report(void)
 {
   /* do it */
   if (show_info(INFO_NAVY) == TRUE) {
@@ -768,7 +768,7 @@ navy_report PARM_0(void)
 
 /* DO_NNAVY -- Go to the next fleet in the nation */
 int
-do_nnavy PARM_0(void)
+do_nnavy(void)
 {
   goto_navy(-1);
   return(0);
@@ -776,7 +776,7 @@ do_nnavy PARM_0(void)
 
 /* DO_SNAVY -- Go to a specified naval unit */
 int
-do_snavy PARM_0(void)
+do_snavy(void)
 {
   /* begin */
   clear_bottom(0);
@@ -796,7 +796,7 @@ do_snavy PARM_0(void)
 
 /* CVN_REPORT -- Show the caravan information for the nation */
 int
-cvn_report PARM_0(void)
+cvn_report(void)
 {
   /* do it */
   if (show_info(INFO_CVN) == TRUE) {
@@ -807,7 +807,7 @@ cvn_report PARM_0(void)
 
 /* DO_NCVN -- Go to the next caravan in the nation */
 int
-do_ncvn PARM_0(void)
+do_ncvn(void)
 {
   goto_cvn(-1);
   return(0);
@@ -815,7 +815,7 @@ do_ncvn PARM_0(void)
 
 /* DO_SCVN -- Go to the specified caravan */
 int
-do_scvn PARM_0(void)
+do_scvn(void)
 {
   /* start it */
   clear_bottom(0);
@@ -835,7 +835,7 @@ do_scvn PARM_0(void)
 
 /* DO_MOTDEDIT -- Try to edit the motd file */
 int
-do_motdedit PARM_0(void)
+do_motdedit(void)
 {
   /* do it, and clean up afterward */
 #ifdef ALLOW_EDIT_FORK
@@ -852,7 +852,7 @@ do_motdedit PARM_0(void)
 
 /* DO_SCITY -- Go to the specified city */
 int
-do_scity PARM_0(void)
+do_scity(void)
 {
   CITY_PTR c1_ptr, cprev_ptr;
 
@@ -914,7 +914,7 @@ do_scity PARM_0(void)
 
 /* DO_PAPER -- Select a newspaper for reading */
 int
-do_paper PARM_0(void)
+do_paper(void)
 {
   int xloc, yloc, count, value;
   int found_some = FALSE, len_val;
@@ -991,7 +991,7 @@ do_paper PARM_0(void)
 
 /* DO_SCORE -- Show the score of the nations in the world */
 int
-do_score PARM_0(void)
+do_score(void)
 {
   /* go to it */
   if (show_info(INFO_NTN) == TRUE) {
@@ -1002,7 +1002,7 @@ do_score PARM_0(void)
 
 /* DO_DIPLOMACY -- Show the nation diplomacy screens */
 int
-do_diplomacy PARM_0(void)
+do_diplomacy(void)
 {
   /* diplomacy screens */
   if (show_info(INFO_DIP) == TRUE) {
@@ -1013,7 +1013,7 @@ do_diplomacy PARM_0(void)
 
 /* DO_CJUMP -- Go to the capital of the nation */
 int
-do_cjump PARM_0(void)
+do_cjump(void)
 {
   /* reset selection and go */
   pager = 0;
@@ -1024,7 +1024,7 @@ do_cjump PARM_0(void)
 
 /* DO_MJUMP -- Go to the marked sector */
 int
-do_mjump PARM_0(void)
+do_mjump(void)
 {
   /* reset selection and hop to it */
   pager = 0;
@@ -1035,7 +1035,7 @@ do_mjump PARM_0(void)
 
 /* DO_SJUMP -- Go to the specified sector */
 int
-do_sjump PARM_0(void)
+do_sjump(void)
 {
   /* reset the selector and then go */
   pager = 0;
@@ -1046,7 +1046,7 @@ do_sjump PARM_0(void)
 
 /* DO_RELOGIN -- Attempt to login as another nation */
 int
-do_relogin PARM_0(void)
+do_relogin(void)
 {
   char passwd[PASSLTH+1], ontnname[NAMELTH+1];
   int ocountry;
@@ -1170,7 +1170,7 @@ do_relogin PARM_0(void)
 
 /* AINFO_HELP -- Provide help on the army unit types */
 static void
-ainfo_help PARM_0(void)
+ainfo_help(void)
 {
   char quick_file[FILELTH], line[7][LINELTH];
   int i, atype, costmult, limit, allrpt = FALSE;
@@ -1409,7 +1409,7 @@ ainfo_help PARM_0(void)
 
 /* DO_HELP -- Provide the player with some documentation */
 int
-do_help PARM_0(void)
+do_help(void)
 {
   FNCI fnc_ptr;
   PARSE_PTR prs_ptr;
@@ -1512,7 +1512,7 @@ do_help PARM_0(void)
 	xspot += 2;
       }
       strcpy(string, tgclass_info[i].name);
-      if (xspot + strlen(string) > COLS - 5) {
+      if (xspot + (int) strlen(string) > COLS - 5) {
 	xspot = 2;
 	yline++;
       }
@@ -1556,7 +1556,7 @@ do_help PARM_0(void)
     /* find the total rate of all of the items in the class */
     val = 0;
     for (j = 0; j < tgoods_number; j++) {
-      if (tg_info[j].class == global_int) {
+      if ((int) tg_info[j].class == global_int) {
 	val += tg_info[j].rate;
       }
     }
@@ -1567,7 +1567,7 @@ do_help PARM_0(void)
     mvprintw(i++, (COLS - 56) / 2, " %-20s   %5s %7s %10s  %7s",
 	     "--------------", "-----", "-------", "---------", "-------" );
     for (j = 0; j < tgoods_number; j++) {
-      if (tg_info[j].class == global_int) {
+      if ((int) tg_info[j].class == global_int) {
 	mvprintw(i++, (COLS - 56) / 2,
 		 "%-20s    %4d  %3d.%1d%%  %-10.10s    %4d",
 		 tg_info[j].name, tg_info[j].value,
@@ -1616,7 +1616,7 @@ do_help PARM_0(void)
 
 /* DO_IGNORE -- Ignore the keystrokes */
 int
-do_ignore PARM_0(void)
+do_ignore(void)
 {
   /* just don't do anything */
   return(0);
@@ -1624,7 +1624,7 @@ do_ignore PARM_0(void)
 
 /* CAMP_INFO -- display information about current data file */
 int
-camp_info PARM_0(void)
+camp_info(void)
 {
   int lines = 0, startline;
 

@@ -28,7 +28,7 @@
 /* MAP_LOOP -- Perform a loop of range of N around given sector;
                The provided function is called for each sector found */
 void
-map_loop PARM_4(int, xcent, int, ycent, int, range, FNCV2, perform_func)
+map_loop(int xcent, int ycent, int range, FNCV2 perform_func)
 {
   register int xloc, yloc;
   int xend, xreal, ystart, yend, ycount;
@@ -70,7 +70,7 @@ map_loop PARM_4(int, xcent, int, ycent, int, range, FNCV2, perform_func)
 
 /* MAP_WITHIN -- Are the two locations within the given range? */
 int
-map_within PARM_5(int, xa, int, ya, int, xb, int, yb, int, range)
+map_within(int xa, int ya, int xb, int yb, int range)
 {
   int hold = FALSE, xdiff, ydiff, aydiff;
 

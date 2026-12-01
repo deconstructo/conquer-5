@@ -30,7 +30,7 @@
 
 /* PICK_PREVIOUS -- Select the unit one above the current unit */
 int
-pick_previous PARM_0(void)
+pick_previous(void)
 {
   /* back one */
   selector -= 2;
@@ -55,7 +55,7 @@ pick_previous PARM_0(void)
 
 /* PICK_NEXT -- Select the unit one below the current unit */
 int
-pick_next PARM_0(void)
+pick_next(void)
 {
   /* one down... one to go... */
   selector += 2;
@@ -79,7 +79,7 @@ int scnd_pager = -1;
 
 /* SET_SELECT -- Allow adjustment to the selector */
 int
-set_select PARM_2(int, type, char *, desc)
+set_select(int type, char *desc)
 {
   /* type is as yet unused, but must be TRUE... to be limitation indicator */
   int keep_going = TRUE, mtype = 0;
@@ -165,7 +165,7 @@ set_select PARM_2(int, type, char *, desc)
 
 /* EXT_CMD -- Perform an extend command on a selected unit */
 int
-ext_cmd PARM_0(void)
+ext_cmd(void)
 {
   /* check the current selection */
   if (get_armyselect() != NULL) {
@@ -186,7 +186,7 @@ ext_cmd PARM_0(void)
 
 /* TRANS_CMD -- Load or unload the currently selected caravan or navy */
 int
-trans_cmd PARM_0(void)
+trans_cmd(void)
 {
   /* check the type */
   if (get_navyselect() != NULL) {
@@ -203,7 +203,7 @@ trans_cmd PARM_0(void)
 
 /* GET_ARMYSELECT -- If current selection is an army return it */
 ARMY_PTR 
-get_armyselect PARM_0(void)
+get_armyselect(void)
 {
   ARMY_PTR a1_ptr;
   NTN_PTR n1_ptr;
@@ -255,7 +255,7 @@ get_armyselect PARM_0(void)
 
 /* GET_NAVYSELECT -- If current selection is a navy return it */
 NAVY_PTR
-get_navyselect PARM_0(void)
+get_navyselect(void)
 {
   NAVY_PTR n1_ptr;
   NTN_PTR nt_ptr;
@@ -308,7 +308,7 @@ get_navyselect PARM_0(void)
 
 /* GET_CVNSELECT -- If current selection is a caravan return it */
 CVN_PTR
-get_cvnselect PARM_0(void) 
+get_cvnselect(void) 
 {
   CVN_PTR c1_ptr;
   NTN_PTR nt_ptr;
@@ -362,7 +362,7 @@ get_cvnselect PARM_0(void)
 
 /* SET_ARMYSELECT -- Set the selection indicator to the desired army */
 void
-set_armyselect PARM_1 (int, idnum)
+set_armyselect(int idnum)
 {
   ARMY_PTR a1_ptr;
   NTN_PTR nt_ptr;
@@ -410,7 +410,7 @@ set_armyselect PARM_1 (int, idnum)
 
 /* SET_NAVYSELECT -- Set the selection indicator to the desired navy */
 void
-set_navyselect PARM_1 (int, idnum)
+set_navyselect(int idnum)
 {
   NAVY_PTR n1_ptr;
   NTN_PTR nt_ptr;
@@ -454,7 +454,7 @@ set_navyselect PARM_1 (int, idnum)
 
 /* SET_CVNSELECT -- Set the selection indicator to the desired caravan */
 void
-set_cvnselect PARM_1 (int, idnum)
+set_cvnselect(int idnum)
 {
   CVN_PTR c1_ptr;
   NTN_PTR nt_ptr;
@@ -500,7 +500,7 @@ set_cvnselect PARM_1 (int, idnum)
 
 /* GOTO_CITY -- set the current sector to the desired city */
 void
-goto_city PARM_1 (CITY_PTR, c1_ptr)
+goto_city(CITY_PTR c1_ptr)
 {
   /* if god, just bop out */
   if (c1_ptr == NULL) return;
@@ -514,7 +514,7 @@ goto_city PARM_1 (CITY_PTR, c1_ptr)
 
 /* GOTO_ARMY -- set the current sector and selector to the desired army */
 int
-goto_army PARM_1 (int, idnum)
+goto_army(int idnum)
 {
   ARMY_PTR a1_ptr;
 
@@ -554,7 +554,7 @@ goto_army PARM_1 (int, idnum)
 
 /* GOTO_NAVY -- set the current sector and selector to the desired navy */
 int
-goto_navy PARM_1 (int, idnum)
+goto_navy(int idnum)
 {
   NAVY_PTR n1_ptr;
 
@@ -594,7 +594,7 @@ goto_navy PARM_1 (int, idnum)
 
 /* GOTO_CVN -- set the current sector and selector to the desired caravan */
 int
-goto_cvn PARM_1 (int, idnum)
+goto_cvn(int idnum)
 {
   CVN_PTR c1_ptr;
 

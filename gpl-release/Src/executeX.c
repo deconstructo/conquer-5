@@ -50,7 +50,7 @@ long lval1, lval2;
 
 /* EXEC_ARMY -- Process individual army commands */
 static void
-exec_army PARM_0(void)
+exec_army(void)
 {
   /* set the army pointer properly */
   if ((cmdnum != EX_ARMYCREATE) &&
@@ -254,7 +254,7 @@ exec_army PARM_0(void)
 
 /* EXEC_NAVY -- Process navy commands */
 static void
-exec_navy PARM_0(void)
+exec_navy(void)
 {
   /* set the navy pointer properly */
   if (cmdnum != EX_NAVYCREATE) {
@@ -458,7 +458,7 @@ exec_navy PARM_0(void)
 
 /* EXEC_CVN -- Process caravan commands */
 static void
-exec_cvn PARM_0(void)
+exec_cvn(void)
 {
   /* set the caravan pointer properly */
   if (cmdnum != EX_CVNCREATE) {
@@ -632,7 +632,7 @@ exec_cvn PARM_0(void)
 
 /* EXEC_CITY -- Process city commands */
 static void
-exec_city PARM_0(void)
+exec_city(void)
 {
   /* set the city pointer properly */
   if (cmdnum != EX_CITYCREATE) {
@@ -771,7 +771,7 @@ exec_city PARM_0(void)
 
 /* EXEC_ITEM -- Process item commands */
 static void
-exec_item PARM_0(void)
+exec_item(void)
 {
   /* set the item pointer properly */
   if (cmdnum != EX_ITEMCREATE) {
@@ -852,7 +852,7 @@ exec_item PARM_0(void)
   case EX_ITEMMEN:
     /* number of men needed */
     if (lval1 < 0) {
-      sprintf(string, "Error(%s): I_MEN(%d), Negative value %d",
+      sprintf(string, "Error(%s): I_MEN(%d), Negative value %ld",
 	      exe_ntnname, idnum, lval1);
       errormsg(string);
     } else {
@@ -913,7 +913,7 @@ exec_item PARM_0(void)
 
 /* EXEC_TAKE -- Handle the resource selection commands */
 static void
-exec_take PARM_0(void)
+exec_take(void)
 {
   static ITEM_PTR cost_ptr = NULL;
   int i;
@@ -981,7 +981,7 @@ exec_take PARM_0(void)
 
 /* EXEC_GIVE -- Handle the resource distribution commands */
 static void
-exec_give PARM_0(void)
+exec_give(void)
 {
   int i;
   static ITEM_PTR give_ptr = NULL;
@@ -1049,7 +1049,7 @@ exec_give PARM_0(void)
 
 /* EXEC_MISC -- This routine takes care of the remaining commands */
 static void
-exec_misc PARM_0(void)
+exec_misc(void)
 {
   char buf[LINELTH];
   long combpow;
@@ -1097,7 +1097,7 @@ exec_misc PARM_0(void)
 	      exe_ntnname, str1);
       errormsg(string);
     } else if ((str1[0] == '\0') || (strlen(str1) > NAMELTH)) {
-      sprintf(string, "Error(%s): X_NAME, invalid namelength of %d",
+      sprintf(string, "Error(%s): X_NAME, invalid namelength of %zu",
 	      exe_ntnname, strlen(str1));
       errormsg(string);
     } else {
@@ -1136,7 +1136,7 @@ exec_misc PARM_0(void)
   case EX_NTNPASSWD:
     /* set the password */
     if ((str1[0] == '\0') || (strlen(str1) > PASSLTH)) {
-      sprintf(string, "Error(%s): X_PASSWD, invalid password length of %d",
+      sprintf(string, "Error(%s): X_PASSWD, invalid password length of %zu",
 	      exe_ntnname, strlen(str1));
       errormsg(string);
     } else {
@@ -1146,7 +1146,7 @@ exec_misc PARM_0(void)
   case EX_NTNLEADER:
     /* change the leader name */
     if ((str1[0] == '\0') || (strlen(str1) > LEADERLTH)) {
-      sprintf(string, "Error(%s): X_LEADER, invalid leader length of %d",
+      sprintf(string, "Error(%s): X_LEADER, invalid leader length of %zu",
 	      exe_ntnname, strlen(str1));
       errormsg(string);
     } else {
@@ -1579,7 +1579,7 @@ exec_misc PARM_0(void)
 /* EXECUTE -- Read in the commands entered using the conquer interface
               Returns 0 for no file, 1 for success, > or -1 for errors */
 int
-execute PARM_1(int, cntry)
+execute(int cntry)
 {
   ARMY_PTR ahold_ptr = army_ptr;
   CITY_PTR chold_ptr = city_ptr;

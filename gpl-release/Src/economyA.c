@@ -52,7 +52,7 @@ extern char *sct_status;
 
 /* UPD_SECTORS -- Set sieges and other world sector statuses */
 void
-upd_sectors PARM_0(void)
+upd_sectors(void)
 {
   int i, j;
 
@@ -90,7 +90,7 @@ upd_sectors PARM_0(void)
 
 /* UPD_PRODUCE -- Transfer produced goods to each central point */
 void
-upd_produce PARM_0(void)
+upd_produce(void)
 {
   SHEET_STRUCT use_sht;
   SHEET_PTR prod_ptr;
@@ -204,7 +204,7 @@ upd_produce PARM_0(void)
 
 /* UPD_CONSUME -- Distribute goods as needed */
 void
-upd_consume PARM_0(void)
+upd_consume(void)
 {
   ARMY_PTR atmp_ptr, anext_ptr = NULL, alast_ptr = NULL;
   NAVY_PTR nnext_ptr = NULL, nlast_ptr = NULL;

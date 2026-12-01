@@ -75,7 +75,7 @@ struct jtable_s {
 
 /* DAYNUM -- return day number */
 static int
-daynum PARM_1(char *, day) 
+daynum(char *day) 
 {
   int i = 0;
   for(i = 0; jtable[i].dayname != NULL; i++) {
@@ -90,7 +90,7 @@ static alert_t alertn = CHECK;
 
 /* TC_QUIT -- exit conquer due some error etc */
 static void
-tc_quit PARM_0 (void)
+tc_quit(void)
 {
   if (country != -1) {
     close_ntn(country, nationname);
@@ -101,7 +101,7 @@ tc_quit PARM_0 (void)
 
 /* ALERT -- order SIGALRM after n seconds */
 static void
-alert PARM_1(long, sec)
+alert(long sec)
 {
   struct itimerval value;
   value.it_value.tv_sec = sec;
@@ -116,7 +116,7 @@ alert PARM_1(long, sec)
 
 /* UPCASE -- return string converted to uppercase */
 static char *
-upcase PARM_1(char *, str)
+upcase(char *str)
 {
   char *p;
   for(p = str; *p; p++)
@@ -136,7 +136,7 @@ static char host[64];
 
 /* PRIORITY -- return new priority or information if game is closed */
 static int
-priority PARM_0(void)
+priority(void)
 {
   FILE *in;
   char line[LINE_LEN];
@@ -201,7 +201,7 @@ priority PARM_0(void)
 
 /* CHECK_PLAY -- Check and set time limits and nice values etc... */
 static void
-check_play PARM_0(void)
+check_play(void)
 {
   static int openerrcnt = 0;
   int pr;
@@ -262,7 +262,7 @@ check_play PARM_0(void)
 
 /* DOUPEXIT -- Conquer is starting update soon, exit. */
 static void
-doupexit PARM_0(void)
+doupexit(void)
 {
   if (time_check == FALSE) {
     bottommsg("Update is starting.");
@@ -275,7 +275,7 @@ doupexit PARM_0(void)
 
 /* DOEXIT -- Conquer is closing down exit. */
 static void
-doexit PARM_0(void)
+doexit(void)
 {
   if (time_check == FALSE) {
     bottommsg("Game is closed down");
@@ -288,8 +288,10 @@ doexit PARM_0(void)
 
 /* ALRM_HANDLER -- signal handler for alarms */
 static void
-alrm_handler PARM_0(int sig)
+alrm_handler(int sig)
 {
+  UNUSED(sig);
+
   /* reset the alarm, can't worry about failure here */
   signal(SIGALRM, alrm_handler);
   switch(alertn) {
@@ -308,11 +310,11 @@ alrm_handler PARM_0(int sig)
 
 /* INIT_TIME_CHECK -- Initialize time check stuff */
 void
-init_time_check PARM_0(void)
+init_time_check(void)
 {
 #ifdef DO_TIME_CHECK
   if (exists(TIME_HOURS_FILE) == 0) {
-    if ((int) signal(SIGALRM, alrm_handler) == -1) {
+    if (signal(SIGALRM, alrm_handler) == SIG_ERR) {
       bottommsg("Signal failed");
       tc_quit();
     }
@@ -323,7 +325,7 @@ init_time_check PARM_0(void)
 
 /* INITIAL_CHECK -- Initial time/host check. */
 int
-initial_check PARM_0(void)
+initial_check(void)
 {
 #ifdef DO_TIME_CHECK
   int pr;

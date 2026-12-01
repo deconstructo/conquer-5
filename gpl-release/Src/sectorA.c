@@ -52,7 +52,7 @@ typedef struct s_sctsum {
 
 /* CRT_MILSUM -- Allocate the memory for a military summary */
 static MILSUM_PTR
-crt_milsum PARM_1(int, who)
+crt_milsum(int who)
 {
   MILSUM_PTR MS_ptr;
 
@@ -71,7 +71,7 @@ crt_milsum PARM_1(int, who)
 
 /* CRT_SCTSUM -- Build a sector summary structure, properly initialized */
 static SCTSUM_PTR
-crt_sctsum PARM_2(int, x, int, y)
+crt_sctsum(int x, int y)
 {
   SCTSUM_PTR SS_ptr;
 
@@ -99,7 +99,7 @@ crt_sctsum PARM_2(int, x, int, y)
 
 /* SCTSUM_BYLOC -- Retrieve a sector summary by its location */
 static SCTSUM_PTR
-sctsum_byloc PARM_3(SCTSUM_PTR, SS_ptr, int, x, int, y)
+sctsum_byloc(SCTSUM_PTR SS_ptr, int x, int y)
 {
   /* take advantage of C parameter passing */
   for (; SS_ptr != NULL; SS_ptr = SS_ptr->next) {
@@ -110,7 +110,7 @@ sctsum_byloc PARM_3(SCTSUM_PTR, SS_ptr, int, x, int, y)
 
 /* MILSUM_BYOWNER -- Retrieve the military sumary by owner */
 static MILSUM_PTR
-milsum_byowner PARM_2(MILSUM_PTR, MS_ptr, int, ntnnum)
+milsum_byowner(MILSUM_PTR MS_ptr, int ntnnum)
 {
   /* take advantage of C parameter passing */
   for (; MS_ptr != NULL; MS_ptr = MS_ptr->next) {
@@ -121,7 +121,7 @@ milsum_byowner PARM_2(MILSUM_PTR, MS_ptr, int, ntnnum)
 
 /* SORT_MILSUM -- Sort a military summary by size */
 static MILSUM_PTR
-sort_milsum PARM_1(MILSUM_PTR, MS_list)
+sort_milsum(MILSUM_PTR MS_list)
 {
   MILSUM_PTR first_ptr, travel_ptr, hold_ptr;
 
@@ -166,7 +166,7 @@ sort_milsum PARM_1(MILSUM_PTR, MS_list)
 
 /* SCTSUM_FREE -- Free up a sector summary storage class */
 static void
-sctsum_free PARM_1(SCTSUM_PTR, SS_ptr)
+sctsum_free(SCTSUM_PTR SS_ptr)
 {
   MILSUM_PTR MS1_ptr, MS2_ptr;
 
@@ -213,7 +213,7 @@ sctsum_free PARM_1(SCTSUM_PTR, SS_ptr)
 
 /* MEN_TO_CAPTURE -- Returns number of men needed to take a sector */
 long
-men_to_capture PARM_3(int, xloc, int, yloc, ntntype, by)
+men_to_capture(int xloc, int yloc, ntntype by)
 {
   long hold = TAKESECTOR;
   int pval = BASE_TAKEPCT;
@@ -250,6 +250,7 @@ men_to_capture PARM_3(int, xloc, int, yloc, ntntype, by)
   case MAJ_CANAL:
     /* doubled value since the canal crews are mostly govt. employees */
     pval *= 2;
+    FALLTHROUGH;
   default:
     /* check for slight increase from fortifications */
     if (minor_desg(sct_ptr->designation, MIN_FORTIFIED)) {
@@ -275,7 +276,7 @@ men_to_capture PARM_3(int, xloc, int, yloc, ntntype, by)
 
 /* CAPTURE_LAND -- Transfer ownership and cause fleeing */
 void
-capture_land PARM_3(ntntype, whom, int, xloc, int, yloc)
+capture_land(ntntype whom, int xloc, int yloc)
 {
   NTN_PTR n1_ptr, n2_ptr, nhold_ptr = ntn_ptr;
   long num_kill, num_people;
@@ -365,6 +366,7 @@ capture_land PARM_3(ntntype, whom, int, xloc, int, yloc)
 	case MAJ_FRUITFUL:
 	  /* knocks out the farm sector and causes devastation */
 	  set_majordesg(sct_ptr->designation, MAJ_NONE);
+	  FALLTHROUGH;
 	default:
 	  /* devastation */
 	  set_minordesg(sct_ptr->designation, MIN_DEVASTATED);
@@ -457,7 +459,7 @@ static char reach_visit[11][11];
 
 /* ALIGN_XDIFF -- align the x differential if along edges */
 static int
-align_xdiff PARM_1(int, xd_val)
+align_xdiff(int xd_val)
 {
   /* check for edge wrapping */
   if (abs(xd_val) > MAPX - abs(xd_val)) {
@@ -472,7 +474,7 @@ align_xdiff PARM_1(int, xd_val)
 
 /* NEXT_CHECKP -- Call the next check element */
 static void
-next_checkp PARM_2(int, xloc, int, yloc)
+next_checkp(int xloc, int yloc)
 {
   int xspot, yspot, xdiff, sown;
 
@@ -515,7 +517,7 @@ next_checkp PARM_2(int, xloc, int, yloc)
 
 /* SET_REACH -- Set the reach values around the given location */
 void
-set_reach PARM_3(int, xloc, int, yloc, int, value)
+set_reach(int xloc, int yloc, int value)
 {
   register int i, j;
 
@@ -540,7 +542,7 @@ set_reach PARM_3(int, xloc, int, yloc, int, value)
 
 /* GET_REACH -- Is is within reach? */
 int
-get_reach PARM_2(int, xloc, int, yloc)
+get_reach(int xloc, int yloc)
 {
   int xdiff;
 
@@ -559,7 +561,7 @@ get_reach PARM_2(int, xloc, int, yloc)
 
 /* CHANGE_REACH -- Adjust the given value */
 void
-change_reach PARM_3(int, xloc, int, yloc, int, value)
+change_reach(int xloc, int yloc, int value)
 {
   int xind, yind, xdiff;
 
@@ -585,7 +587,7 @@ change_reach PARM_3(int, xloc, int, yloc, int, value)
 
 /* ADJ_RELOC -- Adjust the reach settings for relocation */
 static void
-adj_reloc PARM_2(int, x, int, y)
+adj_reloc(int x, int y)
 {
   int rval;
 
@@ -600,7 +602,7 @@ adj_reloc PARM_2(int, x, int, y)
 
 /* SET_RELOCATION -- Build reach settings for relocation */
 void
-set_relocation PARM_2(int, xloc, int, yloc)
+set_relocation(int xloc, int yloc)
 {
   /* initialize what is reachable */
   set_reach(xloc, yloc, -1);
@@ -611,7 +613,7 @@ set_relocation PARM_2(int, xloc, int, yloc)
 
 /* FLEE_FIND -- Find allies / friends to run to */
 static void
-flee_find PARM_2(int, x, int, y)
+flee_find(int x, int y)
 {
   NTN_PTR n1_ptr;
   int who;
@@ -635,7 +637,7 @@ flee_find PARM_2(int, x, int, y)
 
 /* FLEE_RUN -- Actually run away and hide */
 static void
-flee_run PARM_2(int, x, int, y)
+flee_run(int x, int y)
 {
   NTN_PTR n1_ptr;
   int who;
@@ -667,7 +669,7 @@ flee_run PARM_2(int, x, int, y)
 
 /* FLEE_PEOPLE -- Cause N people to run away and hide */
 void
-flee_people PARM_3(long, amount, int, xloc, int, yloc)
+flee_people(long amount, int xloc, int yloc)
 {
   int found, friends, ontnnum, mode = 0;
 
@@ -737,7 +739,7 @@ flee_people PARM_3(long, amount, int, xloc, int, yloc)
 
 /* UPD_CAPTURE -- Compute change is ownership as well as sieges */
 void
-upd_capture PARM_0(void)
+upd_capture(void)
 {
   /* This routine is much more rugged and time consuming than
      prior methods.  It involves two passes:

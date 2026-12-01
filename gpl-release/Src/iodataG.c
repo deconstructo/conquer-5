@@ -33,7 +33,7 @@
 
 /* CLOSE_NTN -- unset and close up nation information */
 void
-close_ntn PARM_2( int, ntnnum, char *, realname )
+close_ntn(int ntnnum, char *realname)
 {
   /* set nation pointer properly */
   ntn_tptr = ntn_ptr;
@@ -93,7 +93,7 @@ close_ntn PARM_2( int, ntnnum, char *, realname )
 
 /* OPEN_NTN -- initialize all nation information */
 int
-open_ntn PARM_1( int, ntnnum )
+open_ntn(int ntnnum)
 {
   /* initialize things */
   if (ntnnum == UNOWNED) {
@@ -102,7 +102,7 @@ open_ntn PARM_1( int, ntnnum )
   } else {
     ntn_ptr = world.np[ntnnum];
     if (ntn_ptr != NULL) {
-      sprintf(nationname, ntn_ptr->name);
+      strcpy(nationname, ntn_ptr->name);
     }
     is_god = FALSE;
   }
@@ -140,7 +140,7 @@ open_ntn PARM_1( int, ntnnum )
 
 /* FILES_CHECK -- Periodically check if various files need accessing */
 void
-files_check PARM_0(void)
+files_check(void)
 {
   static long last_time = 0, warn_time = 0;
   long curtime = time((long *)0);
@@ -182,7 +182,7 @@ files_check PARM_0(void)
 
 /* NEWS_CHECK -- Check if the news needs reading */
 void
-news_check PARM_0(void)
+news_check(void)
 {
   struct stat fst;
   off_t holder;
@@ -235,7 +235,7 @@ news_check PARM_0(void)
 
 /* MBOX_CHECK -- Check if the mail needs reading */
 void
-mbox_check PARM_0(void)
+mbox_check(void)
 {
   struct stat fst;
   off_t holder;
@@ -285,7 +285,7 @@ mbox_check PARM_0(void)
 
 /* SYSM_CHECK -- Check if the system mail needs reading */
 void
-sysm_check PARM_0(void)
+sysm_check(void)
 {
 #ifdef SYSMAIL
   static off_t sysm_size = 0;
@@ -319,7 +319,7 @@ sysm_check PARM_0(void)
 
 /* STMAIL_INIT -- Initialize the system mail checking setup */
 void
-stmail_init PARM_0(void)
+stmail_init(void)
 {
 #ifdef SYSMAIL
   /* build up the mail file path */
@@ -346,7 +346,7 @@ static int god_enum = 0;
 
 /* GET_GOD -- Routine to query god as to what nation to become */
 int
-get_god PARM_2(int, natn, int, nobrowse)
+get_god(int natn, int nobrowse)
 {
   static int hld_country = -1;
   int hold = -1;
@@ -464,7 +464,7 @@ get_god PARM_2(int, natn, int, nobrowse)
 
 /* SAVE_GOD -- Go and get rid of god locks from his tramping around */
 void
-save_god PARM_0(void)
+save_god(void)
 {
   int i;
 
@@ -482,7 +482,7 @@ save_god PARM_0(void)
 
 /* RESET_GOD -- Restore settings of god */
 void
-reset_god PARM_0(void)
+reset_god(void)
 {
   /* check if god was only peeking */
   if (god_browsing == FALSE) {
@@ -507,7 +507,7 @@ reset_god PARM_0(void)
 
 /* ARETHEYON -- returns TRUE if 'country' is logged on, else FALSE */
 int
-aretheyon PARM_0(void)
+aretheyon(void)
 {
   /* return file descriptor for lock file */
   sprintf(fison, "%s.%s", nationname, isontag);
@@ -516,65 +516,22 @@ aretheyon PARM_0(void)
 
 /* BYE -- Clean up everything prior to exiting */
 void
-bye PARM_0(void)
+bye(void)
 {
   cq_reset();
   fprintf(stderr, "\nquit & save\n");
   exit(SUCCESS);
 }
 
-#ifdef SYSV4
-#include <sys/resource.h>
-extern int getrlimit(int resource, struct rlimit *rlp);
-#endif /* SYSV4 */
-
 /* MAX_DESCRIPT -- The maximum number of descriptors available */
 int
-max_descript PARM_0(void)
-{  
-#ifdef VAXC
-#include <jpidef.h>
-  typedef struct item_list {
-    unsigned short int item_length;
-    unsigned short int item_code;
-    char *item_address;
-  } list_struct;
+max_descript(void)
+{
+  long maxfd = sysconf(_SC_OPEN_MAX);
 
-  int files, stat;
-  list_struct fillm_list[2];
-
-  fillm_list[0].item_length = 4;
-  fillm_list[0].item_code = JPI$_FILLM;
-  fillm_list[0].item_address = &files;
-
-  fillm_list[1].item_length = 0;
-  fillm_list[1].item_code = 0;
-  fillm_list[1].item_address = 0;
-
-  stat = sys$getjpiw(0,0,0,&fillm_list,0,0,0);
-  if(stat) return(files);
-  if(!stat) return(20);
-#else /* VAXC */
-#ifdef HPUX
-  extern long sysconf();
-#ifndef _SC_OPEN_MAX
-#define _SC_OPEN_MAX    4
-#endif /* _SC_OPEN_MAX */
-  return(sysconf(_SC_OPEN_MAX));
-#undef _SC_OPEN_MAX
-#else /* HPUX */
-#ifdef GETDTABLESIZE
-  return(getdtablesize());
-#else /* GETDTABLESIZE */
-#ifdef SYSV4
-  struct rlimit rl;
-  getrlimit(RLIMIT_NOFILE, &rl);
-  return rl.rlim_cur;   /* current resource limit */
-#else
-  /* give back a fair estimate */
-  return(24);
-#endif /* SYSV4 */
-#endif /* GETDTABLESIZE */
-#endif /* HPUX */
-#endif /* VAXC */
+  /* give back a fair estimate if the limit is unknown */
+  if ((maxfd < 0) || (maxfd > INT_MAX)) {
+    return(24);
+  }
+  return((int) maxfd);
 }

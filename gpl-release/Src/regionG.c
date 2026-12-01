@@ -38,7 +38,7 @@
 
 /* ADJUST_REGION -- Affect a change on a region */
 void
-adjust_region PARM_2(int, x, int, y)
+adjust_region(int x, int y)
 {
   int use_city = TRUE, dvalue, lines, range;
   int failed = 0, total_num = 0, choice, inp_val, value;
@@ -447,7 +447,7 @@ adjust_region PARM_2(int, x, int, y)
 
 /* REGION_CMD -- Attempt to send commands to the current supply center */
 int
-region_cmd PARM_0(void)
+region_cmd(void)
 {
   /* check if they can operate over a region here */
   if (!XY_ONMAP(XREAL, YREAL) ||

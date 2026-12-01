@@ -50,7 +50,7 @@
 
 /* COMB_ARMIES -- Merge the second army into the first */
 static void
-comb_armies PARM_2 (ARMY_PTR, a1_ptr, ARMY_PTR, a2_ptr)
+comb_armies(ARMY_PTR a1_ptr, ARMY_PTR a2_ptr)
 {
   int stat1, stat2;
   int spd1, spd2, splyval, effval;
@@ -215,7 +215,7 @@ comb_armies PARM_2 (ARMY_PTR, a1_ptr, ARMY_PTR, a2_ptr)
 
 /* CHANGE_ASTATUS -- Adjust the status of an army unit */
 static void
-change_astatus PARM_2(ARMY_PTR, a1_ptr, int, new_stat)
+change_astatus(ARMY_PTR a1_ptr, int new_stat)
 {
   /* get the army */
   if (a1_ptr == NULL) {
@@ -301,7 +301,7 @@ change_astatus PARM_2(ARMY_PTR, a1_ptr, int, new_stat)
 
 /* CHANGE_ASPEED -- Adjust the movement rate of an army unit */
 static void
-change_aspeed PARM_2(ARMY_PTR, a1_ptr, int, new_speed)
+change_aspeed(ARMY_PTR a1_ptr, int new_speed)
 {
   /* get the army */
   if (a1_ptr == NULL) {
@@ -334,7 +334,7 @@ change_aspeed PARM_2(ARMY_PTR, a1_ptr, int, new_speed)
 
 /* REDUCE_ARMY -- Separate out men from the unit */
 static void
-reduce_army PARM_2(ARMY_PTR, a1_ptr, long, men)
+reduce_army(ARMY_PTR a1_ptr, long men)
 {
   /* validate input */
   if ((army_ptr = a1_ptr) == NULL) {
@@ -417,7 +417,7 @@ reduce_army PARM_2(ARMY_PTR, a1_ptr, long, men)
 
 /* SPLIT_ARMY -- Separate a specified number of men from the unit */
 static void
-split_army PARM_1(ARMY_PTR, a1_ptr)
+split_army(ARMY_PTR a1_ptr)
 {
   long men;
 
@@ -438,7 +438,7 @@ split_army PARM_1(ARMY_PTR, a1_ptr)
 
 /* ADD_GROUP -- Add an army to a group */
 static void
-add_group PARM_2(ARMY_PTR, a1_ptr, int, use_selector)
+add_group(ARMY_PTR a1_ptr, int use_selector)
 {
   ARMY_PTR a2_ptr;
   int group, spd1, spd2, stat1, stat2;
@@ -549,7 +549,7 @@ add_group PARM_2(ARMY_PTR, a1_ptr, int, use_selector)
 
 /* DISB_ARMY -- Get rid of an army unit */
 void
-disb_army PARM_1 (ARMY_PTR, a1_ptr)
+disb_army(ARMY_PTR a1_ptr)
 {
   ITEM_STRUCT supply_items;
   long num_peop = 0;
@@ -699,7 +699,7 @@ disb_army PARM_1 (ARMY_PTR, a1_ptr)
 
 /* SUPPLY_ARMY -- Attempt to set the supply value of an army unit */
 int
-supply_army PARM_3(ARMY_PTR, a1_ptr, int, level, int, doquery)
+supply_army(ARMY_PTR a1_ptr, int level, int doquery)
 {
   ARMY_PTR ahold_ptr = army_ptr;
   ITEM_PTR itest_ptr;
@@ -870,7 +870,7 @@ supply_army PARM_3(ARMY_PTR, a1_ptr, int, level, int, doquery)
 
 /* ASTAT_OK -- Is the army status alright to implement? */
 static int
-astat_ok PARM_2(int, new_stat, int, verbal)
+astat_ok(int new_stat, int verbal)
 {
   int old_stat, sown;
   Diplotype dstat;
@@ -1003,7 +1003,7 @@ astat_ok PARM_2(int, new_stat, int, verbal)
 
 /* ASPEED_OK -- Is the given army speed possible for the unit */
 static int
-aspeed_ok PARM_2(int, new_speed, int, verbal)
+aspeed_ok(int new_speed, int verbal)
 {
   /* check the army */
   if (army_ptr == NULL) {
@@ -1038,7 +1038,7 @@ aspeed_ok PARM_2(int, new_speed, int, verbal)
 
 /* EXT_ARMYINFO -- Provide a bit of information about the given army unit */
 static void
-ext_armyinfo PARM_1 (ARMY_PTR, a1_ptr)
+ext_armyinfo(ARMY_PTR a1_ptr)
 {
   ITEM_STRUCT supt_cost;
   int i;
@@ -1141,7 +1141,7 @@ ext_armyinfo PARM_1 (ARMY_PTR, a1_ptr)
 
 /* EXT_ARMYCMD -- Perform an extended army operation */
 void
-ext_armycmd PARM_1 (int, armie)
+ext_armycmd(int armie)
 {
   ARMY_PTR ahold_ptr, a2_ptr;
   static int last_ch;
@@ -1201,7 +1201,7 @@ ext_armycmd PARM_1 (int, armie)
 	aunit_stat(i)) {
 
       /* check for overruns */
-      if (x + strlen(stat_info[i].input) > COLS - 8) {
+      if (x + (int) strlen(stat_info[i].input) > COLS - 8) {
 	addstr(",");
 	x = 1;
 	move(y++, x);
@@ -1508,7 +1508,7 @@ ext_armycmd PARM_1 (int, armie)
 
 /* AUNIT_NUMBERING -- Interface to the army unit autonumbering system */
 int
-aunit_numbering PARM_0(void)
+aunit_numbering(void)
 {
   UNUM_PTR trace_ptr = NULL, page_ptr = NULL;
   char title[LINELTH];
@@ -1708,7 +1708,7 @@ aunit_numbering PARM_0(void)
       /* check the range */
       if ((x <= 0) ||
 	  (x > MAX_IDTYPE)) {
-	sprintf(string, "A unit number must be between 1 and %d",
+	sprintf(string, "A unit number must be between 1 and %ld",
 		MAX_IDTYPE);
 	errormsg(string);
       } else {
@@ -1739,7 +1739,7 @@ aunit_numbering PARM_0(void)
 	/* check the range */
 	if ((x <= 0) ||
 	    (x > MAX_IDTYPE)) {
-	  sprintf(string, "A unit number must be between 1 and %d",
+	  sprintf(string, "A unit number must be between 1 and %ld",
 		  MAX_IDTYPE);
 	  errormsg(string);
 	} else {
@@ -1771,7 +1771,7 @@ aunit_numbering PARM_0(void)
 	/* check the range */
 	if ((x <= 0) ||
 	    (x > MAX_IDTYPE)) {
-	  sprintf(string, "A unit number must be between 1 and %d",
+	  sprintf(string, "A unit number must be between 1 and %ld",
 		  MAX_IDTYPE);
 	  errormsg(string);
 	} else {
@@ -1798,7 +1798,7 @@ aunit_numbering PARM_0(void)
 
 /* UNGROUP_SCOUTS -- Remove any scouts from a group and set to defend */
 void
-ungroup_scouts PARM_1(int, grpnum)
+ungroup_scouts(int grpnum)
 {
   ARMY_PTR a1_ptr, ahold_ptr = army_ptr;
 

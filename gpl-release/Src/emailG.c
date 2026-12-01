@@ -63,7 +63,7 @@ int email_subjlim = 70;		/* 80 - sizeof(Subject:) */
 
 /* EMAIL_LOCK -- Set a lock if possible */
 static int
-email_lock PARM_2(int, lnum, int, who)
+email_lock(int lnum, int who)
 {
   char buf[NAMELTH + 1], tfname[LINELTH];
 
@@ -91,7 +91,7 @@ email_lock PARM_2(int, lnum, int, who)
 
 /* EMAIL_UNLOCK -- Remove the specified lock file */
 static void
-email_unlock PARM_1(int, lnum)
+email_unlock(int lnum)
 {
   char buf[NAMELTH + 1], tfname[LINELTH];
 
@@ -112,7 +112,7 @@ email_unlock PARM_1(int, lnum)
 
 /* EMAIL_CLOSE -- Free allocated space and remove all set locks */
 void
-email_close PARM_0(void)
+email_close(void)
 {
   int i;
 
@@ -129,7 +129,7 @@ email_close PARM_0(void)
 
 /* EMAIL_INIT -- Initialize the bindings */
 int
-email_init PARM_0(void)
+email_init(void)
 {
   init_keys(&email_bindings, email_klist, email_keysys.num_binds);
   return(0);
@@ -137,7 +137,7 @@ email_init PARM_0(void)
 
 /* EM_SEND -- Deliver the mail message */
 static int
-em_send PARM_0(void)
+em_send(void)
 {
   /* first check if there is anyone to send to */
   if (cur_message->to_whom[0] == ABSMAXNTN) {
@@ -161,7 +161,7 @@ em_send PARM_0(void)
 
 /* EM_EXIT -- Deliver the mail and then exit */
 static int
-em_exit PARM_0(void)
+em_exit(void)
 {
   if (em_send() == TRUE) {
     email_done = TRUE;
@@ -171,7 +171,7 @@ em_exit PARM_0(void)
 
 /* EM_QUIT -- Leave, after a query */
 static int
-em_quit PARM_0(void)
+em_quit(void)
 {
   /* query an exit */
   bottommsg("Do you wish to exit without sending the mail? ");
@@ -183,7 +183,7 @@ em_quit PARM_0(void)
 
 /* EM_TOGGLE -- Toggle between overwrite and insert mode */
 static int
-em_toggle PARM_0(void)
+em_toggle(void)
 {
   email_status ^= EM_S_INSERTON;
   return(0);
@@ -191,7 +191,7 @@ em_toggle PARM_0(void)
 
 /* EM_TOEOL -- Go to the end of the line */
 static int
-em_toeol PARM_0(void)
+em_toeol(void)
 {
   switch (email_status % 4) {
   case EM_S_TOLINE:
@@ -216,14 +216,14 @@ em_toeol PARM_0(void)
 
 /* EM_TOBOL -- Go to the beginning of the line */
 static int
-em_tobol PARM_0(void)
+em_tobol(void)
 {
   return(char_position = 0);
 }
 
 /* EM_INSERTCHAR -- Insert the space at the char_pos, shiftin all others */
 static void
-em_insertchar PARM_3(char *, line, int, pos, int, limit)
+em_insertchar(char *line, int pos, int limit)
 {
   int i;
   
@@ -236,7 +236,7 @@ em_insertchar PARM_3(char *, line, int, pos, int, limit)
 
 /* EM_DELCHAR -- Delete the given character... shifting all others */
 static int
-em_delchar PARM_1(int, which)
+em_delchar(int which)
 {
   int byechar = '\0', i;
   char *ch_ptr;
@@ -274,7 +274,7 @@ em_delchar PARM_1(int, which)
     break;
   case EM_S_SUBJECT:
     /* delete within the subject line */
-    if (which < strlen(cur_message->subj)) {
+    if (which < (int) strlen(cur_message->subj)) {
 
       /* traverse and shift copy */
       ch_ptr = &(cur_message->subj[which]);
@@ -292,7 +292,7 @@ em_delchar PARM_1(int, which)
   case EM_S_BODY:
     /* delete within the body */
     if ((cur_line != NULL) &&
-	(which < strlen(cur_line->line_data))) {
+	(which < (int) strlen(cur_line->line_data))) {
 
       /* traverse and shift copy */
       ch_ptr = &(cur_line->line_data[which]);
@@ -313,7 +313,7 @@ em_delchar PARM_1(int, which)
 
 /* EM_DELRIGHT -- Delete the character to the right */
 static int
-em_delright PARM_0(void)
+em_delright(void)
 {
   if (((email_status % 4) == EM_S_BODY) &&
       (char_position == 0) &&
@@ -326,18 +326,18 @@ em_delright PARM_0(void)
 
 /* EM_DELLEFT -- Delete the character to the left */
 static int
-em_delleft PARM_0(void)
+em_delleft(void)
 {
   /* check if a deletion is possible */
   if (char_position > 0) {
 
     /* check for being beyond end */
     if (email_status % 4 == EM_S_BODY) {
-      if (char_position > strlen(cur_line->line_data)) {
+      if (char_position > (int) strlen(cur_line->line_data)) {
 	char_position = strlen(cur_line->line_data);
       }
     } else if ((email_status % 4 == EM_S_SUBJECT) &&
-	       char_position > strlen(cur_message->subj)) {
+	       char_position > (int) strlen(cur_message->subj)) {
       char_position = strlen(cur_message->subj);
     }
     return(em_delchar(--char_position));
@@ -348,7 +348,7 @@ em_delleft PARM_0(void)
 
 /* EM_PREKILL -- Remove all of the line to the left */
 static int
-em_prekill PARM_0(void)
+em_prekill(void)
 {
   /* just delete 'em */
   while (char_position > 0) {
@@ -359,7 +359,7 @@ em_prekill PARM_0(void)
 
 /* EM_KILL -- Remove all of the line to the right */
 static int
-em_kill PARM_0(void)
+em_kill(void)
 {
   int i;
 
@@ -409,7 +409,7 @@ em_kill PARM_0(void)
 
 /* EM_UP -- Go up one line */
 static int
-em_up PARM_0(void)
+em_up(void)
 {
   /* inside the body? */
   if ((email_status % 4) == EM_S_BODY) {
@@ -441,7 +441,7 @@ em_up PARM_0(void)
 
 /* EM_DOWN -- Go down one line */
 static int
-em_down PARM_0(void)
+em_down(void)
 {
   /* are we within the body */
   if ((email_status % 4) == EM_S_BODY) {
@@ -470,7 +470,7 @@ em_down PARM_0(void)
 
 /* EM_FORWARD -- Go forward one character */
 static int
-em_forward PARM_0(void)
+em_forward(void)
 {
   /* dependent on where we are */
   switch (email_status % 4) {
@@ -486,7 +486,7 @@ em_forward PARM_0(void)
     break;
   case EM_S_SUBJECT:
     /* traverse or go to the first body line */
-    if (char_position < strlen(cur_message->subj)) {
+    if (char_position < (int) strlen(cur_message->subj)) {
       char_position++;
     } else {
       em_down();
@@ -495,7 +495,7 @@ em_forward PARM_0(void)
     break;
   case EM_S_BODY:
     /* traverse or go the next following line */
-    if (char_position < strlen(cur_line->line_data)) {
+    if (char_position < (int) strlen(cur_line->line_data)) {
       char_position++;
     } else if (cur_line->next != NULL) {
       em_down();
@@ -510,7 +510,7 @@ em_forward PARM_0(void)
 
 /* EM_BACKWARD -- Go backward one character */
 static int
-em_backward PARM_0(void)
+em_backward(void)
 {
   switch(email_status % 4) {
   case EM_S_TOLINE:
@@ -529,7 +529,7 @@ em_backward PARM_0(void)
   case EM_S_SUBJECT:
     /* go back along the subject */
     if (char_position > 0) {
-      if (char_position > strlen(cur_message->subj)) {
+      if (char_position > (int) strlen(cur_message->subj)) {
 	char_position = strlen(cur_message->subj);
       }
       char_position--;
@@ -542,7 +542,7 @@ em_backward PARM_0(void)
   case EM_S_BODY:
     /* simply travel backwards */
     if (char_position > 0) {
-      if (char_position > strlen(cur_line->line_data)) {
+      if (char_position > (int) strlen(cur_line->line_data)) {
 	char_position = strlen(cur_line->line_data);
       }
       char_position--;
@@ -558,7 +558,7 @@ em_backward PARM_0(void)
 
 /* EM_NEWLINE -- Break the line at the current point, creating a new line */
 static int
-em_newline PARM_0(void)
+em_newline(void)
 {
   MAILD_PTR temp_ptr;
 
@@ -571,7 +571,7 @@ em_newline PARM_0(void)
     break;
   case EM_S_BODY:
     /* check for past end of line */
-    if (char_position > strlen(cur_line->line_data)) {
+    if (char_position > (int) strlen(cur_line->line_data)) {
       char_position = strlen(cur_line->line_data);
     }
 
@@ -610,7 +610,7 @@ em_newline PARM_0(void)
 
 /* EMAIL_ADDCHAR -- Add the given character to the output */
 static void
-email_addchar PARM_1(int, inp_ch)
+email_addchar(int inp_ch)
 {
   int i, j, was_eol = FALSE;
 
@@ -661,7 +661,7 @@ email_addchar PARM_1(int, inp_ch)
     }
     break;
   case EM_S_SUBJECT:
-    if (char_position > strlen(cur_message->subj)) {
+    if (char_position > (int) strlen(cur_message->subj)) {
       char_position = strlen(cur_message->subj);
     }
     /* check the limit */
@@ -710,7 +710,7 @@ email_addchar PARM_1(int, inp_ch)
     }
     break;
   case EM_S_BODY:
-    if (char_position > strlen(cur_line->line_data)) {
+    if (char_position > (int) strlen(cur_line->line_data)) {
       char_position = strlen(cur_line->line_data);
     }
     /* check the limit */
@@ -763,7 +763,7 @@ email_addchar PARM_1(int, inp_ch)
 
 /* EM_HELP -- Show some documentation */
 static int
-em_help PARM_0(void)
+em_help(void)
 {
   /* create the help system */
   create_help("Conquer Mail Editor Command List",
@@ -773,14 +773,14 @@ em_help PARM_0(void)
 
 /* EMS_SUBJ -- Show the subject */
 static void
-ems_subj PARM_1(int, line)
+ems_subj(int line)
 {
   mvprintw(line, 0, "Subject: %.*s", COLS - 9, cur_message->subj);
 }
 
 /* EMAIL_SHOW -- Display the current message */
 static int
-email_show PARM_0(void)
+email_show(void)
 {
   char tostr[(NAMELTH + 3) * EM_MAXLOCKS + 10], nstr[NAMELTH + 1];
   int tolines = 1, base;
@@ -811,7 +811,7 @@ email_show PARM_0(void)
       count1 += 2;
     }
     (void) ntn_realname(&(nstr[0]), cur_message->to_whom[count2]);
-    if (count1 + strlen(nstr) + 2 > COLS - 8) {
+    if (count1 + (int) strlen(nstr) + 2 > COLS - 8) {
       mvaddstr(tolines - 1, 0, tostr);
       strcpy(tostr, "    ");
       count1 = 4;
@@ -884,7 +884,7 @@ email_show PARM_0(void)
   for (; travel_line != NULL; travel_line = travel_line->next) {
     if ((base == EM_S_BODY) &&
 	(travel_line == cur_line)) {
-      xpos = min(char_position, strlen(travel_line->line_data));
+      xpos = min(char_position, (int) strlen(travel_line->line_data));
       ypos = count2;
     }
     mvaddstr(count2++, 0, travel_line->line_data);
@@ -906,7 +906,7 @@ email_show PARM_0(void)
 
 /* EMAIL_PREP -- Perform initialization of the mail message */
 static void
-email_prep PARM_0(void)
+email_prep(void)
 {
   int i;
 
@@ -942,8 +942,10 @@ email_prep PARM_0(void)
       switch (rand_val(3)) {
       case 0:
 	strcpy(cur_message->nickname, "The All Knowing");
+	break;
       case 1:
 	strcpy(cur_message->nickname, "The All Mighty");
+	break;
       case 2:
 	strcpy(cur_message->nickname, "The All Powerful");
 	break;
@@ -995,7 +997,7 @@ email_prep PARM_0(void)
 #ifdef ALLOW_EDIT_FORK
 /* EMAIL_TOEDIT -- Write the current mail message to the given file */
 static int
-email_toedit PARM_1(char *, fname)
+email_toedit(char *fname)
 {
   FILE *fpout;
   char temp_str[BIGLTH];
@@ -1015,7 +1017,7 @@ email_toedit PARM_1(char *, fname)
     if (cur_message->to_whom[i] == ABSMAXNTN) break;
     if (i > 0) fprintf(fpout, ", ");
     (void) ntn_realname(&(temp_str[0]), cur_message->to_whom[i]);
-    fprintf(fpout, temp_str);
+    fputs(temp_str, fpout);
   }
   fprintf(fpout, "\nSubject: %s\n\n", cur_message->subj);
 
@@ -1033,7 +1035,7 @@ email_toedit PARM_1(char *, fname)
 
 /* EMAIL_FROMEDIT -- Read the current mail message from the given file */
 static void
-email_fromedit PARM_1(char *, fname)
+email_fromedit(char *fname)
 {
   FILE *fpin;
   MAILD_PTR travel_ptr, placement_ptr;
@@ -1190,7 +1192,7 @@ email_fromedit PARM_1(char *, fname)
 
 /* EM_SPAWNEDIT -- Spawn an editor to edit the file, if available */
 static int
-em_spawnedit PARM_0(void)
+em_spawnedit(void)
 {
 #ifdef ALLOW_EDIT_FORK
   char tmp_edit_filename[FILELTH];
@@ -1220,7 +1222,7 @@ em_spawnedit PARM_0(void)
 
 /* EMAIL_PARSE -- Main interface for sending mail; message in cur_message */
 void
-email_parse PARM_0(void)
+email_parse(void)
 {
   FNCI fnc_ptr;
 
@@ -1271,7 +1273,7 @@ email_parse PARM_0(void)
 
 /* EM_OPTIONS -- Quickie command to allow the setting of options */
 static int
-em_options PARM_0(void)
+em_options(void)
 {
   option_cmd(email_keysys, &email_bindings);
   return(0);
@@ -1372,7 +1374,7 @@ KBIND_STRUCT email_klist[] = {
 
 /* ALIGN_EMAIL_KEYS -- Align all of the mail editor keys */
 void
-align_email_keys PARM_0(void)
+align_email_keys(void)
 {
   /* initialize the system */
   if (email_bindings == NULL) {

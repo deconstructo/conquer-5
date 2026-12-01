@@ -36,7 +36,7 @@ static char gmsg_header[LINELTH];
 
 /* MSG_GINIT -- Begin sending a group message */
 void
-msg_ginit PARM_1(char *, str)
+msg_ginit(char *str)
 {
   int i;
 
@@ -58,7 +58,7 @@ msg_ginit PARM_1(char *, str)
 
 /* MSG_GROUPED -- Append to the currently grouped message */
 void
-msg_grouped PARM_4(ntntype, to, int, xloc, int, yloc, char *, msgstr)
+msg_grouped(ntntype to, int xloc, int yloc, char *msgstr)
 {
   NTN_PTR n1_ptr = NULL, ntemp_ptr = ntn_ptr;
   char tname[NAMELTH + 1];
@@ -102,7 +102,7 @@ msg_grouped PARM_4(ntntype, to, int, xloc, int, yloc, char *, msgstr)
   } else {
     fprintf(mailfp, "    ");
   }
-  fprintf(mailfp, msgstr);
+  fputs(msgstr, mailfp);
   putc('\n', mailfp);
   fclose(mailfp);
   mailfp = NULL;
@@ -111,7 +111,7 @@ msg_grouped PARM_4(ntntype, to, int, xloc, int, yloc, char *, msgstr)
 
 /* MSG_GFINISH -- Close up shop and end the mail messages */
 void
-msg_gfinish PARM_0(void)
+msg_gfinish(void)
 {
   /* check settings */
   if (gmsg_during == FALSE) return;
@@ -136,7 +136,7 @@ static int cmsg_target = -1;
 
 /* MSG_CINIT -- Start a multi-line to the current nation */
 void
-msg_cinit PARM_1(char *, headstr)
+msg_cinit(char *headstr)
 {
   /* check for completion */
   if (cmsg_mail != NULL) {
@@ -151,7 +151,7 @@ msg_cinit PARM_1(char *, headstr)
 
 /* MSG_CADJUST -- Adjust the header and target of the current message */
 void
-msg_cadjust PARM_2(int, ntarget, char *, nheader)
+msg_cadjust(int ntarget, char *nheader)
 {
   if (cmsg_target == -1) {
     errormsg("Warning: msg_cadjust() ... starting up new msg");
@@ -163,7 +163,7 @@ msg_cadjust PARM_2(int, ntarget, char *, nheader)
 
 /* MSG_CONQUER -- Add a line to the pending message */
 void
-msg_conquer PARM_1(char *, str)
+msg_conquer(char *str)
 {
   CMSG_PTR tmp_cmsg;
 
@@ -202,7 +202,7 @@ msg_conquer PARM_1(char *, str)
 
 /* MSG_CMARK -- Provide space at the current position for later use */
 void
-msg_cmark PARM_0(void)
+msg_cmark(void)
 {
   CMSG_PTR tmp_cmsg;
 
@@ -234,7 +234,7 @@ msg_cmark PARM_0(void)
 
 /* MSG_CRETURN -- Now put the given string in the previously marked spot */
 void
-msg_creturn PARM_1(char *, str)
+msg_creturn(char *str)
 {
   CMSG_PTR tmp_cmsg;
 
@@ -266,7 +266,7 @@ msg_creturn PARM_1(char *, str)
 
 /* MSG_CUNMARK -- Now remove a mark from the list */
 void
-msg_cunmark PARM_0(void)
+msg_cunmark(void)
 {
   CMSG_PTR tmp_cmsg, tmp2_cmsg;
 
@@ -305,7 +305,7 @@ msg_cunmark PARM_0(void)
 
 /* MSG_CSEND -- Send the pending message to the target nation */
 void
-msg_csend PARM_0(void)
+msg_csend(void)
 {
   NTN_PTR n1_ptr;
   CMSG_PTR travel_cmsg;
@@ -370,7 +370,7 @@ msg_csend PARM_0(void)
 
 /* MSG_CFINISH -- Deliver and then remove storage */
 void
-msg_cfinish PARM_1(int, sendit)
+msg_cfinish(int sendit)
 {
   CMSG_PTR cmsg_next;
 
@@ -397,7 +397,7 @@ static SNEWS_PTR snews_list = NULL;
 
 /* SORTED_NEWS -- Store a news item that will be sorted later */
 void
-sorted_news PARM_2(int, cntry, char *, line)
+sorted_news(int cntry, char *line)
 {
   SNEWS_PTR snews_tmp, snews_travel;
 
@@ -443,7 +443,7 @@ sorted_news PARM_2(int, cntry, char *, line)
 
 /* SEND_SORTEDNEWS -- Send out all of the accumulated sorted news */
 void
-send_sortednews PARM_0(void)
+send_sortednews(void)
 {
   SNEWS_PTR snews_next;
   
@@ -454,7 +454,7 @@ send_sortednews PARM_0(void)
     snews_next = snews_list->next;
 
     /* send out the item */
-    fprintf(fnews, snews_list->newsitem);
+    fputs(snews_list->newsitem, fnews);
 
     /* clean up */
     snews_list->next = NULL;

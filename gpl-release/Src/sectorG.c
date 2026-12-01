@@ -41,7 +41,7 @@
 
 /* CHANGE_DESG -- Adjust the major designation of a sector */
 int
-change_desg PARM_0(void)
+change_desg(void)
 {
   ITEM_PTR cost_ptr = NULL;
   SCT_PTR shold_ptr;
@@ -128,6 +128,7 @@ change_desg PARM_0(void)
 
       /* a vegetation value must be entered */
       if (sct_ptr->vegetation == VEG_NONE) mustset = TRUE;
+      FALLTHROUGH;
     case 'V':
     case 'v':
       /* check for water */
@@ -332,6 +333,7 @@ change_desg PARM_0(void)
       if (tg_ismetal(value) ||
 	  tg_isspell(value) ||
 	  tg_isjewel(value)) mustset = TRUE;
+      FALLTHROUGH;
     case 'M':
     case 'm':
       /* check for emptry tradegoods */
@@ -434,7 +436,7 @@ change_desg PARM_0(void)
     }
 
     /* check spacing */
-    if (xloc + strlen(desg_selects[count]) > COLS - 8) {
+    if (xloc + (int) strlen(desg_selects[count]) > COLS - 8) {
       yloc++;
       xloc = 2;
       move(yloc, xloc);
@@ -671,7 +673,7 @@ change_desg PARM_0(void)
 
 /* CONSTRUCT -- construct minor designations */
 int
-construct PARM_0(void)
+construct(void)
 {
   ITEM_PTR tp_ptr;
   char outbuf[LINELTH];
@@ -763,7 +765,7 @@ construct PARM_0(void)
     }
 
     /* check positioning */
-    if (xloc + strlen(string) > COLS - 8) {
+    if (xloc + (int) strlen(string) > COLS - 8) {
       yloc++;
       xloc = 5;
       move(yloc, xloc);
@@ -911,7 +913,7 @@ construct PARM_0(void)
 
 /* SECT_INFO -- Provide more detailed information on the current sector */
 void
-sect_info PARM_0(void)
+sect_info(void)
 {
   SHEET_STRUCT sval_info;
   SCT_PTR s1_ptr;

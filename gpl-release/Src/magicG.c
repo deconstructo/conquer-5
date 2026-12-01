@@ -46,9 +46,30 @@
 /* indicator for whether or not the magic is casting from a shrine */
 int shrine_helped = 0;
 
+/* SPELL_MSG -- Format a spell's success message from the spell table.
+ * The format strings come from the constant spell_list[] table, so
+ * they cannot be checked at compile time at the call site.          */
+#include <stdarg.h>
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
+#endif
+static void
+spell_msg(char *buf, size_t len, int spl_number, ...)
+{
+  va_list ap;
+
+  va_start(ap, spl_number);
+  (void) vsnprintf(buf, len, spell_list[spl_number].good_str, ap);
+  va_end(ap);
+}
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
 /* SPELLOK -- Check if the given nation is able to cast a spell */
 static int
-spellok PARM_4(Spelltype, spl_num, int, pts, int, hlth, int, showwhy)
+spellok(Spelltype spl_num, int pts, int hlth, int showwhy)
 {
   int costferspell;
 
@@ -164,8 +185,7 @@ spellok PARM_4(Spelltype, spl_num, int, pts, int, hlth, int, showwhy)
 
 /* WORK_SPELL -- This command actually performs the different spells */
 static void
-work_spell PARM_4(Spelltype, spellnum, int, monst_val,
-		  int, max_pts, int *, pt_cost)
+work_spell(Spelltype spellnum, int monst_val, int max_pts, int *pt_cost)
 {
   int ntn_num, dist_lim, count, maxval;
   int oldx_spot, oldy_spot;
@@ -563,7 +583,7 @@ work_spell PARM_4(Spelltype, spellnum, int, monst_val,
 
 /* GO_SPELL -- Perform a specified spell */
 static int
-go_spell PARM_2(Spelltype, spl_number, int, maxpts)
+go_spell(Spelltype spl_number, int maxpts)
 {
   int i, count, choice = -1, ptcost;
   long amount, maxamt;
@@ -574,7 +594,7 @@ go_spell PARM_2(Spelltype, spl_number, int, maxpts)
 
   /* first check the spell */
   if ((spl_number < 0) ||
-      (spl_number >= spell_number)) {
+      ((int) spl_number >= spell_number)) {
     errormsg("Major Internal Error: Unknown spell type!");
     return(-1);
   }
@@ -660,7 +680,7 @@ go_spell PARM_2(Spelltype, spl_number, int, maxpts)
     }
 
     /* assign the information strings */
-    sprintf(bufstr, spell_list[spl_number].good_str, string);
+    spell_msg(bufstr, sizeof(bufstr), spl_number, string);
     ptcost = spell_list[spl_number].cost;
     if (ptcost > 0) {
       ptcost = (count - 1 + ptcost) / ptcost;
@@ -678,7 +698,7 @@ go_spell PARM_2(Spelltype, spl_number, int, maxpts)
     }
 
     /* now set the limits */
-    sprintf(bufstr, spell_list[spl_number].good_str, ainfo_list[choice].name);
+    spell_msg(bufstr, sizeof(bufstr), spl_number, ainfo_list[choice].name);
     ptcost = (int) ainfo_list[choice].tal_enlist;
     if (spl_number == SPL_SENDING) {
       ptcost *= 2;
@@ -740,7 +760,7 @@ go_spell PARM_2(Spelltype, spl_number, int, maxpts)
       mtrls_info[choice].transval;
     CITY_MTRLS[i] -= amount;
     CADJMTRLS(i);
-    sprintf(bufstr, spell_list[spl_number].good_str,
+    spell_msg(bufstr, sizeof(bufstr), spl_number,
 	    mtrls_info[i].lname, global_long, mtrls_info[choice].lname);
     ptcost = spell_list[spl_number].cost;
     break;
@@ -785,7 +805,7 @@ go_spell PARM_2(Spelltype, spl_number, int, maxpts)
 
 /* CAST_SPELLS -- Allow the nation to cast a spell from the unit */
 int
-cast_spells PARM_0(void)
+cast_spells(void)
 {
   Spelltype spell_num;
   int limit, strength;
@@ -860,7 +880,7 @@ cast_spells PARM_0(void)
 
   /* now go through the list of possible spells */
   for (spell_num = 0;
-       spell_num < spell_number;
+       (int) spell_num < spell_number;
        spell_num++) {
 
     /* is the spell possible? */
@@ -905,12 +925,12 @@ cast_spells PARM_0(void)
     xspot = toupper(xspot);
   }
   for (spell_num = 0;
-       spell_num < spell_number;
+       (int) spell_num < spell_number;
        spell_num++) {
     if (xspot ==
 	spell_list[spell_num].prompt[spell_list[spell_num].keypos - 1]) break;
   }
-  if (spell_num == spell_number) {
+  if ((int) spell_num == spell_number) {
     /* nope, not right on that one */
     errormsg("That is not any spell that I have heard of");
     if ((is_god == TRUE) &&
@@ -986,7 +1006,7 @@ KEYSYS_STRUCT magic_keysys = {
 
 /* MG_HELP -- Show all of the commands for the magic screen */
 static int
-mg_help PARM_0(void)
+mg_help(void)
 {
   /* use the global help command */
   create_help("Magic Power Summary Command List",
@@ -999,7 +1019,7 @@ mg_help PARM_0(void)
 
 /* MG_POWCNT -- Return the number of powers in the current class */
 static int
-mg_powcnt PARM_2(int, magic_type, int, normal)
+mg_powcnt(int magic_type, int normal)
 {
   int i, count = 0, max_val = 0;
   long pow_tmp = 0L;
@@ -1028,7 +1048,7 @@ mg_powcnt PARM_2(int, magic_type, int, normal)
 
 /* MG_POWINT -- Return the current magic power integer representation */
 static int
-mg_powint PARM_0(void)
+mg_powint(void)
 {
   int count = 0, cnt_pos;
   long pow_tmp = 0L;
@@ -1055,7 +1075,7 @@ mg_powint PARM_0(void)
 
 /* MG_POWCOST -- The cost for a power of the given type */
 static long
-mg_powcost PARM_1(int, magic_type)
+mg_powcost(int magic_type)
 {
   long cost;
   int i, num_have[MAG_NUMBER];
@@ -1092,7 +1112,7 @@ mg_powcost PARM_1(int, magic_type)
 
 /* MG_DISPLAY -- Display all of the powers for the nation */
 static void
-mg_display PARM_0(void)
+mg_display(void)
 {
   int xloc, yloc, col_wid, sect_wid, edge;
   int section, i, max_val = 0;
@@ -1292,7 +1312,7 @@ mg_display PARM_0(void)
 
 /* MG_LIMIT -- Be sure that the selection is not beyond bounds */
 static void
-mg_limit PARM_0(void)
+mg_limit(void)
 {
   int lim = mg_powcnt(mg_type, mg_mode);
 
@@ -1306,7 +1326,7 @@ mg_limit PARM_0(void)
 
 /* MG_LEFT -- Move one column to the left in the display */
 static int
-mg_left PARM_0(void)
+mg_left(void)
 {
   /* move to the left */
   if (mg_select >= MG_COLNUM) {
@@ -1323,7 +1343,7 @@ mg_left PARM_0(void)
 
 /* MG_RIGHT -- Move one column to the right in the display */
 static int
-mg_right PARM_0(void)
+mg_right(void)
 {
   /* move to the right */
   if (mg_select + MG_COLNUM < mg_powcnt(mg_type, mg_mode)) {
@@ -1340,7 +1360,7 @@ mg_right PARM_0(void)
 
 /* MG_UP -- Move one up along the column display */
 static int
-mg_up PARM_0(void)
+mg_up(void)
 {
   /* go up if possible */
   if (mg_select > 0) {
@@ -1353,7 +1373,7 @@ mg_up PARM_0(void)
 
 /* MG_DOWN -- Move one down the column display */
 static int
-mg_down PARM_0(void)
+mg_down(void)
 {
   /* go down if possible */
   if (mg_select < mg_powcnt(mg_type, mg_mode) - 1) {
@@ -1366,7 +1386,7 @@ mg_down PARM_0(void)
 
 /* MG_BUY -- Purchase a magical power */
 static int
-mg_buy PARM_0(void)
+mg_buy(void)
 {
   long cost_amt = 0, new_magic = 0L, old_magic = 0L;
   int pow_num = -1;
@@ -1492,7 +1512,7 @@ mg_buy PARM_0(void)
 
 /* MG_INFO -- Provide information about a magical power */
 static int
-mg_info PARM_0(void)
+mg_info(void)
 {
   MAGIC_PTR tmp_mgptr, tmp_mg2ptr;
   int i, j, xloc, yloc, yep, uhhuh, pow_num = mg_powint();
@@ -1546,7 +1566,7 @@ mg_info PARM_0(void)
 
 	/* check the limit */
 	strcpy(string, tmp_mg2ptr[i].name);
-	if (strlen(string) + xloc > COLS - 20) {
+	if ((int) strlen(string) + xloc > COLS - 20) {
 	  xloc = 5;
 	  yloc++;
 	}
@@ -1587,7 +1607,7 @@ mg_info PARM_0(void)
       } else {
 	yep = FALSE;
       }
-      if (strlen(ainfo_list[i].name) + xloc > COLS - 15) {
+      if ((int) strlen(ainfo_list[i].name) + xloc > COLS - 15) {
 	xloc = 5;
 	yloc++;
       }
@@ -1637,7 +1657,7 @@ mg_info PARM_0(void)
       } else {
 	yep = FALSE;
       }
-      if (strlen(spell_list[i].name) + xloc > COLS - 15) {
+      if ((int) strlen(spell_list[i].name) + xloc > COLS - 15) {
 	xloc = 5;
 	yloc++;
       }
@@ -1693,7 +1713,7 @@ mg_info PARM_0(void)
 
 /* MG_KILLPOW -- Remove a magical power */
 static int
-mg_killpow PARM_0(void)
+mg_killpow(void)
 {
   long cost_amt = 0L, old_magic = 0L, lng_tmp = 0L;
   int i, maxval, j, pow_num = -1;
@@ -1790,7 +1810,7 @@ mg_killpow PARM_0(void)
 
 /* MG_SWITCH -- Switch between magical columns in the display */
 static int
-mg_switch PARM_0(void)
+mg_switch(void)
 {
   /* shift columns to the right */
   mg_type = (mg_type + 1) % 3;
@@ -1800,7 +1820,7 @@ mg_switch PARM_0(void)
 
 /* MG_TOGGLE -- End the purchase when on the selected type */
 static int
-mg_toggle PARM_0(void)
+mg_toggle(void)
 {
   /* switch and limit */
   mg_mode ^= TRUE;
@@ -1810,7 +1830,7 @@ mg_toggle PARM_0(void)
 
 /* MG_INIT -- Initialize the variables for the magic display */
 static void
-mg_init PARM_0(void)
+mg_init(void)
 {
   /* assign things properly */
   mg_done = FALSE;
@@ -1823,7 +1843,7 @@ mg_init PARM_0(void)
 
 /* MG_REFRESH -- Redraw the screen if needed */
 static int
-mg_refresh PARM_0(void)
+mg_refresh(void)
 {
   mg_fulldraw = TRUE;
 #ifdef VAXC
@@ -1835,7 +1855,7 @@ mg_refresh PARM_0(void)
 
 /* MG_EXIT -- Just get the flip out of there */
 static int
-mg_exit PARM_0(void)
+mg_exit(void)
 {
   mg_done = TRUE;
   return(0);
@@ -1843,7 +1863,7 @@ mg_exit PARM_0(void)
 
 /* SHOW_MAGIC -- Display and adjust all of the magic powers for the nation */
 int
-show_magic PARM_0(void)
+show_magic(void)
 {
   FNCI fnc_ptr;
 
@@ -1891,7 +1911,7 @@ show_magic PARM_0(void)
 
 /* MG_OPTIONS -- Quickie command to change options for magic mode */
 static int
-mg_options PARM_0(void)
+mg_options(void)
 {
   option_cmd(magic_keysys, &mg_bindings);
   return(0);
@@ -1980,7 +2000,7 @@ KBIND_STRUCT mg_klist[] = {
 
 /* ALIGN_MAGIC_KEYS -- Align all of the magic system keys */
 void
-align_magic_keys PARM_0(void)
+align_magic_keys(void)
 {
   /* initialize the system */
   if (mg_bindings == NULL) {

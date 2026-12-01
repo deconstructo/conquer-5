@@ -48,8 +48,7 @@
 /* CREATE_HELP -- Given the list of functions, and the list of key
                   bindings, build a help list of the functions. */
 void
-create_help PARM_4(char *, title, KLIST_PTR, kl_ptr,
-		   PARSE_PTR, fnc_l, int, lim)
+create_help(char *title, KLIST_PTR kl_ptr, PARSE_PTR fnc_l, int lim)
 {
   FILE *tmp_fp;
   char keystr[LINELTH], quick_file[FILELTH];
@@ -131,7 +130,7 @@ create_help PARM_4(char *, title, KLIST_PTR, kl_ptr,
 
 /* MOTD_DISPLAY -- Show the motd to the screen */
 void
-motd_display PARM_0(void)
+motd_display(void)
 {
   FILE *fp;
   char m_line[FILELTH];
@@ -183,7 +182,7 @@ motd_display PARM_0(void)
 /* GET_COUNTRY -- Return an integer representation of a nation;
                   As a side effect 'ntn_tptr' is set properly.  */
 int
-get_country PARM_1(int, allinp)
+get_country(int allinp)
 {
   int i, l;
 
@@ -222,7 +221,7 @@ get_country PARM_1(int, allinp)
 
 /* GET_FUNC -- Obtain a bindable function */
 FNCI
-get_func PARM_1(KEYSYS_STRUCT, key_info)
+get_func(KEYSYS_STRUCT key_info)
 {
   extern PARSE_PTR tmp_parsep;
   int count;
@@ -248,7 +247,7 @@ get_func PARM_1(KEYSYS_STRUCT, key_info)
 
 /* ENTER_UNITTYPE -- Select a new army unit */
 int
-enter_unittype PARM_3(int, style, char *, prompt, char *, emsg)
+enter_unittype(int style, char *prompt, char *emsg)
 {
   int xloc, yloc, count, found_one = FALSE;
   int merc_number = 0, upg_class = 0, upg_men = 0;
@@ -311,7 +310,7 @@ enter_unittype PARM_3(int, style, char *, prompt, char *, emsg)
       if (!a_ismerc(count)) continue;
       break;
     case 2:
-      if (ainfo_list[count].class != upg_class) continue;
+      if ((int) ainfo_list[count].class != upg_class) continue;
       break;
     case 3:
       if (!a_enlistaway(count)) continue;
@@ -339,7 +338,7 @@ enter_unittype PARM_3(int, style, char *, prompt, char *, emsg)
       }
 
       /* show as a choice */
-      if (xloc + strlen(ainfo_list[count].select) > COLS - 3) {
+      if (xloc + (int) strlen(ainfo_list[count].select) > COLS - 3) {
 	xloc = 1;
 	yloc++;
 	move(yloc, xloc);
@@ -396,7 +395,7 @@ enter_unittype PARM_3(int, style, char *, prompt, char *, emsg)
       if (!a_ismerc(count)) continue;
       break;
     case 2:
-      if (ainfo_list[count].class != upg_class) continue;
+      if ((int) ainfo_list[count].class != upg_class) continue;
       break;
     case 3:
       if (!a_enlistaway(count)) continue;
@@ -424,7 +423,7 @@ enter_unittype PARM_3(int, style, char *, prompt, char *, emsg)
 
 /* GET_DMODE -- Enter in a major designation */
 DMODE_PTR
-get_dmode PARM_1(char *, prompt)
+get_dmode(char *prompt)
 {
   char buffer[BIGLTH];
   int xloc, yloc;
@@ -448,7 +447,7 @@ get_dmode PARM_1(char *, prompt)
     }
 
     /* now check it */
-    if (xloc + strlen(dmode_tptr->d.name) > COLS - 2) {
+    if (xloc + (int) strlen(dmode_tptr->d.name) > COLS - 2) {
       if (yloc == LINES - 3) {
 	mvaddstr(yloc, xloc, "...");
 	break;
@@ -486,7 +485,7 @@ get_dmode PARM_1(char *, prompt)
 
 /* GET_DESIGNATION -- Enter in a major designation */
 int
-get_designation PARM_0(void)
+get_designation(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -506,7 +505,7 @@ get_designation PARM_0(void)
 
 /* GET_MINDESG -- Enter in a minor designation */
 int
-get_mindesg PARM_0(void)
+get_mindesg(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -526,7 +525,7 @@ get_mindesg PARM_0(void)
 
 /* GET_TGCLASS -- Enter in a tradegood class */
 int
-get_tgclass PARM_0(void)
+get_tgclass(void)
 {
   int i;
 
@@ -545,7 +544,7 @@ get_tgclass PARM_0(void)
 
 /* GET_TRADEGOOD -- Enter in a tradegood */
 int
-get_tradegood PARM_0(void)
+get_tradegood(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -565,7 +564,7 @@ get_tradegood PARM_0(void)
 
 /* GET_ALTITUDE -- Enter in an altitude type */
 int
-get_altitude PARM_0(void)
+get_altitude(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -585,7 +584,7 @@ get_altitude PARM_0(void)
 
 /* GET_DIPLOMACY -- Read in the diplomacy status of the nation */
 int
-get_diplomacy PARM_2(int, oldstatus, int, othstatus)
+get_diplomacy(int oldstatus, int othstatus)
 {
   char buffer[LINELTH];
   int i, start_num = 1, xloc, yloc, choice;
@@ -605,7 +604,7 @@ get_diplomacy PARM_2(int, oldstatus, int, othstatus)
     } else {
       strcpy(buffer, dipname[i]);
     }
-    if (xloc + strlen(buffer) > COLS - 5) {
+    if (xloc + (int) strlen(buffer) > COLS - 5) {
       yloc++;
       xloc = 2;
     }
@@ -638,7 +637,7 @@ get_diplomacy PARM_2(int, oldstatus, int, othstatus)
 
 /* GET_VEGETATION -- Enter in a vegetation type */
 int
-get_vegetation PARM_0(void)
+get_vegetation(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -659,7 +658,7 @@ get_vegetation PARM_0(void)
 /* GAUDY_LINEOUT -- Gaudily highlight the nation name
                     if found in output line*/
 void
-gaudy_lineout PARM_2(int, loc, char *, str)
+gaudy_lineout(int loc, char *str)
 {
   register int i;
   int j, outlen = 0, out_ch;
@@ -708,7 +707,7 @@ gaudy_lineout PARM_2(int, loc, char *, str)
 
 /* NORMAL_LINEOUT -- Just send the string out to the screen */
 void
-normal_lineout PARM_2(int, loc, char *, str)
+normal_lineout(int loc, char *str)
 {
   register int i;
   int out_ch, outlen = 0, len = strlen(str);
@@ -744,7 +743,7 @@ normal_lineout PARM_2(int, loc, char *, str)
 /* SPAWN_OUT -- This routines allows the player to get a shell will still
                 in the conquer interface */
 int
-spawn_out PARM_0(void)
+spawn_out(void)
 {
 #ifdef SPAWN_OUT
 #ifndef VMS
@@ -767,7 +766,7 @@ spawn_out PARM_0(void)
 
 /* SHOW_SCORES -- List all of the nation scores to standard output */
 void
-show_scores PARM_0(void)
+show_scores(void)
 {
   FILE *readfp;
   char tmpstr[FILELTH];
@@ -915,11 +914,11 @@ show_scores PARM_0(void)
       } else {
 
 	/* show the scores */
-	printf("%5d ", ntn_ptr->score);
+	printf("%5ld ", ntn_ptr->score);
 	printf("%8.0f ", (double) ntn_ptr->mtrls[MTRLS_TALONS]);
 	printf("%5ld ", ntn_ptr->tmil);
 	printf("%6ld ", ntn_ptr->tciv);
-	printf("%3ld", ntn_ptr->tsctrs);
+	printf("%3d", ntn_ptr->tsctrs);
 
       }
 
@@ -936,7 +935,7 @@ show_scores PARM_0(void)
 
 /* GET_MTRLS -- Select a single entry from the materials */
 int
-get_mtrls PARM_1(itemtype *, m1_ptr)
+get_mtrls(itemtype *m1_ptr)
 {
   char bufstr[LINELTH];
   int count, inchar;
@@ -973,9 +972,9 @@ get_mtrls PARM_1(itemtype *, m1_ptr)
  * THIS SUBROUTINE MAY NOT BE ALTERED, AND THE MESSAGE CONTAINED HEREIN
  * MUST BE SHOWN TO EACH AND EVERY PLAYER, EVERY TIME THEY LOG IN	*/
 void
-copyscreen PARM_0(void)
+copyscreen(void)
 {
-  FILE *timefp, *fopen();
+  FILE *timefp;
 
   standout();
   sprintf(string, "Conquer %s.%d", VERSION, PATCHLEVEL);
@@ -1008,7 +1007,7 @@ copyscreen PARM_0(void)
 
 /* DUMP_NTN_INFO -- Dump out nation information in machine readable format */
 void
-dump_ntn_info PARM_0(void)
+dump_ntn_info(void)
 {
   int i;
 
@@ -1076,7 +1075,7 @@ dump_ntn_info PARM_0(void)
     printf("Army_type[%d]: %s (%d)\n", ARMY_ID, ainfo_list[ARMY_TYPE].name,
 	   ARMY_TYPE);
     printf("Army_efficiency[%d]: %d\n", ARMY_ID, ARMY_EFF);
-    printf("Army_strength[%d]: %d\n", ARMY_ID, ARMY_SIZE);
+    printf("Army_strength[%d]: %ld\n", ARMY_ID, ARMY_SIZE);
     printf("Army_umove[%d]: %d\n", ARMY_ID, ARMY_MOVE);
     printf("Army_spellpts[%d]: %d\n", ARMY_ID, ARMY_SPTS);
     printf("Army_supply[%d]: %d\n", ARMY_ID, ARMY_SPLY);
@@ -1118,7 +1117,7 @@ dump_ntn_info PARM_0(void)
     }
     printf("City_i_people[%s]: %d\n", CITY_NAME, CITY_PEOPLE);
     printf("City_weight[%s]: %d\n", CITY_NAME, CITY_WEIGHT);
-    printf("City_s_talons[%s]: %d\n", CITY_NAME, CITY_STALONS);
+    printf("City_s_talons[%s]: %ld\n", CITY_NAME, CITY_STALONS);
     printf("City_fortress[%s]: %d\n", CITY_NAME, CITY_FORT);
     
     for (i = 0; i < MTRLS_NUMBER; i++) {

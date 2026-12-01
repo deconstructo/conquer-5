@@ -42,7 +42,7 @@ int mult_10 = FALSE;
 
 /* MV_CNTWATER -- Count the water sectors */
 static void
-mv_cntwater PARM_2(int, x, int, y)
+mv_cntwater(int x, int y)
 {
   if (sct[x][y].altitude == ELE_WATER) {
     global_int++;
@@ -51,7 +51,7 @@ mv_cntwater PARM_2(int, x, int, y)
 
 /* MOVE_COST -- Routine to calculate the move cost for a specified unit type */
 int
-move_cost PARM_3( int, x, int, y, int, type )
+move_cost(int x, int y, int type)
 {
   SCT_PTR shold_ptr = sct_ptr;
   static int hold = 0;
@@ -474,7 +474,7 @@ move_cost PARM_3( int, x, int, y, int, type )
 
 /* SET_MOVEPOTENTIAL -- Set the movement potential for a unit */
 void
-set_movepotential PARM_1(int, type)
+set_movepotential(int type)
 {
   /* assumes settings are aligned before calling */
   switch (type) {

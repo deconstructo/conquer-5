@@ -72,7 +72,7 @@ static char *pager_help[MAX_PAGERHELP] = {
 
 /* CHECK_REGEXP -- Sets regular expression status and string length */
 static int
-check_regexp PARM_1( char *, str )
+check_regexp(char *str)
 {
 #ifdef REGEXP
   int i, l = strlen(regexp_list);
@@ -96,7 +96,7 @@ check_regexp PARM_1( char *, str )
 
 /* LINE_MATCH -- Returns true if the line matches the current pattern */
 static int
-line_match PARM_1(char *, str)
+line_match(char *str)
 {
   register int i;
   int len_str;
@@ -121,7 +121,7 @@ line_match PARM_1(char *, str)
 
 /* PG_CLEANUP -- cleanup memory settings */
 static void
-pg_cleanup PARM_0(void)
+pg_cleanup(void)
 {
   register int i;
 
@@ -137,7 +137,7 @@ pg_cleanup PARM_0(void)
 
 /* PG_INIT -- initialize search settings */
 static void
-pg_init PARM_0(void)
+pg_init(void)
 {
   register int i;
 
@@ -175,7 +175,7 @@ pg_init PARM_0(void)
 
 /* PG_STATUS -- Show the current perusal information */
 static void
-pg_status PARM_0(void)
+pg_status(void)
 {
   int i;
 
@@ -201,7 +201,7 @@ pg_status PARM_0(void)
 
 /* PG_BOTTOM -- Provide command description */
 static void
-pg_bottom PARM_0(void)
+pg_bottom(void)
 {
   /* provide a quick help listing */
   clear_bottom(1);
@@ -216,7 +216,7 @@ pg_bottom PARM_0(void)
 
 /* PG_SETCURRENT -- Assign the current line */
 static void
-pg_setcurrent PARM_1(int, to_what)
+pg_setcurrent(int to_what)
 {
   /* simply do it */
   cur_line = to_what;
@@ -234,21 +234,21 @@ pg_setcurrent PARM_1(int, to_what)
 
 /* PG_SAVELINE -- Remember the current line */
 static void
-pg_saveline PARM_0(void)
+pg_saveline(void)
 {
   old_line = cur_line;
 }
 
 /* PG_RESTORE -- Be sure that the old setting is installed */
 static void
-pg_restore PARM_0(void)
+pg_restore(void)
 {
   cur_line = old_line;
 }
 
 /* PG_LINEOUT -- Place the given line at the given position */
 static void
-pg_lineout PARM_2(int, d_line, int, loc)
+pg_lineout(int d_line, int loc)
 {
   if (file_line[d_line].highlight) {
     /* easiest to assume headers are properly formatted */
@@ -272,7 +272,7 @@ pg_lineout PARM_2(int, d_line, int, loc)
 
 /* PG_REDRAW -- Draw the file based on current line position */
 static void
-pg_redraw PARM_1(int, full_clr)
+pg_redraw(int full_clr)
 {
   int count, start, finish;
 
@@ -299,7 +299,7 @@ pg_redraw PARM_1(int, full_clr)
 
 /* PG_SCROLL -- Scroll the display until the current line */
 static void
-pg_scroll PARM_0(void)
+pg_scroll(void)
 {
   int did_scroll = FALSE, next_line = 0;
 
@@ -343,7 +343,7 @@ pg_scroll PARM_0(void)
 
 /* PG_HELP -- Display the full command list */
 static void
-pg_help PARM_0(void)
+pg_help(void)
 {
   int i, j, len;
 
@@ -374,7 +374,7 @@ pg_help PARM_0(void)
 
 /* PG_SEARCH -- Search for a string in the given direction */
 static int
-pg_search PARM_1(int, dir)
+pg_search(int dir)
 {
   register int lnum;
 
@@ -402,7 +402,7 @@ pg_search PARM_1(int, dir)
 
 /* PG_HEADER -- Search for a header in the given direction */
 static int
-pg_header PARM_1(int, dir)
+pg_header(int dir)
 {
   register int lnum;
 
@@ -430,7 +430,7 @@ pg_header PARM_1(int, dir)
 
 /* PG_CONVERT -- Truncate the input string if needed */
 static int
-pg_convert PARM_2(char *, o_str, char *, i_str)
+pg_convert(char *o_str, char *i_str)
 {
   register int i;
   int o_cnt = 0, len = strlen(i_str);
@@ -454,7 +454,7 @@ pg_convert PARM_2(char *, o_str, char *, i_str)
 
 /* PG_READFILE -- Read in a file for perusal */
 static void
-pg_readfile PARM_2(FILE *, fpin, int, newsread)
+pg_readfile(FILE *fpin, int newsread)
 {
   int lcount = 0, is_header = FALSE, last_header = 0, len;
   char bigline[1000], *full_line;
@@ -557,7 +557,7 @@ pg_readfile PARM_2(FILE *, fpin, int, newsread)
 
 /* PAGE_FILE -- Peruse the specified file, reading appropriately */
 int
-page_file PARM_2(char *, fname, int, news)
+page_file(char *fname, int news)
 {
   int done = FALSE, hold, inp_ch, cmd_count = 0;
   FILE *fp_pg;
@@ -705,6 +705,7 @@ page_file PARM_2(char *, fname, int, news)
 	}
 	strcpy(search_str, string);
       }
+      FALLTHROUGH;
     case 'N':
       /* repeat search backward */
       if (strlen(search_str) == 0) {
@@ -753,6 +754,7 @@ page_file PARM_2(char *, fname, int, news)
 	}
 	strcpy(search_str, string);
       }
+      FALLTHROUGH;
     case 'n':
       /* repeat search forward */
       if (strlen(search_str) == 0) {

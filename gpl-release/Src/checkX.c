@@ -43,9 +43,6 @@
 #include <unistd.h>
 #ifndef VAXC
 #include <pwd.h>
-#ifdef cyber
-extern struct passwd *getpwuid();
-#endif /* cyber */
 #endif /* VAXC */
 #ifndef VAXC
 #include <fcntl.h>
@@ -67,7 +64,7 @@ extern struct passwd *getpwuid();
 
 /* VERIFY_NTN -- assure that information for all nations is valid */
 void
-verify_ntn PARM_2( char *, __file__, int, __line__ )
+verify_ntn(char *__file__, int __line__)
 {
   register int i;
   int j, statval, sleadval;
@@ -561,7 +558,7 @@ verify_ntn PARM_2( char *, __file__, int, __line__ )
 
 /* VERIFY_SCT -- Assure that all sectors contain valid information */
 void
-verify_sct PARM_2(char *, __file__, int, __line__ )
+verify_sct(char *__file__, int __line__)
 {
   register int x, y;
 
@@ -614,7 +611,7 @@ verify_sct PARM_2(char *, __file__, int, __line__ )
 
 /* VERIFY_DATA -- Verify all of the data */
 void
-verify_data PARM_2( char *, __file__, int, __line__ )
+verify_data(char *__file__, int __line__)
 {
   /* check for invalid values */
   verify_ntn( __file__, __line__ );
@@ -624,7 +621,7 @@ verify_data PARM_2( char *, __file__, int, __line__ )
 #ifdef DEBUG
 /* CHECKOUT -- display current location and verify data for debugging trace */
 void
-checkout PARM_2 ( char *, file, int, line )
+checkout(char *file, int line)
 {
   fprintf(fupdate,"file %s line %d\n", file, line);
   verify_data(file, line);
@@ -633,13 +630,10 @@ checkout PARM_2 ( char *, file, int, line )
 
 #ifdef LISTUSERS
 /* code to store and list users who are logged in */
-#ifndef UNAME
-extern int gethostname(), ttyslot();
-#endif /* UNAME */
 
 /* STORE_USER -- Store information about the current user */
 static void
-store_user PARM_1(int, fdval)
+store_user(int fdval)
 {
   int numchars;
   char infostr[BIGLTH], hname[BIGLTH], termname[BIGLTH], dstr[BIGLTH];
@@ -691,7 +685,7 @@ store_user PARM_1(int, fdval)
 
 /* SHOW_USER -- Display the user information stored within the file */
 static void
-show_user PARM_1(int, fdval)
+show_user(int fdval)
 {
   int numchars;
   char infostr[BIGLTH];
@@ -716,7 +710,7 @@ show_user PARM_1(int, fdval)
 
 /* CANSEELOGIN -- If the current user is able to view the info */
 static int
-canseelogin PARM_0(void)
+canseelogin(void)
 {
   return (!world.hide_login ||
 	  (strcmp(loginname, LOGIN) == 0) ||
@@ -726,7 +720,7 @@ canseelogin PARM_0(void)
 
 /* WHO_IS_ON -- Routine to list all users currently logged in */
 void
-who_is_on PARM_0(void)
+who_is_on(void)
 {
   FILE *timefp;
 #ifdef LISTUSERS
@@ -839,7 +833,7 @@ who_is_on PARM_0(void)
 /* CHECK_LOCK -- Set/Check lock on a file... return -1 if already active
                  set keeplock to true to set lock after checking */
 int
-check_lock PARM_2 (char *, filename, int, keeplock)
+check_lock(char *filename, int keeplock)
 {
   int filed_id;
 #ifdef FILELOCK
@@ -911,7 +905,7 @@ check_lock PARM_2 (char *, filename, int, keeplock)
 
 /* KILL_LOCK -- Remove a previously set lock, by number */
 void
-kill_lock PARM_2(int, fid, char *, fname)
+kill_lock(int fid, char *fname)
 {
   /* only remove proper locks */
   if ((close(fid) == -1) || (unlink(fname) == -1)) {
@@ -922,7 +916,7 @@ kill_lock PARM_2(int, fid, char *, fname)
 
 /* USER_EXISTS -- Returns TRUE if user is a valid name of the system */
 int
-user_exists PARM_1 (char *, who)
+user_exists(char *who)
 {
 #ifndef VAXC
   /* under Unix this will work */
@@ -937,7 +931,7 @@ user_exists PARM_1 (char *, who)
 
 /* GET_USERID -- Find the user name if possible */
 char *
-get_userid PARM_1(char *, outname)
+get_userid(char *outname)
 {
 #ifndef CUSERID
   struct passwd *pwtemp = NULL;

@@ -41,7 +41,7 @@ int nologouts = FALSE;
 
 /* FNAME_CHAR -- FALSE if character is not a normal part of a filename */
 static int
-fname_char PARM_1(int, ch)
+fname_char(int ch)
 {
   switch (ch) {
 #ifdef MS_DOS
@@ -60,7 +60,7 @@ fname_char PARM_1(int, ch)
 
 /* TOGGLE_OUT -- Quickly output the status of a switchable option */
 static void
-toggle_out PARM_3(char *, outstr, int, outch, int, val)
+toggle_out(char *outstr, int outch, int val)
 {
   fprintf(stderr, "\t-%c       %s%s [toggle]\n",
 	  (char)outch, val ? "don't ":"", outstr);
@@ -68,7 +68,7 @@ toggle_out PARM_3(char *, outstr, int, outch, int, val)
 
 /* MAIN -- Interpret command line arguments and parse user input */
 int
-main PARM_2 (int, argc, char **, argv)
+main(int argc, char **argv)
 {
   register int i;
   char passwd[PASSLTH+1];

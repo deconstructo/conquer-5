@@ -35,7 +35,7 @@
 
 /* TARGET_VALUE -- Conversion routine to parse string from target */
 static int
-target_value PARM_2(int, hstyle, char *, str)
+target_value(int hstyle, char *str)
 {
   int i;
 
@@ -83,7 +83,7 @@ target_value PARM_2(int, hstyle, char *, str)
 
 /* DFLT_DISP_SETUP -- Build up one of the settings of the default display */
 void
-dflt_disp_setup PARM_3(char *, str, char *, fstr, int, lnum)
+dflt_disp_setup(char *str, char *fstr, int lnum)
 {
   int fposit, len, dstyle, hstyle, targ;
 
@@ -237,7 +237,7 @@ dflt_disp_setup PARM_3(char *, str, char *, fstr, int, lnum)
 
 /* DISPLAY_SETUP -- Configure the display modes */
 void
-display_setup PARM_3(char *, str, char *, fstr, int, lnum)
+display_setup(char *str, char *fstr, int lnum)
 {
   DMODE_PTR work_ptr;
   int fposit, len = 0, dstyle, hstyle, targ;
@@ -421,7 +421,7 @@ display_setup PARM_3(char *, str, char *, fstr, int, lnum)
 
 /* KEYSYS_SETUP -- Configure the keybindings */
 void
-keysys_setup PARM_4(int, action, char *, str, char *, fstr, int, lnum)
+keysys_setup(int action, char *str, char *fstr, int lnum)
 {
   KEYSYS_PTR curmap_keysys;
   KLIST_PTR *list_of_keys, klist_ptr;
@@ -542,7 +542,7 @@ keysys_setup PARM_4(int, action, char *, str, char *, fstr, int, lnum)
 
 /* CHECK_SPELLS -- check the spell list */
 void
-check_spells PARM_3(int, spellnum, int, xloc, int, yloc)
+check_spells(int spellnum, int xloc, int yloc)
 {
   /* check it */
   if (spellnum > spell_number) {
@@ -558,7 +558,7 @@ PARSE_PTR tmp_parsep;
 
 /* BIND_FUNC -- return a string name for the given function */
 char *
-bind_func PARM_1(int, which)
+bind_func(int which)
 {
   if ((which < 0) || (which > global_int))
     return((char *) NULL);
@@ -567,8 +567,10 @@ bind_func PARM_1(int, which)
 
 /* HANGUP -- signal catching routine */
 void
-hangup PARM_0(int sig)
+hangup(int sig)
 {
+  UNUSED(sig);
+
   /* finish up the nation */
   if (movemode != MOVE_NOMOVE) {
     move_relocate(movemode, FALSE);

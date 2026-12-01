@@ -30,28 +30,28 @@ int shrine_helped = 0;
 
 /* DFLT_DISP_SETUP -- Build up one of the settings of the default display */
 void
-dflt_disp_setup PARM_3(char *, str, char *, fstr, int, lnum)
+dflt_disp_setup(char *str, char *fstr, int lnum)
 {
-  /*ARGSUSED*/
+  UNUSED(str); UNUSED(fstr); UNUSED(lnum);
 }
 
 /* DISPLAY_SETUP -- Configure the display modes */
 void
-display_setup PARM_3(char *, str, char *, fstr, int, lnum)
+display_setup(char *str, char *fstr, int lnum)
 {
-  /*ARGSUSED*/
+  UNUSED(str); UNUSED(fstr); UNUSED(lnum);
 }
 
 /* KEYSYS_SETUP -- Configure the keybindings */
 void
-keysys_setup PARM_4(int, type, char *, str, char *, fstr, int, lnum)
+keysys_setup(int type, char *str, char *fstr, int lnum)
 {
-  /*ARGSUSED*/
+  UNUSED(type); UNUSED(str); UNUSED(fstr); UNUSED(lnum);
 }
 
 /* CHECK_SPELLS -- Implement the spell list */
 void
-check_spells PARM_3(int, spellnum, int, xloc, int, yloc)
+check_spells(int spellnum, int xloc, int yloc)
 {
   /* keep last known position */
   SPLINFO_PTR new_spell;
@@ -83,18 +83,20 @@ check_spells PARM_3(int, spellnum, int, xloc, int, yloc)
 
 /* BIND_FUNC -- return a string name for the given function */
 char *
-bind_func PARM_1(int, which)
+bind_func(int which)
 {
-  /*ARGSUSED*/
+  UNUSED(which);
   return((char *) NULL);
 }
 
 /* HANGUP -- signal catching routine */
 void
-hangup PARM_0(int sig)
+hangup(int sig)
 {
   extern int addlocknum, uplocknum;
   extern char lock_string[FILELTH];
+
+  UNUSED(sig);
 
   /* close any locks that are set */
   if (addlocknum != -1) {

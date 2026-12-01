@@ -30,7 +30,7 @@
 
 /* NPC_MOVEARMY -- Relocate an army unit one sector */
 int
-npc_movearmy PARM_2(int, x, int, y)
+npc_movearmy(int x, int y)
 {
   int mcost;
 

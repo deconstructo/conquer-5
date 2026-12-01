@@ -69,7 +69,7 @@ static int strength_inc;
 
 /* ADD_CBMAIL -- Add to the list of nations getting mail */
 static void
-add_cbmail PARM_1(int, cntry)
+add_cbmail(int cntry)
 {
   int i;
 
@@ -87,7 +87,7 @@ add_cbmail PARM_1(int, cntry)
 
 /* INIT_COMBAT_ROLL -- intialize the combat roll settings */
 void
-init_combat_roll PARM_0(void)
+init_combat_roll(void)
 {
   /* check the dice setting */
   if ((NUMDICE < 1) || (NUMDICE > 100))  {
@@ -108,7 +108,7 @@ init_combat_roll PARM_0(void)
 
 /* COMBAT_ROLL -- generate a combat roll, between 0 and 100 */
 int
-combat_roll PARM_0(void)
+combat_roll(void)
 {
   int cnt, hold = 0;
 
@@ -121,7 +121,7 @@ combat_roll PARM_0(void)
 
 /* NEW_CUNIT -- Allocate storage for a combat unit */
 static CUNIT_PTR
-new_cunit PARM_1(Ucombattype, type)
+new_cunit(Ucombattype type)
 {
   CUNIT_PTR cu_ptr;
 
@@ -146,7 +146,7 @@ new_cunit PARM_1(Ucombattype, type)
 
 /* DISTANCE_ADD -- Add to the distance list */
 static void
-distance_add PARM_3(CUNIT_PTR, cu_ptr, int, x, int, y)
+distance_add(CUNIT_PTR cu_ptr, int x, int y)
 {
   static CDIST_PTR last_dist = NULL;
   CDIST_PTR cd_ptr;
@@ -178,7 +178,7 @@ distance_add PARM_3(CUNIT_PTR, cu_ptr, int, x, int, y)
 
 /* COMBAT_INIT -- Initialize combat settings */
 static void
-combat_init PARM_0(void)
+combat_init(void)
 {
   static int did_roll = FALSE;
 
@@ -232,7 +232,7 @@ combat_init PARM_0(void)
 
 /* DAMAGE_UNIT -- Inflict a given damage amount to a given unit */
 static int
-damage_unit PARM_3(CUNIT_PTR, cu_ptr, int, dval, Cgrptype, sval)
+damage_unit(CUNIT_PTR cu_ptr, int dval, Cgrptype sval)
 {
   NTN_PTR nhold_ptr = ntn_ptr;
   char buf_str[BIGLTH], ntn_hdr[LINELTH];
@@ -671,8 +671,7 @@ damage_unit PARM_3(CUNIT_PTR, cu_ptr, int, dval, Cgrptype, sval)
 
 /* CBVAL_ARMY -- Combat bonus of a given unit */
 static int
-cbval_army PARM_4(int, owner_id, ARMY_PTR, a1_ptr, Cgrptype, sideval,
-		  Cgrptype, othside)
+cbval_army(int owner_id, ARMY_PTR a1_ptr, Cgrptype sideval, Cgrptype othside)
 {
   NTN_PTR nhold_ptr = ntn_ptr;
   ARMY_PTR a2_ptr = NULL;
@@ -801,7 +800,7 @@ cbval_army PARM_4(int, owner_id, ARMY_PTR, a1_ptr, Cgrptype, sideval,
 
 /* CBVAL_NAVY -- Combat bonus of a given unit */
 static int
-cbval_navy PARM_3(int, owner_id, NAVY_PTR, y1_ptr, Cgrptype, sideval)
+cbval_navy(int owner_id, NAVY_PTR y1_ptr, Cgrptype sideval)
 {
   NTN_PTR nhold_ptr = ntn_ptr;
   /* default combat bonus for fleets */
@@ -876,7 +875,7 @@ cbval_navy PARM_3(int, owner_id, NAVY_PTR, y1_ptr, Cgrptype, sideval)
 
 /* CBVAL_CVN -- Combat bonus of a given unit */
 static int
-cbval_cvn PARM_3(int, owner_id, CVN_PTR, v1_ptr, Cgrptype, sideval)
+cbval_cvn(int owner_id, CVN_PTR v1_ptr, Cgrptype sideval)
 {
   NTN_PTR nhold_ptr = ntn_ptr;
   /* default combat bonus for wagons */
@@ -927,7 +926,7 @@ cbval_cvn PARM_3(int, owner_id, CVN_PTR, v1_ptr, Cgrptype, sideval)
 
 /* CB_DESTVAL -- Destructive potential of the unit */
 static int
-cb_destval PARM_3(CUNIT_PTR, cu_ptr, Cgrptype, sd_val, Cgrptype, oth_val)
+cb_destval(CUNIT_PTR cu_ptr, Cgrptype sd_val, Cgrptype oth_val)
 {
   ARMY_PTR a1_ptr;
   int hold = 0;
@@ -955,8 +954,7 @@ cb_destval PARM_3(CUNIT_PTR, cu_ptr, Cgrptype, sd_val, Cgrptype, oth_val)
 
 /* CB_VALUE -- Return the combat value of a given unit */
 static int
-cb_value PARM_4(CSIDE_PTR, cs_ptr, CUNIT_PTR, cu_ptr,
-		Cgrptype, sd_val, Cgrptype, oth_val)
+cb_value(CSIDE_PTR cs_ptr, CUNIT_PTR cu_ptr, Cgrptype sd_val, Cgrptype oth_val)
 {
   NTN_PTR n1_ptr;
   int hold = 0;
@@ -1014,7 +1012,7 @@ cb_value PARM_4(CSIDE_PTR, cs_ptr, CUNIT_PTR, cu_ptr,
 
 /* GET_CSIDE -- retrieve the side structure from within a combat */
 static CSIDE_PTR
-get_cside PARM_4(COMBAT_PTR, cb_ptr, int, ntnnum, int, x, int, y)
+get_cside(COMBAT_PTR cb_ptr, int ntnnum, int x, int y)
 {
   CSIDE_PTR cs_ptr;
   int cpos, i;
@@ -1080,7 +1078,7 @@ get_cside PARM_4(COMBAT_PTR, cb_ptr, int, ntnnum, int, x, int, y)
 
 /* GET_COMBAT -- retrieve/build a combat location */
 static COMBAT_PTR
-get_combat PARM_2(int, x, int, y)
+get_combat(int x, int y)
 {
   COMBAT_PTR cb_ptr;
   int i;
@@ -1121,7 +1119,7 @@ get_combat PARM_2(int, x, int, y)
 
 /* CALC_RELSIZE -- Determine the relative size of the unit */
 static long
-calc_relsize PARM_1(CUNIT_PTR, cu_ptr)
+calc_relsize(CUNIT_PTR cu_ptr)
 {
   ARMY_PTR a1_ptr;
   NAVY_PTR n1_ptr;
@@ -1170,7 +1168,7 @@ calc_relsize PARM_1(CUNIT_PTR, cu_ptr)
 
 /* BATTLE_GROUPING -- Gather all of the units into their respective sectors */
 static void
-battle_grouping PARM_0(void)
+battle_grouping(void)
 {
   COMBAT_PTR cb_ptr;
   CSIDE_PTR cs_ptr;
@@ -1323,7 +1321,7 @@ battle_grouping PARM_0(void)
 
 /* JOIN_SIDES -- join two sides into one */
 static void
-join_sides PARM_2(CSIDE_PTR, cs1_ptr, CSIDE_PTR, cs2_ptr)
+join_sides(CSIDE_PTR cs1_ptr, CSIDE_PTR cs2_ptr)
 {
   CUNIT_PTR cu_ptr;
   int i;
@@ -1357,7 +1355,7 @@ join_sides PARM_2(CSIDE_PTR, cs1_ptr, CSIDE_PTR, cs2_ptr)
 
 /* MERGE_ALLIES -- join allies together into the same groups */
 static int
-merge_allies PARM_1(COMBAT_PTR, cb_ptr)
+merge_allies(COMBAT_PTR cb_ptr)
 {
   CSIDE_PTR cs_ptr, cs_tmp, cbase_ptr;
   int n_cntry, curmbr, cnt, i, j, may_merge, num_total;
@@ -1476,7 +1474,7 @@ merge_allies PARM_1(COMBAT_PTR, cb_ptr)
 
 /* SET_HOSTILITIES -- Set all of the hostility ratings */
 static int
-set_hostilities PARM_2(COMBAT_PTR, cb_ptr, int, num_there)
+set_hostilities(COMBAT_PTR cb_ptr, int num_there)
 {
   NTN_PTR n1_ptr;
   CSIDE_PTR cs1_ptr, cs2_ptr;
@@ -1529,8 +1527,7 @@ set_hostilities PARM_2(COMBAT_PTR, cb_ptr, int, num_there)
 
 /* ORDER_ATTACKS -- Quickie sort to determine attack preference */
 static void
-order_attacks PARM_4(CSIDE_PTR, cs_ptr, int, whichatk,
-		     int *, att_wgt, int, num)
+order_attacks(CSIDE_PTR cs_ptr, int whichatk, int *att_wgt, int num)
 {
   int i, swapped;
   
@@ -1562,7 +1559,7 @@ order_attacks PARM_4(CSIDE_PTR, cs_ptr, int, whichatk,
 
 /* ADD_FIGHTLIGHT -- List the fighters in the battle */
 static void
-add_fightlist PARM_2(int *, list, int, who)
+add_fightlist(int *list, int who)
 {
   int i;
 
@@ -1578,7 +1575,7 @@ add_fightlist PARM_2(int *, list, int, who)
 
 /* CALC_STRENGTHS -- Compute the strength and bonuses of the side */
 static void
-calc_strengths PARM_3(int, type, int, othtype, CSIDE_PTR, targ_ptr)
+calc_strengths(int type, int othtype, CSIDE_PTR targ_ptr)
 {
   CUNIT_PTR cu_ptr;
 
@@ -1615,7 +1612,7 @@ calc_strengths PARM_3(int, type, int, othtype, CSIDE_PTR, targ_ptr)
 
 /* GIVE_ZOMBIES -- Slap some undead onto a side */
 static long
-give_zombies PARM_3(CUNIT_PTR, cu_list, int, dead_pool, int, dam_swing)
+give_zombies(CUNIT_PTR cu_list, int dead_pool, int dam_swing)
 {
   CUNIT_PTR cu_ptr;
   ARMY_PTR alast_ptr = NULL, ahold_ptr = army_ptr;
@@ -1913,7 +1910,7 @@ give_zombies PARM_3(CUNIT_PTR, cu_list, int, dead_pool, int, dam_swing)
 
 /* LUCK_STRING -- Return a string based on the luck roll of combat */
 static char *
-luck_string PARM_1(int, roll)
+luck_string(int roll)
 {
   static char lstr[10];
 
@@ -1941,8 +1938,7 @@ luck_string PARM_1(int, roll)
 
 /* FIGHT_IT_OUT -- implement the battle between the two sides */
 static int
-fight_it_out PARM_4(int, atype, int, type,
-		    CSIDE_PTR, atk_ptr, CSIDE_PTR, other_ptr)
+fight_it_out(int atype, int type, CSIDE_PTR atk_ptr, CSIDE_PTR other_ptr)
 {
   CUNIT_PTR cu_ptr;
   CSIDE_PTR cs_ptr;
@@ -2172,7 +2168,7 @@ fight_it_out PARM_4(int, atype, int, type,
 
 /* BEGIN_BATTLES -- Traverse all of the combat structures */
 static void
-begin_battles PARM_0(void)
+begin_battles(void)
 {
   COMBAT_PTR cb_ptr;
   CSIDE_PTR cs1_ptr, cs2_ptr;
@@ -2334,7 +2330,7 @@ begin_battles PARM_0(void)
 
 /* GRAB_BATTLES -- Perform distance battles */
 static void
-grab_battles PARM_0(void)
+grab_battles(void)
 {
   /* tracking */
   fprintf(fupdate, "  searching among distance attacks for battles (unimp)\n");
@@ -2342,7 +2338,7 @@ grab_battles PARM_0(void)
 
 /* WIPE_MAP -- free up utilized memory */
 static void
-wipe_map PARM_0(void)
+wipe_map(void)
 {
   COMBAT_PTR cb_ptr, cb_tmp;
   CSIDE_PTR cs_ptr;
@@ -2409,7 +2405,7 @@ wipe_map PARM_0(void)
 
 /* COMBAT -- Controlling routine to handle the entire combat scheme */
 void
-combat PARM_0(void)
+combat(void)
 {
   NTN_PTR nhold_ptr = ntn_ptr;
   int chold_val = country;

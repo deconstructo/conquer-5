@@ -43,7 +43,7 @@
 
 /* DFLT_CITYWEIGHT -- Determine the default weighting value */
 int
-dflt_cityweight PARM_2(int, ntnnum, CITY_PTR, c1_ptr)
+dflt_cityweight(int ntnnum, CITY_PTR c1_ptr)
 {
   SCT_PTR shold_ptr = sct_ptr;
   int i, j, hold = 0;
@@ -83,7 +83,7 @@ dflt_cityweight PARM_2(int, ntnnum, CITY_PTR, c1_ptr)
 
 /* DIST_WEIGHTS -- Distribute the actual weight into other sectors */
 static void
-dist_weights PARM_2(int, x, int, y)
+dist_weights(int x, int y)
 {
   if (sct[x][y].owner == global_int) {
     SUM_WEIGHTS(x, y) += CITY_WEIGHT;
@@ -92,7 +92,7 @@ dist_weights PARM_2(int, x, int, y)
 
 /* SET_WEIGHTS -- Set distribution weights for nation */
 void
-set_weights PARM_1(int, recalc)
+set_weights(int recalc)
 {
   CITY_PTR chold_ptr = city_ptr;
   SCT_PTR shold_ptr = sct_ptr;
@@ -169,7 +169,7 @@ static int need_all;
 
 /* RG_PRODVAL -- Perform the increase of resources due to the sector */
 static void
-rg_prodval PARM_2(int, x, int, y)
+rg_prodval(int x, int y)
 {
   SHEET_STRUCT sector_spread;
   int total_weight, dtype, count;
@@ -225,7 +225,7 @@ rg_prodval PARM_2(int, x, int, y)
 
 /* REGION_PRODUCE -- Calculate amount produced within communication range */
 SHEET_PTR
-region_produce PARM_2(char *, cname, int, fullinfo)
+region_produce(char *cname, int fullinfo)
 {
   int xloc, yloc, range;
 
@@ -276,7 +276,7 @@ region_produce PARM_2(char *, cname, int, fullinfo)
 
 /* RG_CONSVAL -- Add in consumption of sector if appropriate */
 static void
-rg_consval PARM_2(int, x, int, y)
+rg_consval(int x, int y)
 {
   SHEET_STRUCT sector_spread;
   double share;
@@ -367,7 +367,7 @@ rg_consval PARM_2(int, x, int, y)
 
 /* REGION_CONSUME -- Calculate amount consumed from city resources */
 SHEET_PTR
-region_consume PARM_2(char *, cname, int, fullinfo)
+region_consume(char *cname, int fullinfo)
 {
   int i, xloc, yloc, range;
   double holddbl;
@@ -617,7 +617,7 @@ region_consume PARM_2(char *, cname, int, fullinfo)
 
 /* NTN_TOTALS -- Gather together all of the city and item information */
 void
-ntn_totals PARM_1(int, nation)
+ntn_totals(int nation)
 {
   register int i, j;
 
@@ -713,7 +713,7 @@ ntn_totals PARM_1(int, nation)
 
 /* ADJUST_PRODUCTION -- Adjustment of produced raw materials */
 void
-adjust_production PARM_2( SHEET_PTR, produce_ptr, int, fullinfo )
+adjust_production(SHEET_PTR produce_ptr, int fullinfo)
 {
   int i;
 
@@ -782,7 +782,7 @@ adjust_production PARM_2( SHEET_PTR, produce_ptr, int, fullinfo )
 
 /* MGK_COST_ADJUST -- Just account for the adjustment of normal expensive */
 void
-mgk_cost_adjust PARM_2(int, type, itemtype *, expenses)
+mgk_cost_adjust(int type, itemtype *expenses)
 {
   int i;
 
@@ -870,7 +870,7 @@ mgk_cost_adjust PARM_2(int, type, itemtype *, expenses)
 
 /* R10_REGION -- Determine the supply range (x10) of the supply center */
 int
-r10_region PARM_3(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, SCT_PTR, s1_ptr)
+r10_region(NTN_PTR n1_ptr, CITY_PTR c1_ptr, SCT_PTR s1_ptr)
 {
   int dval = 0, hold = 0;
 
@@ -929,7 +929,7 @@ r10_region PARM_3(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, SCT_PTR, s1_ptr)
 
 /* ATTRACT_VAL -- The attractiveness of a particular sector */
 int
-attract_val PARM_2(int, xloc, int, yloc)
+attract_val(int xloc, int yloc)
 {
   NTN_PTR n1_ptr;
   int sum = 0, cnt, cntry, ival, rval;
@@ -1075,7 +1075,7 @@ attract_val PARM_2(int, xloc, int, yloc)
 
 /* FIND_AREA -- This routine sets the limit indicators for a nation */
 void
-find_area PARM_1(int, ntnnum)
+find_area(int ntnnum)
 {
   register int i, j;
 #ifndef SIMPLE_FIND
@@ -1206,7 +1206,7 @@ find_area PARM_1(int, ntnnum)
 
 /* INFL_OF -- computer the inflation expense on some talons */
 itemtype
-infl_of PARM_1( itemtype, talon_value )
+infl_of(itemtype talon_value)
 {
   /* check input */
   if ((ntn_ptr == NULL) || (talon_value == 0)) {
@@ -1218,7 +1218,7 @@ infl_of PARM_1( itemtype, talon_value )
 
 /* FIND_NEWARMYNUM -- Determine a new army unit number by the given utype */
 int
-find_newarmynum PARM_1(int, utype)
+find_newarmynum(int utype)
 {
   ARMY_PTR a1_ptr;
   int hold;
@@ -1245,7 +1245,7 @@ find_newarmynum PARM_1(int, utype)
 
 /* ARMY_REORGANIZE -- Reorganize all of the unit numbers */
 void
-army_reorganize PARM_0(void)
+army_reorganize(void)
 {
   ARMY_PTR army_next;
   int oldnumber;
@@ -1287,7 +1287,7 @@ army_reorganize PARM_0(void)
 
 /* ADJUST_ATTRIBUTE -- Shift a given national attribute by a given amount */
 void
-adjust_attribute PARM_3(short *, bute_list, int, butenum, int, amount)
+adjust_attribute(short *bute_list, int butenum, int amount)
 {
   int hold;
 
@@ -1308,7 +1308,7 @@ adjust_attribute PARM_3(short *, bute_list, int, butenum, int, amount)
 
 /* MERC_COSTRATE -- % of going rate that the current nation pays for mercs */
 int
-merc_costrate PARM_0(void)
+merc_costrate(void)
 {
   /* depends on nation pointer */
   if (ntn_ptr == NULL) return(100);

@@ -50,7 +50,7 @@ extern int scnd_selector, scnd_pager;
 
 /* MAKEMAP -- Display the visible map to the screen */
 void
-makemap PARM_0(void)
+makemap(void)
 {
   register int x, y;
   int xmax, ymax;
@@ -77,7 +77,7 @@ makemap PARM_0(void)
 
 /* GET_TARGET -- Routine to select the setting of the target */
 static int
-get_target PARM_1(int, style)
+get_target(int style)
 {
   int hold;
 
@@ -153,7 +153,7 @@ get_target PARM_1(int, style)
 
 /* CHANGE_HMODE -- Change the current highlighting method */
 static void
-change_hmode PARM_1(int, maskval)
+change_hmode(int maskval)
 {
   int value, count, tvalue;
 
@@ -189,7 +189,7 @@ change_hmode PARM_1(int, maskval)
 
 /* HL_ALL -- Change all of the highlights */
 int
-hl_all PARM_0(void)
+hl_all(void)
 {
   change_hmode((int) 0x0F);
   return(0);
@@ -197,7 +197,7 @@ hl_all PARM_0(void)
 
 /* HL_ULLR -- Change upper left and lower right highlights */
 int
-hl_ullr PARM_0(void)
+hl_ullr(void)
 {
   change_hmode((int) 0x06);
   return(0);
@@ -205,7 +205,7 @@ hl_ullr PARM_0(void)
 
 /* HL_URLL -- Change the upper right and lower left highlights */
 int
-hl_urll PARM_0(void)
+hl_urll(void)
 {
   change_hmode((int) 0x09);
   return(0);
@@ -213,7 +213,7 @@ hl_urll PARM_0(void)
 
 /* HL_VERT -- Change the verticle highlighting */
 int
-hl_vert PARM_0(void)
+hl_vert(void)
 {
   change_hmode((display_mode.focus % 2)?
 	       ((int) 0x0A):((int) 0x05));
@@ -222,7 +222,7 @@ hl_vert PARM_0(void)
 
 /* HL_HORZ -- Change the horizontal highlighting */
 int
-hl_horz PARM_0(void)
+hl_horz(void)
 {
   change_hmode((display_mode.focus / 2)?
 	       ((int) 0x0C):((int) 0x03));
@@ -231,7 +231,7 @@ hl_horz PARM_0(void)
 
 /* HL_CURRENT -- Change the current focus highlight */
 int
-hl_current PARM_0(void)
+hl_current(void)
 {
   change_hmode((int)(1L << display_mode.focus));
   return(0);
@@ -239,7 +239,7 @@ hl_current PARM_0(void)
 
 /* SHIFT_FOCUS -- Shift the focus slot to the next position */
 int
-shift_focus PARM_0(void)
+shift_focus(void)
 {
   display_mode.focus = (display_mode.focus + 1) % HXPOS_NUMBER;
   return(0);
@@ -247,7 +247,7 @@ shift_focus PARM_0(void)
 
 /* SHIFT_RFOCUS -- Shift the focus slot to the next position */
 int
-shift_rfocus PARM_0(void)
+shift_rfocus(void)
 {
   display_mode.focus = ((display_mode.focus + HXPOS_NUMBER - 1)) %
     HXPOS_NUMBER;
@@ -256,7 +256,7 @@ shift_rfocus PARM_0(void)
 
 /* CHANGE_DMODE -- Change the curent display mode to the provided one */
 static void
-change_dmode PARM_2(DISPLAY_PTR, d1_ptr, int, keepkeep)
+change_dmode(DISPLAY_PTR d1_ptr, int keepkeep)
 {
   int count;
 
@@ -285,7 +285,7 @@ change_dmode PARM_2(DISPLAY_PTR, d1_ptr, int, keepkeep)
 
 /* DMODE_BYNAME -- Return pointer to the given display mode if it exists */
 static DMODE_PTR
-dmode_byname PARM_1(char *, dname)
+dmode_byname(char *dname)
 {
   /* simple fetch it */
   for (dmode_tptr = dmode_list;
@@ -298,7 +298,7 @@ dmode_byname PARM_1(char *, dname)
 
 /* CUSTOM_DISPLAY -- Allow interactive customization of the display */
 int
-custom_display PARM_0(void)
+custom_display(void)
 {
   DISPLAY_STRUCT hold_display;
   DISPLAY_PTR dtmp_ptr;
@@ -589,7 +589,7 @@ custom_display PARM_0(void)
 
 /* ADJ_DISPLAY -- Select a different highlight or display mode */
 int
-adj_display PARM_0(void)
+adj_display(void)
 {
   /* display mode switch */
   dmode_tptr = get_dmode("Use which display mode? ");
@@ -608,7 +608,7 @@ adj_display PARM_0(void)
 
 /* GET_HD_INFO -- Get a highlight or display selection */
 int
-get_hd_info PARM_1(int, hilitep)
+get_hd_info(int hilitep)
 {
   int xloc, yloc = LINES - 5, in_ch;
   char **hd_list;
@@ -639,7 +639,7 @@ get_hd_info PARM_1(int, hilitep)
       addstr(", ");
       xloc += 2;
     }
-    if (xloc + strlen( hd_list[temp] ) > COLS - 7) {
+    if (xloc + (int) strlen( hd_list[temp] ) > COLS - 7) {
       xloc = 2;
       yloc++;
       move( yloc, xloc );
@@ -671,7 +671,7 @@ get_hd_info PARM_1(int, hilitep)
 
 /* RECENTER_SCREEN -- Recenter the current location into middle of screen */
 int
-recenter_screen PARM_0(void)
+recenter_screen(void)
 {
   /* just a quick call to centermap */
   centermap();
@@ -680,7 +680,7 @@ recenter_screen PARM_0(void)
 
 /* MAKEBOTTOM -- Place standard display at bottom of screen */
 void
-makebottom PARM_0(void)
+makebottom(void)
 {
   int y;
 
@@ -729,7 +729,7 @@ makebottom PARM_0(void)
 
 /* MSIDE_CHECK -- Set the value if within vision range */
 static void
-mside_check PARM_2(int, x, int, y)
+mside_check(int x, int y)
 {
   /* check it out */
   if (VIS_CHECK(x, y) != HS_NOSEE) {
@@ -739,7 +739,7 @@ mside_check PARM_2(int, x, int, y)
 
 /* A_SIDESHOW -- Display full information about a given unit */
 static void
-a_sideshow PARM_2(ARMY_PTR, a1_ptr, int, fval)
+a_sideshow(ARMY_PTR a1_ptr, int fval)
 {
   char sidestr[LINELTH];
   ARMY_PTR ahold_ptr = army_ptr;
@@ -869,7 +869,7 @@ a_sideshow PARM_2(ARMY_PTR, a1_ptr, int, fval)
 
 /* N_SIDESHOW -- show the full naval unit information along the side */
 static void
-n_sideshow PARM_2(NAVY_PTR, n1_ptr, int, fval)
+n_sideshow(NAVY_PTR n1_ptr, int fval)
 {
   char sidestr[LINELTH];
   NAVY_PTR nhold_ptr = navy_ptr;
@@ -957,7 +957,7 @@ n_sideshow PARM_2(NAVY_PTR, n1_ptr, int, fval)
 
 /* V_SIDESHOW -- show the full caravan information at the side */
 static void
-v_sideshow PARM_2 (CVN_PTR, v1_ptr, int, fval)
+v_sideshow(CVN_PTR v1_ptr, int fval)
 {
   char sidestr[LINELTH];
   CVN_PTR vhold_ptr = cvn_ptr;
@@ -1037,7 +1037,7 @@ v_sideshow PARM_2 (CVN_PTR, v1_ptr, int, fval)
 
 /* S_SIDESHOW -- show sector description */
 static void
-s_sideshow PARM_1(int, move_ind)
+s_sideshow(int move_ind)
 {
   int sown, value;
 
@@ -1235,7 +1235,7 @@ s_sideshow PARM_1(int, move_ind)
 /* MAKESIDE -- Show information about sector along side of screen;
                alwayssee indicates that all info should be shown */
 void
-makeside PARM_2 (int, alwayssee, int, moveind)
+makeside(int alwayssee, int moveind)
 {
   int count, acount, ncount, vcount, start;
   int found, found2, y, c_start, c_end;
@@ -1471,7 +1471,7 @@ makeside PARM_2 (int, alwayssee, int, moveind)
 
 /* CHANGE_VIEW -- Adjust the value of a display character interactively */
 int
-change_view PARM_0(void)
+change_view(void)
 {
   int choice, i, x, y, in_ch;
   char tmpstr[20];
@@ -1487,7 +1487,7 @@ change_view PARM_0(void)
       addstr(", ");
       x += 2;
     }
-    if (x + strlen( cv_name[i] ) > COLS - 10) {
+    if (x + (int) strlen( cv_name[i] ) > COLS - 10) {
       x = 5;
       y++;
       move(y, x);
@@ -1551,7 +1551,7 @@ change_view PARM_0(void)
       x++;
     }
     sprintf( string, " %s [%c]", tmpstr, in_ch );
-    if (x + strlen(string) > COLS - 5) {
+    if (x + (int) strlen(string) > COLS - 5) {
       x = 2;
       y++;
     }
@@ -1639,7 +1639,7 @@ change_view PARM_0(void)
 
 /* TROOP_LISTING -- List all of the troops within the sector */
 int
-troop_listing PARM_0(void)
+troop_listing(void)
 {
   int i;
 
@@ -1666,7 +1666,7 @@ troop_listing PARM_0(void)
 
 /* SIDE_TROOPS -- Display additional troops along edge */
 int
-side_troops PARM_3(int, start_pos, int, max_pos, int, show_all)
+side_troops(int start_pos, int max_pos, int show_all)
 {
   char sidestr[LINELTH];
   long enemy;
@@ -1701,7 +1701,7 @@ side_troops PARM_3(int, start_pos, int, max_pos, int, show_all)
 	  found2++;
 	show_monster_troop:
 	  if (found2 - 1 < max_pos) {
-	    sprintf(string, "%d %s",
+	    sprintf(string, "%ld %s",
 		    ARMYT_SIZE, ainfo_list[ARMYT_TYPE].name);
 	    if (ARMYT_SIZE > 1) strcat(string, "s");
 	    sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
@@ -1763,7 +1763,7 @@ side_troops PARM_3(int, start_pos, int, max_pos, int, show_all)
 	  sprintf(string, "%s: ?? men", ntn_tptr->name);
 	} else {
 	  /* provide the estimate */
-	  sprintf(string, "%s: %d men", ntn_tptr->name,
+	  sprintf(string, "%s: %ld men", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	}
 	sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
@@ -1814,13 +1814,13 @@ side_troops PARM_3(int, start_pos, int, max_pos, int, show_all)
 
 	/* can they see clearly? */
 	if (country == UNOWNED || WIZ_MAGIC(MW_SEEALL)) {
-	  sprintf(string, "%s: %d ships", ntn_tptr->name,
+	  sprintf(string, "%s: %ld ships", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	} else if (MAGIC(ntn_tptr->powers[MAG_WIZARDRY], MW_HIDDEN)) {
 	  sprintf(string, "%s: ?? ships", ntn_tptr->name);
 	} else {
 	  /* estimate */
-	  sprintf(string, "%s: %d ships", ntn_tptr->name,
+	  sprintf(string, "%s: %ld ships", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	}
 	sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
@@ -1868,13 +1868,13 @@ side_troops PARM_3(int, start_pos, int, max_pos, int, show_all)
 
 	/* can they see clearly? */
 	if (country == UNOWNED || WIZ_MAGIC(MW_SEEALL)) {
-	  sprintf(string, "%s: %d wagons", ntn_tptr->name,
+	  sprintf(string, "%s: %ld wagons", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	} else if (MAGIC(ntn_tptr->powers[MAG_WIZARDRY], MW_HIDDEN)) {
 	  sprintf(string, "%s: ?? wagons", ntn_tptr->name);
 	} else {
 	  /* estimate */
-	  sprintf(string, "%s: %d wagons", ntn_tptr->name,
+	  sprintf(string, "%s: %ld wagons", ntn_tptr->name,
 		  distort_vision(XREAL, YREAL, enemy, enemy * 3));
 	}
 	sprintf(sidestr, "%.*s", SCREEN_RIGHT, string);
@@ -1896,7 +1896,7 @@ side_troops PARM_3(int, start_pos, int, max_pos, int, show_all)
 
 /* ZOOM_OUT -- Make the range of sectors covered larger */
 int
-zoom_out PARM_0(void)
+zoom_out(void)
 {
   if (zoom_level < ZOOM_NUMBER - 1) {
     zoom_level++;
@@ -1907,7 +1907,7 @@ zoom_out PARM_0(void)
 
 /* ZOOM_IN -- Increase the detail of the map */
 int
-zoom_in PARM_0(void)
+zoom_in(void)
 {
   if (zoom_level > 0) {
     zoom_level--;
@@ -1918,7 +1918,7 @@ zoom_in PARM_0(void)
 
 /* TOGGLE_INFOMODE -- toggle the information mode */
 int
-toggle_infomode PARM_0(void)
+toggle_infomode(void)
 {
   /* quickie function to toggle it */
   if (conq_infomode == TRUE) {

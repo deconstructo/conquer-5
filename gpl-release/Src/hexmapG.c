@@ -45,7 +45,7 @@
 
 /* SHOW_CURSOR -- Move the cursor to the proper position */
 void
-show_cursor PARM_0(void)
+show_cursor(void)
 {
   int xhold, yhold;
 
@@ -82,7 +82,7 @@ show_cursor PARM_0(void)
 
 /* MAX_XCURS -- Determine the maximum xcurs value */
 int
-max_xcurs PARM_0(void)
+max_xcurs(void)
 {
   int available = SCREEN_X_SIZE;
 
@@ -96,7 +96,7 @@ max_xcurs PARM_0(void)
 
 /* MAX_YCURS -- Determine the maximum ycurs value */
 int
-max_ycurs PARM_1(int, xval)
+max_ycurs(int xval)
 {
   int available = SCREEN_Y_SIZE;
 
@@ -113,7 +113,7 @@ max_ycurs PARM_1(int, xval)
 
 /* ON_SCREEN -- Is the sector on the display screen? */
 int
-on_screen PARM_2(int, x, int, y)
+on_screen(int x, int y)
 {
   int hold = TRUE;
 
@@ -133,7 +133,7 @@ on_screen PARM_2(int, x, int, y)
 
 /* CENTERMAP -- Relocated the current sector to the center of the screen */
 void
-centermap PARM_0(void)
+centermap(void)
 {
   int temp, maxy;
 
@@ -183,7 +183,7 @@ centermap PARM_0(void)
 
 /* STYLE_VOIDABLE -- This mode cannot view into voided sectors */
 static int
-style_voidable PARM_1(int, style)
+style_voidable(int style)
 {
   int outval = FALSE;
 
@@ -211,7 +211,7 @@ style_voidable PARM_1(int, style)
 
 /* NEED_WEDGE -- Is there land below this water sector? */
 static int
-need_wedge PARM_2(int, x, int, y)
+need_wedge(int x, int y)
 {
   int hold = FALSE;
 
@@ -229,7 +229,7 @@ need_wedge PARM_2(int, x, int, y)
 
 /* MAP_CHAR -- Get a character for the single sector of the screen */
 static char
-map_char PARM_4(int, x, int, y, int, position, int, style)
+map_char(int x, int y, int position, int style)
 {
   int dflt_char = FALSE, ch = ' ';
   int value, sown;
@@ -606,7 +606,7 @@ map_char PARM_4(int, x, int, y, int, position, int, style)
 
 /* MAP_HIGHLIGHT -- Is the sector in need of highlight? */
 static int
-map_highlight PARM_4(int, x, int, y, int, style, int, opval)
+map_highlight(int x, int y, int style, int opval)
 {
   CITY_PTR c1_ptr = NULL;
   SCT_PTR s1_ptr = NULL;
@@ -693,7 +693,7 @@ map_highlight PARM_4(int, x, int, y, int, style, int, opval)
 	    (country == sown) ||
 	    WIZ_MAGIC(MW_SEEALL)) ) {
       if ((opval == TG_NONE) ||
-	  (opval == tg_info[sct_ptr->tradegood].class)) {
+	  (opval == (int) tg_info[sct_ptr->tradegood].class)) {
 	hold = TRUE;
       }
     }
@@ -818,6 +818,7 @@ map_highlight PARM_4(int, x, int, y, int, style, int, opval)
   case HI_REGION:
     /* check if they do not belong */
     if (sown != sct[XREAL][YREAL].owner) break;
+    FALLTHROUGH;
   case HI_RANGE:
     /* more checking */
     if (country == UNOWNED) {
@@ -866,7 +867,7 @@ map_highlight PARM_4(int, x, int, y, int, style, int, opval)
 
 /* HEX_INIT -- Initialize information for the hex-map display */
 void
-hex_init PARM_0(void)
+hex_init(void)
 {
   int count, count2;
 
@@ -898,7 +899,7 @@ hex_init PARM_0(void)
 
 /* HEX_RECALC -- Recalculate the information for the hex-map */
 void
-hex_recalc PARM_0(void)
+hex_recalc(void)
 {
   ARMY_PTR ahold_ptr = army_ptr;
   NAVY_PTR nhold_ptr = navy_ptr;
@@ -1073,7 +1074,7 @@ hex_recalc PARM_0(void)
 
 /* GO_NORTH -- Move north */
 int
-go_north PARM_0(void)
+go_north(void)
 {
   pager = 0;
   selector = 0;
@@ -1083,7 +1084,7 @@ go_north PARM_0(void)
 
 /* GO_NE -- Move northeast */
 int
-go_ne PARM_0(void)
+go_ne(void)
 {
   pager = 0;
   selector = 0;
@@ -1099,7 +1100,7 @@ go_ne PARM_0(void)
 
 /* GO_NW -- Move northwest */
 int
-go_nw PARM_0(void)
+go_nw(void)
 {
   pager = 0;
   selector = 0;
@@ -1115,7 +1116,7 @@ go_nw PARM_0(void)
 
 /* GO_WEST -- Move west */
 int
-go_west PARM_0(void)
+go_west(void)
 {
   pager = 0;
   selector = 0;
@@ -1129,7 +1130,7 @@ go_west PARM_0(void)
 
 /* GO_EAST -- Move east */
 int
-go_east PARM_0(void)
+go_east(void)
 {
   pager = 0;
   selector = 0;
@@ -1143,7 +1144,7 @@ go_east PARM_0(void)
 
 /* GO_SOUTH -- Move south */
 int
-go_south PARM_0(void)
+go_south(void)
 {
   pager = 0;
   selector = 0;
@@ -1153,7 +1154,7 @@ go_south PARM_0(void)
 
 /* GO_SE -- Move southeast */
 int
-go_se PARM_0(void)
+go_se(void)
 {
   pager = 0;
   selector = 0;
@@ -1169,7 +1170,7 @@ go_se PARM_0(void)
 
 /* GO_SW -- Move southwest */
 int
-go_sw PARM_0(void)
+go_sw(void)
 {
   pager = 0;
   selector = 0;
@@ -1185,7 +1186,7 @@ go_sw PARM_0(void)
 
 /* SCR_NORTH -- Move north */
 int
-scr_north PARM_0(void)
+scr_north(void)
 {
   pager = 0;
   selector = 0;
@@ -1195,7 +1196,7 @@ scr_north PARM_0(void)
 
 /* SCR_NE -- Move northeast */
 int
-scr_ne PARM_0(void)
+scr_ne(void)
 {
   pager = 0;
   selector = 0;
@@ -1206,7 +1207,7 @@ scr_ne PARM_0(void)
 
 /* SCR_NW -- Move northwest */
 int
-scr_nw PARM_0(void)
+scr_nw(void)
 {
   pager = 0;
   selector = 0;
@@ -1217,7 +1218,7 @@ scr_nw PARM_0(void)
 
 /* SCR_WEST -- Move west */
 int
-scr_west PARM_0(void)
+scr_west(void)
 {
   pager = 0;
   selector = 0;
@@ -1227,7 +1228,7 @@ scr_west PARM_0(void)
 
 /* SCR_EAST -- Move east */
 int
-scr_east PARM_0(void)
+scr_east(void)
 {
   pager = 0;
   selector = 0;
@@ -1237,7 +1238,7 @@ scr_east PARM_0(void)
 
 /* SCR_SOUTH -- Move south */
 int
-scr_south PARM_0(void)
+scr_south(void)
 {
   pager = 0;
   selector = 0;
@@ -1247,7 +1248,7 @@ scr_south PARM_0(void)
 
 /* SCR_SE -- Move southeast */
 int
-scr_se PARM_0(void)
+scr_se(void)
 {
   pager = 0;
   selector = 0;
@@ -1258,7 +1259,7 @@ scr_se PARM_0(void)
 
 /* SCR_SW -- Move southwest */
 int
-scr_sw PARM_0(void)
+scr_sw(void)
 {
   pager = 0;
   selector = 0;
@@ -1270,7 +1271,7 @@ scr_sw PARM_0(void)
 /* SHOW_SECT -- Show the sector at the indicated position,
                 a position of -1, -1 indicates to go to normal place */
 void
-show_sect PARM_5(int, x, int, y, int, x_loc, int, y_loc, int, method)
+show_sect(int x, int y, int x_loc, int y_loc, int method)
 {
   int high_on = FALSE, focus, ch1, ch2, tmp;
   int i, j, k;
@@ -1377,9 +1378,9 @@ show_sect PARM_5(int, x, int, y, int, x_loc, int, y_loc, int, method)
 
 /* PRINT_MAP -- Send a map to the standard output */
 void
-print_map PARM_1(int, widemap)
+print_map(int widemap)
 {
-  /*ARGSUSED*/
+  UNUSED(widemap);
 #ifdef UNIMPLEMENTED
   char tempstr[20];
   register int x, y;
@@ -1629,14 +1630,14 @@ print_map PARM_1(int, widemap)
 
 /* SEE_ONE -- See just this one sector if posible */
 static void
-see_one PARM_2(int, x, int, y)
+see_one(int x, int y)
 {
   show_sect(x, y, -1, -1, 1);
 }
 
 /* SEE_AROUND -- Simply show the surrounding sectors */
 void
-see_around PARM_2 ( int, x, int, y )
+see_around(int x, int y)
 {
   /* visit each sector */
   map_loop(x, y, 1, see_one);
@@ -1644,7 +1645,7 @@ see_around PARM_2 ( int, x, int, y )
 
 /* COFFMAP -- Check if the cursor is out of bounds */
 void
-coffmap PARM_0(void)
+coffmap(void)
 {
   int x, maxx, maxy;
 
@@ -1737,7 +1738,7 @@ coffmap PARM_0(void)
 
 /* HS_SEEPART -- Assign the HS_SEEPART to the visibility setting */
 static void
-hs_seepart PARM_2(int, x, int, y)
+hs_seepart(int x, int y)
 {
   /* check and assign */
   if (VIS_CHECK(x, y) < HS_SEEPART)
@@ -1746,7 +1747,7 @@ hs_seepart PARM_2(int, x, int, y)
 
 /* HS_ARMYSEE -- Closeup visibility based on army information */
 static void
-hs_armysee PARM_2(int, x, int, y)
+hs_armysee(int x, int y)
 {
   /* set the spot as visible */
   if (a_cansee(ARMY_TYPE) &&
@@ -1761,7 +1762,7 @@ hs_armysee PARM_2(int, x, int, y)
 
 /* WHATCANSEE -- track visibility of map or screen*/
 void
-whatcansee PARM_0(void)
+whatcansee(void)
 {
   register int x = 0, y = 0;
   int i, j;
@@ -1870,7 +1871,7 @@ whatcansee PARM_0(void)
 
 /* MARK_SECTOR -- Store the current sector position */
 int
-mark_sector PARM_0(void)
+mark_sector(void)
 {
   clear_bottom(0);
   bottommsg("That sector may be revisited using the \"jump-to-mark\" command");
@@ -1883,7 +1884,7 @@ mark_sector PARM_0(void)
 
 /* RECENTER_NTN -- Realign relative center at the current position */
 int
-recenter_ntn PARM_0(void)
+recenter_ntn(void)
 {
   /* clean bottom */
   clear_bottom(0);

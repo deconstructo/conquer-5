@@ -37,7 +37,7 @@
 
 /* FNAME_CHAR -- FALSE if character is not a normal part of a filename */
 static int
-fname_char PARM_1(int, ch)
+fname_char(int ch)
 {
   switch (ch) {
 #ifdef MS_DOS
@@ -60,7 +60,7 @@ char lock_string[FILELTH];
 
 /* MAIN -- parse command line options and control program flow */
 int
-main PARM_2 (int, argc, char **, argv)
+main(int argc, char **argv)
 {
   register int i;
   char upd_outfile[FILELTH];

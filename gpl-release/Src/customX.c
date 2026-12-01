@@ -30,7 +30,7 @@
 
 /* READ_ENVIRON -- Parse the environment variable used by conquer */
 void
-read_environ PARM_0(void)
+read_environ(void)
 {
   int i, j, l, val;
   char cq_opts[BIGLTH];
@@ -203,7 +203,7 @@ read_environ PARM_0(void)
 
 /* INIT_DATADIR -- Assign the value of datadir based on datadirname */
 void
-init_datadir PARM_0(void)
+init_datadir(void)
 {
 #ifndef VMS
   if (datadirname[0] != '/') {
@@ -230,7 +230,7 @@ static int cust_depth = 0;
 
 /* READ_CUSTOM -- This function reads in the list of conquer options */
 int
-read_custom PARM_1(char *, f_str)
+read_custom(char *f_str)
 {
   FILE *cust_fp;
   char line[LINELTH + 1];

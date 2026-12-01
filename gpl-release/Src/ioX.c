@@ -45,74 +45,32 @@
 #include "keyvalsX.h"
 #include "caravanX.h"
 #include "patchlevel.h"
-#ifdef WINCH_HANDLER
-#include <termios.h>
-#include <sys/ioctl.h>   /* For ioctl() and TIOC* constants */
-#endif /* WINCH_HANDLER */
 #ifdef ALLOW_EDIT_FORK
 #include <sys/wait.h>
 #endif /* ALLOW_EDIT_FORK */
 
-/* indicate that a false character was sent */
-static int fake_char = FALSE;
-
-/* SEND_DUMMY_CHAR -- sends dummy char so system pretends it had been typed */
-#ifdef WINCH_HANDLER
-static void
-send_dummy_char()
-{
-  char temp;
-  temp = 255;
-  if (ioctl(2, TIOCSTI, &temp) == -1) {
-    errormsg("TIOCSTI ioctl failed");
-  }
-  fake_char = TRUE;
-  return;
-}
-#endif /* WINCH_HANDLER */
-
-/* WIN_SIZE_CHANGE -- signal handler for window size change */
+/* WIN_SIZE_CHANGE -- react to a change in the terminal size
+ *
+ * Curses itself catches SIGWINCH, resizes its screen structures and
+ * then reports the change by returning KEY_RESIZE from getch(), so
+ * the screen is redrawn here, outside of any signal handler.  (The
+ * original code redrew from within the signal handler and pushed a
+ * fake keystroke into the terminal with the TIOCSTI ioctl, which is
+ * neither async-signal-safe nor permitted on modern systems.)
+ */
 void
-win_size_change PARM_0(int sig)
+win_size_change(void)
 {
-#ifdef WINCH_HANDLER
-  struct winsize w;
-  int set_size = FALSE;
-
-  if (ioctl(2, TIOCGWINSZ, &w) == -1) {
-    errormsg("TIOCGWINSZ ioctl failed");
-    return;
+  if (COLS < 80 || LINES < 24) {
+    errormsg("Screen too small.. please resize to at least 80x24.");
   }
-  if (w.ws_col < 80) {
-    w.ws_col = 80;
-    set_size = TRUE;
-  }
-  if (w.ws_row < 24) {
-    w.ws_row = 24;
-    set_size = TRUE;
-  }
-  if (set_size == TRUE) {
-    w.ws_xpixel = 0;
-    w.ws_ypixel = 0;
-    if (ioctl(2, TIOCSWINSZ, &w) == -1) {
-      errormsg("TIOCSWINSZ ioctl failed");
-      return;
-    }
-    errormsg("Screen too small.. please resize again.");
-  }
-  LINES = w.ws_row;
-  COLS = w.ws_col;
-  send_dummy_char();
-  initscr();
   do_redraw();
-  return;
-#endif /* WINCH_HANDLER */
 }
 
 #ifdef ALLOW_EDIT_FORK
 /* COPY_FILE -- function to copy from the first into the second */
 static void
-copy_file PARM_2(char *, from_file, char *, to_file)
+copy_file(char *from_file, char *to_file)
 {
   FILE *fp1, *fp2;
   int ch;
@@ -147,7 +105,7 @@ copy_file PARM_2(char *, from_file, char *, to_file)
 
 /* FORK_EDIT_ON_FILE -- execute an edit on a file copy, then copy in */
 void
-fork_edit_on_file PARM_2(char *, fname, char *, pstr)
+fork_edit_on_file(char *fname, char *pstr)
 {
   /*ARGSUSED*/
 #ifdef ALLOW_EDIT_FORK
@@ -212,7 +170,7 @@ fork_edit_on_file PARM_2(char *, fname, char *, pstr)
       setreuid(uid, uid);
 #endif /* SETREUID */
     }
-#endif SWITCHID
+#endif /* SWITCHID */
 
     /* change the default directory */
     if (chdir(TMP_DIR)) {
@@ -274,7 +232,7 @@ fork_edit_on_file PARM_2(char *, fname, char *, pstr)
 
 /* DO_REDRAW -- Alternative method of refreshing the screen */
 int
-do_redraw PARM_0(void)
+do_redraw(void)
 {
   /* clean the screen */
   clear();
@@ -292,7 +250,7 @@ static int inch_list[LINELTH];
 
 /* NEXT_CHAR -- Obtain the next character of input */
 int
-next_char PARM_0(void)
+next_char(void)
 {
   int c;
 
@@ -300,10 +258,12 @@ next_char PARM_0(void)
   if (inch_count == 0) {
     /* straight input */
     c = getch();
-    if (fake_char == TRUE) {
-      fake_char = FALSE;
+#ifdef KEY_RESIZE
+    if (c == KEY_RESIZE) {
+      win_size_change();
       c = EXT_IGN;
     }
+#endif /* KEY_RESIZE */
     return(c);
   } else {
     /* input from the stack */
@@ -313,7 +273,7 @@ next_char PARM_0(void)
 
 /* PUSH_CHAR -- Store input on the stack */
 void
-push_char PARM_1(int, ch_in)
+push_char(int ch_in)
 {
   if (inch_count == LINELTH) {
     errormsg("SERIOUS ERROR: Input Queue Overflow");
@@ -324,7 +284,7 @@ push_char PARM_1(int, ch_in)
 
 /* ERRORBAR -- function to display a highlighted region at screen bottom */
 void
-errorbar PARM_2( char *, str1, char *, str2)
+errorbar(char *str1, char *str2)
 {
   int i;
 
@@ -342,7 +302,7 @@ errorbar PARM_2( char *, str1, char *, str2)
 
 /* PRESSKEY -- Display message, refresh, get key, clear last line */
 int
-presskey PARM_0(void)
+presskey(void)
 {
   int hold;
 
@@ -355,7 +315,7 @@ presskey PARM_0(void)
 
 /* ERRORMSG -- Display a message and wait for a keystroke */
 int
-errormsg PARM_1 (char *, str)
+errormsg(char *str)
 {
   /* error message to stderr or screen bottom */
   if (in_curses) {
@@ -371,7 +331,7 @@ errormsg PARM_1 (char *, str)
 
 /* BOTTOMMSG -- Display a message, without waiting for any keystroke */
 void
-bottommsg PARM_1 (char *, str)
+bottommsg(char *str)
 {
   if (in_curses) {
     mvaddstr(LINES - 1, 0, str);
@@ -384,7 +344,7 @@ bottommsg PARM_1 (char *, str)
 
 /* Y_OR_N -- Return TRUE for 'y' or 'Y' character press */
 int
-y_or_n PARM_0(void)
+y_or_n(void)
 {
   int ch;
 
@@ -399,7 +359,7 @@ y_or_n PARM_0(void)
 
 /* CR_OR_Y -- Return TRUE for 'y' or 'Y' character press */
 int
-cr_or_y PARM_0(void)
+cr_or_y(void)
 {
   /* just get it */
   refresh();
@@ -416,15 +376,12 @@ cr_or_y PARM_0(void)
 
 /* CQ_INIT -- Initialize the curses display */
 void
-cq_init PARM_1 (char *, progname)
+cq_init(char *progname)
 {
 #ifdef TSERVER
   extern void setterm_pas();
   setterm_pas();
 #endif /* TSERVER */
-#ifdef WINCH_HANDLER
-  signal(SIGWINCH, win_size_change);
-#endif /* WINCH_HANDLER */
   initscr();
 #ifdef VMS
   system("set term/numeric");
@@ -446,15 +403,11 @@ cq_init PARM_1 (char *, progname)
 
 /* CQ_RESET -- Terminate the curses display gracefully */
 void
-cq_reset PARM_0(void)
+cq_reset(void)
 {
 #ifdef VMS
   extern void resetterm();
 #endif /* VMS */
-#ifdef WINCH_HANDLER
-  signal(SIGWINCH, SIG_IGN);
-#endif /* WINCH_HANDLER */
-
   /* really clear it */
   move(0,0);
   clrtobot();
@@ -475,7 +428,7 @@ cq_reset PARM_0(void)
 
 /* CQ_BYE -- Call cq_reset() and exit program with supplied status */
 void
-cq_bye PARM_1 (int, status)
+cq_bye(int status)
 {
   cq_reset();
   exit(status);
@@ -483,7 +436,7 @@ cq_bye PARM_1 (int, status)
 
 /* CLEAR_BOTTOM -- Empty out the message area on bottom of screen */
 void
-clear_bottom PARM_1 (int, l)
+clear_bottom(int l)
 {
   if (in_curses == FALSE) return;
   if (l == 0) l = 5;
@@ -495,7 +448,7 @@ clear_bottom PARM_1 (int, l)
 
 /* SHOW_CHAR -- Show a character to the current position */
 void
-show_char PARM_2(char, ch, int, full)
+show_char(char ch, int full)
 {
   /* show the character */
   if (!isprint(ch)) {
@@ -513,7 +466,7 @@ show_char PARM_2(char, ch, int, full)
 
 /* UNSHOW_CHAR -- Remove a character from the current position */
 void
-unshow_char PARM_2(char, ch, int, full)
+unshow_char(char ch, int full)
 {
   int xpos, ypos;
 
@@ -551,7 +504,7 @@ unshow_char PARM_2(char, ch, int, full)
 
 /* SHOW_STR -- Display the entire string at the current location */
 void
-show_str PARM_2(char *, str, int, full)
+show_str(char *str, int full)
 {
   char str_data[LINELTH];
 
@@ -562,7 +515,7 @@ show_str PARM_2(char *, str, int, full)
 
 /* GET_NUMBER -- Read an integer; Set no_input for just carriage return */
 long
-get_number PARM_1(int, allowneg)
+get_number(int allowneg)
 {
   long sum=0;
   int ch, negval=FALSE;
@@ -638,7 +591,7 @@ get_number PARM_1(int, allowneg)
 
 /* GET_DOUBLE -- Read a double; Set no_input for just carriage return */
 double
-get_double PARM_1(int, allowneg)
+get_double(int allowneg)
 {
   double sum=0.0, decimal=1.0;
   int ch, negval=FALSE, lastdigit=0;
@@ -726,7 +679,7 @@ get_double PARM_1(int, allowneg)
 
 /* GET_OPTION -- Enter a possible option string */
 int
-get_option PARM_0(void)
+get_option(void)
 {
   int i;
 
@@ -742,7 +695,7 @@ get_option PARM_0(void)
 
 /* TEST_COMPLETE -- Set buffer and completion string if completion */
 static int
-test_complete PARM_4 (char *, s1, char *, s2, char *, bstr, char *, cstr)
+test_complete(char *s1, char *s2, char *bstr, char *cstr)
 {
   int hold=FALSE;
 
@@ -772,7 +725,7 @@ test_complete PARM_4 (char *, s1, char *, s2, char *, bstr, char *, cstr)
 
 /* EXTEND_STR -- For certain string types complete unique words */
 static int
-extend_str PARM_2 (char *, str, int, stype)
+extend_str(char *str, int stype)
 {
   int matches = 0, count, start, end;
   int xspot, yspot;
@@ -790,6 +743,7 @@ extend_str PARM_2 (char *, str, int, stype)
 	matches++;
       }
     }
+    FALLTHROUGH;
   case STR_NAME:
     /* compare with all nation names */
     if (str[0] == 'g') {
@@ -962,7 +916,7 @@ extend_str PARM_2 (char *, str, int, stype)
   if (matches > 1) {
 
     /* end at last full completion if the list is too long */
-    if (strlen(bufstr) > COLS - 35) {
+    if ((int) strlen(bufstr) > COLS - 35) {
       for (count = COLS - 35; count > 0;
 	   count--) {
 	if (bufstr[count] != ' ') break;
@@ -990,7 +944,7 @@ extend_str PARM_2 (char *, str, int, stype)
 
 /* BADFILECHAR -- Return TRUE for bad file name characters */
 static
-int badfilechar PARM_1(int, ch)
+int badfilechar(int ch)
 {
   if (isalnum(ch) ||
       (ch == '_')) {
@@ -1003,7 +957,7 @@ int badfilechar PARM_1(int, ch)
                  The parameter stype indicates type of input requested.
 		 Return -1 and exit for escape key */
 int
-get_string PARM_3 (char *, str, int, stype, int, max_len)
+get_string(char *str, int stype, int max_len)
 {
   int i, ch;
   int done=0, count=0, xpos, ypos;
@@ -1134,7 +1088,7 @@ get_string PARM_3 (char *, str, int, stype, int, max_len)
 
 /* GET_PASS -- Enter a string without echoing; Return length */
 int
-get_pass PARM_1 (char *, str)
+get_pass(char *str)
 {
   int ch;
   int done = FALSE, count = 0;
@@ -1184,7 +1138,7 @@ get_pass PARM_1 (char *, str)
 /* GET_ATYPE -- Return an army type interactively;
                    num_armytypes indicates invalid input  */
 int
-get_atype PARM_0(void)
+get_atype(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -1205,7 +1159,7 @@ get_atype PARM_0(void)
 
 /* GET_ACLASS -- Return an army class; AC_NUMBER on invalid input */
 int
-get_aclass PARM_0(void)
+get_aclass(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -1226,7 +1180,7 @@ get_aclass PARM_0(void)
 
 /* GET_MONTH -- Return a month interactively */
 int
-get_month PARM_0(void)
+get_month(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -1246,7 +1200,7 @@ get_month PARM_0(void)
 
 /* GET_SPEED -- Return a speed value interactively */
 int
-get_speed PARM_0(void)
+get_speed(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -1266,7 +1220,7 @@ get_speed PARM_0(void)
 
 /* GET_STATUS -- Return a status value interactively */
 int
-get_status PARM_0(void)
+get_status(void)
 {
   char buffer[BIGLTH];
   int i;
@@ -1286,7 +1240,7 @@ get_status PARM_0(void)
 
 /* ONE_CHAR -- get one character which is contained in the given set */
 int
-one_char PARM_2(char *, set, int, fold)
+one_char(char *set, int fold)
 {
   char emsg[LINELTH];
   int ch, xpos, ypos;
@@ -1336,7 +1290,7 @@ one_char PARM_2(char *, set, int, fold)
 
 /* HIP_STRING -- Highlight a character in parenthesis on true */
 void
-hip_string PARM_3(char *, str_in, int, keychar, int, bolden)
+hip_string(char *str_in, int keychar, int bolden)
 {
   int i;
 

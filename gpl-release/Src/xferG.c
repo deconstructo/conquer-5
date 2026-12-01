@@ -43,7 +43,7 @@ static XFER_STRUCT xfer_sites[3];
 
 /* SCT2XFER -- Copy information about a sector into the current slot */
 void
-sct2xfer PARM_3(int, slot, int, xloc, int, yloc)
+sct2xfer(int slot, int xloc, int yloc)
 {
   XFER_PTR xfer_ptr;
   SCT_PTR s1_ptr;
@@ -96,7 +96,7 @@ sct2xfer PARM_3(int, slot, int, xloc, int, yloc)
 
 /* XFER2SCT -- Return the transferred materials to the sector */
 void
-xfer2sct PARM_3(int, slot, int, xloc, int, yloc)
+xfer2sct(int slot, int xloc, int yloc)
 {
   XFER_PTR xfer_ptr;
   SCT_PTR s1_ptr;
@@ -140,7 +140,7 @@ xfer2sct PARM_3(int, slot, int, xloc, int, yloc)
 
 /* CITY2XFER -- Copy a city structure into the indicated xfer slot */
 void
-city2xfer PARM_2(int, slot, CITY_PTR, c1_ptr)
+city2xfer(int slot, CITY_PTR c1_ptr)
 {
   XFER_PTR xfer_ptr;
   SCT_PTR s1_ptr;
@@ -198,7 +198,7 @@ city2xfer PARM_2(int, slot, CITY_PTR, c1_ptr)
 
 /* XFER2CITY -- Shift the results back into the city structure */
 void
-xfer2city PARM_2(int, slot, CITY_PTR, c1_ptr)
+xfer2city(int slot, CITY_PTR c1_ptr)
 {
   XFER_PTR xfer_ptr;
   SCT_PTR s1_ptr;
@@ -289,7 +289,7 @@ xfer2city PARM_2(int, slot, CITY_PTR, c1_ptr)
 
 /* NAVY2XFER -- Copy a navy structure into the indicated xfer slot */
 void
-navy2xfer PARM_2(int, slot, NAVY_PTR, n1_ptr)
+navy2xfer(int slot, NAVY_PTR n1_ptr)
 {
   XFER_PTR xfer_ptr;
   int i;
@@ -348,7 +348,7 @@ navy2xfer PARM_2(int, slot, NAVY_PTR, n1_ptr)
 
 /* XFER2NAVY -- Finalize the changes made on the commodity */
 void
-xfer2navy PARM_2(int, slot, NAVY_PTR, n1_ptr)
+xfer2navy(int slot, NAVY_PTR n1_ptr)
 {
   NAVY_PTR nhold_ptr = navy_ptr;
   XFER_PTR xfer_ptr;
@@ -413,7 +413,7 @@ xfer2navy PARM_2(int, slot, NAVY_PTR, n1_ptr)
 
 /* CVN2XFER -- Copy a carvan structure into the indicated xfer slot */
 void
-cvn2xfer PARM_2(int, slot, CVN_PTR, v1_ptr)
+cvn2xfer(int slot, CVN_PTR v1_ptr)
 {
   XFER_PTR xfer_ptr;
   int i;
@@ -458,7 +458,7 @@ cvn2xfer PARM_2(int, slot, CVN_PTR, v1_ptr)
 
 /* XFER2CVN -- Finalize the changes made on the caravan baggage */
 void
-xfer2cvn PARM_2(int, slot, CVN_PTR, v1_ptr)
+xfer2cvn(int slot, CVN_PTR v1_ptr)
 {
   CVN_PTR vhold_ptr = cvn_ptr;
   XFER_PTR xfer_ptr;
@@ -530,7 +530,7 @@ static int xfer_done;
 
 /* XFER_INIT -- Initialize the keybindings, if needed, and other things */
 int
-xfer_init PARM_0(void)
+xfer_init(void)
 {
   static int hd_xchanges = FALSE;
   int i;
@@ -602,7 +602,7 @@ xfer_init PARM_0(void)
 
 /* XFER_UNLIMITED -- Return TRUE if selection has unlimited storage */
 static int
-xfer_unlimited PARM_2(int, slot, int, select_num)
+xfer_unlimited(int slot, int select_num)
 {
   if ((slot < 0) ||
       (slot > 1) ||
@@ -652,7 +652,7 @@ xfer_unlimited PARM_2(int, slot, int, select_num)
 
 /* XFER_SPACE -- The amount of storage available for the selection */
 static long
-xfer_space PARM_2(int, slot, int, select_num)
+xfer_space(int slot, int select_num)
 {
   long hold = 0;
 
@@ -711,7 +711,7 @@ xfer_space PARM_2(int, slot, int, select_num)
 
 /* XFER_ARMYPTR -- Return a pointer to the indicated army */
 static ARMY_PTR
-xfer_armyptr PARM_2(int, slot, int, which)
+xfer_armyptr(int slot, int which)
 {
   int cnt = 0, target;
   ARMY_PTR a1_ptr;
@@ -764,7 +764,7 @@ xfer_armyptr PARM_2(int, slot, int, which)
 
 /* XFER_CVNPTR -- Return a pointer to the desired caravan */
 static CVN_PTR
-xfer_cvnptr PARM_1(int, slot)
+xfer_cvnptr(int slot)
 {
   int cnt = 0, target, noton;
   CVN_PTR v1_ptr;
@@ -807,7 +807,7 @@ xfer_cvnptr PARM_1(int, slot)
 
 /* XFER_MAXARMY -- Determine the number of army units in the given site */
 static int
-xfer_maxarmy PARM_1(int, slot)
+xfer_maxarmy(int slot)
 {
   ARMY_PTR a1_ptr;
   int cnt = 0;
@@ -833,7 +833,7 @@ xfer_maxarmy PARM_1(int, slot)
 
 /* XFER_MAXCVN -- Determine the number of caravans in the given site */
 static int
-xfer_maxcvn PARM_1(int, slot)
+xfer_maxcvn(int slot)
 {
   int cnt = 0, noton;
   CVN_PTR v1_ptr;
@@ -868,7 +868,7 @@ xfer_maxcvn PARM_1(int, slot)
 
 /* XFER_QUIT -- Let them go */
 static int
-xfer_quit PARM_0(void)
+xfer_quit(void)
 {
   mvaddstr(LINES - 1, 0, "Are you done transfering items? ");
   clrtoeol();
@@ -880,7 +880,7 @@ xfer_quit PARM_0(void)
 
 /* XFER_DOWN -- Move the selection pointer down */
 static int
-xfer_down PARM_0(void)
+xfer_down(void)
 {
   /* move down if possible */
   if (xfer_selection < xf_max_items - 1) {
@@ -893,7 +893,7 @@ xfer_down PARM_0(void)
 
 /* XFER_UP -- Move the selection pointer upward */
 static int
-xfer_up PARM_0(void)
+xfer_up(void)
 {
   /* move up if possible */
   if (xfer_selection > 0) {
@@ -906,7 +906,7 @@ xfer_up PARM_0(void)
 
 /* XFER_XFER -- Actually perform the shifting of goods */
 static void
-xfer_xfer PARM_1(int, all_over)
+xfer_xfer(int all_over)
 {
   ARMY_PTR a1_ptr, a2_ptr;
   CVN_PTR v1_ptr, v2_ptr;
@@ -1338,7 +1338,7 @@ xfer_xfer PARM_1(int, all_over)
 
 /* XFER_LEFT -- Shift things to the left site */
 static int
-xfer_left PARM_0(void)
+xfer_left(void)
 {
   /* are we going this way already? */
   if (xfer_direction == 0) {
@@ -1353,7 +1353,7 @@ xfer_left PARM_0(void)
 
 /* XFER_RIGHT -- Shift things to the right site */
 static int
-xfer_right PARM_0(void)
+xfer_right(void)
 {
   /* are we going this way already? */
   if (xfer_direction == 1) {
@@ -1368,7 +1368,7 @@ xfer_right PARM_0(void)
 
 /* XFER_MOVE -- Shift the items from one side to the other */
 static int
-xfer_move PARM_0(void)
+xfer_move(void)
 {
   /* just do it */
   xfer_xfer(FALSE);
@@ -1377,7 +1377,7 @@ xfer_move PARM_0(void)
 
 /* XFER_ADD -- Subtract one unit from the transfer amount */
 static int
-xfer_add PARM_0(void)
+xfer_add(void)
 {
   /* check the selection */
   if ((xfer_selection >= xf_min_army) ||
@@ -1410,7 +1410,7 @@ xfer_add PARM_0(void)
 
 /* XFER_SUB -- Subtract a unit from the target amount */
 static int
-xfer_subtract PARM_0(void)
+xfer_subtract(void)
 {
   /* check the selection */
   if ((xfer_selection >= xf_min_army) ||
@@ -1443,7 +1443,7 @@ xfer_subtract PARM_0(void)
 
 /* XFER_MULT -- Multiply the amounts (by 10) */
 static int
-xfer_mult PARM_0(void)
+xfer_mult(void)
 {
   /* check the selection */
   if ((xfer_selection >= xf_min_army) &&
@@ -1476,7 +1476,7 @@ xfer_mult PARM_0(void)
 
 /* XFER_DIV -- Divide the amounts (by 10) */
 static int
-xfer_div PARM_0(void)
+xfer_div(void)
 {
   int hold;
 
@@ -1521,7 +1521,7 @@ xfer_div PARM_0(void)
 
 /* XFER_ASSIGN -- Assign the value to the amounts */
 static int
-xfer_assign PARM_0(void)
+xfer_assign(void)
 {
   long value = 0;
 
@@ -1580,7 +1580,7 @@ xfer_assign PARM_0(void)
 
 /* XFER_SHIFTUP -- Shift the army or caravan units upward */
 static int
-xfer_shiftup PARM_0(void)
+xfer_shiftup(void)
 {
   int which_slot = xfer_direction ^ 1;
 
@@ -1605,7 +1605,7 @@ xfer_shiftup PARM_0(void)
 
 /* XFER_SHIFTDOWN -- Shift the army or caravan units downward */
 static int
-xfer_shiftdown PARM_0(void)
+xfer_shiftdown(void)
 {
   int which_slot = xfer_direction ^ 1;
 
@@ -1632,7 +1632,7 @@ xfer_shiftdown PARM_0(void)
 
 /* XFER_OPTIONS -- Perform the various conquer options */
 static int
-xfer_options PARM_0(void)
+xfer_options(void)
 {
   option_cmd(xfer_keysys, &xfer_bindings);
   return(0);
@@ -1640,7 +1640,7 @@ xfer_options PARM_0(void)
 
 /* XFER_HELP -- Show some documentation */
 static int
-xfer_help PARM_0(void)
+xfer_help(void)
 {
   /* create the help system */
   create_help("Conquer Transfer Mode Command List",
@@ -1650,7 +1650,7 @@ xfer_help PARM_0(void)
 
 /* XFER_CAPSTR -- Build the capacity information into the string */
 static void
-xfer_capstr PARM_3(int, slot, int, select_num, char *, out_str)
+xfer_capstr(int slot, int select_num, char *out_str)
 {
   long lval;
 
@@ -1682,7 +1682,7 @@ xfer_capstr PARM_3(int, slot, int, select_num, char *, out_str)
 
 /* XFER_STOSTR -- Build the storage information into the string */
 static void
-xfer_stostr PARM_3(int, slot, int, select_num, char *, out_str)
+xfer_stostr(int slot, int select_num, char *out_str)
 {
   ARMY_PTR a1_ptr;
   CVN_PTR v1_ptr;
@@ -1722,7 +1722,7 @@ xfer_stostr PARM_3(int, slot, int, select_num, char *, out_str)
 
 /* XFER_MIDSTR -- Build up the middle string */
 static void
-xfer_midstr PARM_2(int, select_num, char *, out_str)
+xfer_midstr(int select_num, char *out_str)
 {
   ARMY_PTR a1_ptr;
   CVN_PTR v1_ptr;
@@ -1760,7 +1760,7 @@ xfer_midstr PARM_2(int, select_num, char *, out_str)
 
 /* XFER_SHOW -- Display the gathered information */
 static void
-xfer_show PARM_0(void)
+xfer_show(void)
 {
   int i, xloc, yloc, width, apt, bpt;
   char astr[LINELTH], bstr[LINELTH];
@@ -1908,7 +1908,7 @@ xfer_show PARM_0(void)
 
 /* GET_DIVUNITS -- Get the lowest common multiple of the items */
 static long
-get_divunits PARM_2(long, a, long, b)
+get_divunits(long a, long b)
 {
   long tmp, hold = a * b;
 
@@ -1940,7 +1940,7 @@ get_divunits PARM_2(long, a, long, b)
 
 /* XFER_MODE -- Interactively transfer items between two storage elements */
 void
-xfer_mode PARM_0(void)
+xfer_mode(void)
 {
   FNCI fnc_ptr;
   int i;
@@ -2107,7 +2107,7 @@ KEYSYS_STRUCT xfer_keysys = {
 
 /* ALIGN_XFER_KEYS -- Align all of the transfer mode keys */
 void
-align_xfer_keys PARM_0(void)
+align_xfer_keys(void)
 {
   /* initialize the system */
   if (xfer_bindings == NULL) {

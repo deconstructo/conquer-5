@@ -95,7 +95,7 @@ long AU_values[]= {
 
 /* TERA_CONVERT -- perform the actual teraforming */
 static void
-tera_convert PARM_2(int, x, int, y)
+tera_convert(int x, int y)
 {
   int foodval;
 
@@ -171,7 +171,7 @@ tera_convert PARM_2(int, x, int, y)
 
 /* TERAFORM -- configure the area around the capital */
 static void
-teraform PARM_4( int, x, int, y, int, range, int, chance)
+teraform(int x, int y, int range, int chance)
 {
   /* alter surroundings based on race */
   global_int = chance;
@@ -192,7 +192,7 @@ teraform PARM_4( int, x, int, y, int, range, int, chance)
 
 /* DISPITEM -- display amount string at current location */
 static void
-dispitem PARM_2( int, item, long, amount)
+dispitem(int item, long amount)
 {
   if (item == AU_LOCATE) {
     printw("%s %s", AU_LType[amount], AU_items[item]);
@@ -230,7 +230,7 @@ dispitem PARM_2( int, item, long, amount)
 
 /* SHOWITEM -- show the current amount for country item */
 static void
-showitem PARM_2 (int, line, int, item)
+showitem(int line, int item)
 {
   move(line, 15);
   if (item == AU_LOCATE) {
@@ -302,7 +302,7 @@ showitem PARM_2 (int, line, int, item)
 
 /* RACE_SETUP -- Provide backbone of each race */
 static void
-race_setup PARM_1(int, rtype)
+race_setup(int rtype)
 {
   int i;
 
@@ -319,7 +319,7 @@ race_setup PARM_1(int, rtype)
 
 /* CLASS_POWERS -- Give magic powers based on the nation class */
 static void
-class_powers PARM_1(int, ctype)
+class_powers(int ctype)
 {
   int count;
 
@@ -332,7 +332,7 @@ class_powers PARM_1(int, ctype)
 
 /* RACE_MGPOWERS -- Initialize the magic powers based on the racial type */
 static void
-race_mgpowers PARM_1(int, rtype)
+race_mgpowers(int rtype)
 {
   int i;
 
@@ -344,7 +344,7 @@ race_mgpowers PARM_1(int, rtype)
 
 /* CONVERT -- convert the stored information into the nation statistics */
 static void
-convert PARM_0(void)
+convert(void)
 {
   int i, j;
   long x;
@@ -407,7 +407,7 @@ convert PARM_0(void)
 
 /* POINT_COST -- return the point cost of the current nation */
 static int
-point_cost PARM_0(void)
+point_cost(void)
 {
   float points = 0.0;
   int i;
@@ -435,7 +435,7 @@ point_cost PARM_0(void)
 
 /* MIN_NEIGHBOR -- return the minimum distance between two neighbors */
 static int
-min_neighbor PARM_2(int, loc1, int, loc2)
+min_neighbor(int loc1, int loc2)
 {
   /* minimum building distance plus a percentage based on location type */
   return((max(loc1, loc2) * (int) BUILDDIST) / 10 + (int) BUILDDIST + 2);
@@ -443,7 +443,7 @@ min_neighbor PARM_2(int, loc1, int, loc2)
 
 /* CHECK_NEIGHBORS -- Eliminate any placement close to other nations */
 static int
-check_neighbors PARM_2(int, xp, int, yp)
+check_neighbors(int xp, int yp)
 {
   NTN_PTR n1_ptr;
   int cntry;
@@ -471,7 +471,7 @@ check_neighbors PARM_2(int, xp, int, yp)
 
 /* PL_WATERCHECK -- Check water and neighbors */
 static void
-pl_watercheck PARM_2(int, x, int, y)
+pl_watercheck(int x, int y)
 {
   /* count water... bug out on neighbors */
   if (sct[x][y].owner != UNOWNED)
@@ -484,7 +484,7 @@ pl_watercheck PARM_2(int, x, int, y)
 
 /* PL_VEGCHECK -- Check the vegetation of the sector */
 static void
-pl_vegcheck PARM_2(int, x, int, y)
+pl_vegcheck(int x, int y)
 {
   int foodval = tofood( &sct[x][y], country );
 
@@ -497,7 +497,7 @@ pl_vegcheck PARM_2(int, x, int, y)
 
 /* RANGE_SECTS -- Number of sectors, around a sector, within a given range */
 static int
-range_sects PARM_1(int, rng)
+range_sects(int rng)
 {
   int i, nsects = 0;
 
@@ -514,7 +514,7 @@ range_sects PARM_1(int, rng)
 
 /* PLACE_CHECK -- Check for the nearby water and monster sectors */
 static int
-place_check PARM_5(int, xp, int, yp, int, mrange, int, wrange, int, vrange)
+place_check(int xp, int yp, int mrange, int wrange, int vrange)
 {
   int nsects;
 
@@ -571,7 +571,7 @@ place_check PARM_5(int, xp, int, yp, int, mrange, int, wrange, int, vrange)
 
 /* PL_CHOWN -- Change the ownership of neighboring sectors */
 static void
-pl_chown PARM_2(int, x, int, y)
+pl_chown(int x, int y)
 {
   if ((tofood( &sct[x][y], country) >= DESFOOD) &&
       (sct[x][y].owner == UNOWNED)) {
@@ -609,7 +609,7 @@ pl_chown PARM_2(int, x, int, y)
 
 /* PLACE -- Put nation on the map.  Fill out army structures as well. */
 static int
-place PARM_2(int, xloc, int, yloc)
+place(int xloc, int yloc)
 {
   int placed = FALSE, armysize;
   long people = 0L;
@@ -859,7 +859,7 @@ place PARM_2(int, xloc, int, yloc)
 
 /* DO_CLASS -- Initialize class information */
 static void
-do_class PARM_1 ( short, class_val )
+do_class(short class_val)
 {
   /* determine number of leaders you want */
   spent[AU_LEADERS] = (nclass_list[class_val].leadnum /
@@ -868,7 +868,7 @@ do_class PARM_1 ( short, class_val )
 
 /* GETCLASS -- Obtain the national class */
 static int
-getclass PARM_1 (int, race)
+getclass(int race)
 {
   short chk = FALSE;
   short tmp = 0;
@@ -946,7 +946,7 @@ getclass PARM_1 (int, race)
 
 /* NEWLOGIN -- Create a new nation specification */
 int
-newlogin PARM_1(int, makenpcs)
+newlogin(int makenpcs)
 {
   /* use points to create empire, add if late starter */
   int points, clr, num_built = 0;
@@ -1665,7 +1665,7 @@ newlogin PARM_1(int, makenpcs)
 
 /* WRITE_NPC -- Store the nation for npcs; FALSE for bad read */
 int
-write_npc PARM_0(void)
+write_npc(void)
 {
   int count;
 
@@ -1717,7 +1717,7 @@ write_npc PARM_0(void)
 
 /* READ_NPC -- Read in the specified number of nations */
 void
-read_npc PARM_1(int, amount)
+read_npc(int amount)
 {
   char line[BIGLTH], *line_ptr;
   long powers;

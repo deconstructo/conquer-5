@@ -35,7 +35,7 @@
 
 /* MONSTER_GROWTH -- Expand the military and the "treasures" */
 void
-monster_growth PARM_0(void)
+monster_growth(void)
 {
   int i, j, rate_inc, rate_merc;
 
@@ -96,7 +96,7 @@ static int veg_type, ele_type;
 
 /* EV_TEST -- Return true if the elevation and vegetation is right */
 static int
-ev_test PARM_2(int, x, int, y)
+ev_test(int x, int y)
 {
   int ele;
   if (((ele = sct[x][y].altitude) != ELE_WATER) &&
@@ -115,7 +115,7 @@ ev_test PARM_2(int, x, int, y)
 
 /* MN_CNT_TYPE -- Count how many possible sectors can be entered */
 static void
-mn_cnt_type PARM_2(int, x, int, y)
+mn_cnt_type(int x, int y)
 {
   /* is it a match? */
   if (ev_test(x, y)) {
@@ -125,7 +125,7 @@ mn_cnt_type PARM_2(int, x, int, y)
 
 /* MN_MOVE_IT -- Now, relocate when the correct one is found */
 static void
-mn_move_it PARM_2(int, x, int, y)
+mn_move_it(int x, int y)
 {
   if ((global_int > 0) &&
       (ev_test(x, y))) {
@@ -138,7 +138,7 @@ mn_move_it PARM_2(int, x, int, y)
 
 /* MONSTER_MOVE_ARMY -- Relocate current army unit one sector radius */
 void
-monster_move_army PARM_2(int, vtype, int, etype)
+monster_move_army(int vtype, int etype)
 {
   /* set the search mechanisms */
   veg_type = vtype;
@@ -153,7 +153,7 @@ monster_move_army PARM_2(int, vtype, int, etype)
 
 /* UPD_LIZARDS -- Update the lizards */
 void
-upd_lizards PARM_0(void)
+upd_lizards(void)
 {
   /* start with the basics */
   monster_growth();
@@ -204,7 +204,7 @@ upd_lizards PARM_0(void)
 
 /* UPD_SAVAGES -- Update the savages */
 void
-upd_savages PARM_0(void)
+upd_savages(void)
 {
   /* start with the basics */
   monster_growth();
@@ -227,7 +227,7 @@ upd_savages PARM_0(void)
 
 /* UPD_NOMADS -- The nomadic tribes */
 void
-upd_nomads PARM_0(void)
+upd_nomads(void)
 {
   /* start with the basics */
   monster_growth();
@@ -248,7 +248,7 @@ upd_nomads PARM_0(void)
 
 /* UPD_PIRATES -- The vile cutthroats and marauders */
 void
-upd_pirates PARM_0(void)
+upd_pirates(void)
 {
   /* start with the basics */
   monster_growth();

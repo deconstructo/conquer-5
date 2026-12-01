@@ -61,7 +61,7 @@ extern int range_limit, xhome, yhome, mult_10;
 /* MOVE_SELECT -- Routine to determine if a caravan, army or navy is
                   being moved.                                       */
 int
-move_select PARM_0(void)
+move_select(void)
 {
   int which_style = 0;
 
@@ -118,7 +118,7 @@ move_select PARM_0(void)
 
 /* MOVE_STVAL -- String representation of the movement cost */
 void
-move_stval PARM_3(char *, out_str, int, mval, int, cmpct)
+move_stval(char *out_str, int mval, int cmpct)
 {
   /* give reasoning */
   if (mval < 0) {
@@ -255,7 +255,7 @@ move_stval PARM_3(char *, out_str, int, mval, int, cmpct)
 
 /* MOVE_INIT -- set the information to be used during movement */
 static int
-move_init PARM_1 (int, type)
+move_init(int type)
 {
   int hold = type;
   int sown, dstat;
@@ -452,7 +452,7 @@ move_init PARM_1 (int, type)
 
 /* MOVE_CHECK -- test for end of movement */
 static int
-move_check PARM_4 (int, x, int, y, int, mcost, int, type)
+move_check(int x, int y, int mcost, int type)
 {
   int hold = TRUE, sown, dstat, dval;
 
@@ -704,7 +704,7 @@ move_check PARM_4 (int, x, int, y, int, mcost, int, type)
 
 /* MV_MAYMOVE -- Set global_long to TRUE if movement in sector is possible */
 static void
-mv_maymove PARM_2(int, x, int, y)
+mv_maymove(int x, int y)
 {
   int mc = move_cost(x, y, global_int);
 
@@ -717,7 +717,7 @@ mv_maymove PARM_2(int, x, int, y)
 
 /* MOVE_SPACE -- returns TRUE if ending movement is okay */
 static int
-move_space PARM_1( int, type )
+move_space(int type)
 {
   int hold = TRUE;
 
@@ -799,6 +799,7 @@ move_space PARM_1( int, type )
       errormsg("We will drown if we stop over water!");
       hold = FALSE;
     }
+    FALLTHROUGH;
   case MOVE_NAVY:
   default:
     /* allowable to end movement in this sector */
@@ -811,7 +812,7 @@ move_space PARM_1( int, type )
 
 /* MVBTM_HEX -- Hexagonal map display of movement costs */
 static void
-mvbtm_hex PARM_1(int, type)
+mvbtm_hex(int type)
 {
   int i, j, x, y, value;
 
@@ -847,7 +848,7 @@ mvbtm_hex PARM_1(int, type)
 
 /* MVBTM_RECT -- Rectangle map display of movement costs */
 static void
-mvbtm_rect PARM_1(int, type)
+mvbtm_rect(int type)
 {
   int i, j, x, y, value;
 
@@ -876,7 +877,7 @@ mvbtm_rect PARM_1(int, type)
 
 /* MOVE_BOTTOM -- display movement message at bottom of screen */
 static void
-move_bottom PARM_2( int, lmcost, int, type )
+move_bottom(int lmcost, int type)
 {
   /* display mode information */
   clear_bottom(0);
@@ -960,7 +961,7 @@ move_bottom PARM_2( int, lmcost, int, type )
 
 /* MOVE_RELOCATE -- complete final placement */
 void
-move_relocate PARM_2( int, type, int, verbal )
+move_relocate(int type, int verbal)
 {
   /* check if movement was actually made */
   if (mp_havemoved == FALSE) {
@@ -1029,6 +1030,7 @@ move_relocate PARM_2( int, type, int, verbal )
       break;
     }
 
+    FALLTHROUGH;
   case MOVE_ARMY:
   case MOVE_PATROL:
     /* reduce the movement by one */
@@ -1125,6 +1127,7 @@ move_relocate PARM_2( int, type, int, verbal )
       break;
     }
 
+    FALLTHROUGH;
   case MOVE_CVN:
     /* adjust the movement value */
     if ((is_god == FALSE) &&
@@ -1192,7 +1195,7 @@ move_relocate PARM_2( int, type, int, verbal )
 
 /* MP_QUIT -- Attempt to abort out of movement mode */
 static int
-mp_quit PARM_0(void)
+mp_quit(void)
 {
   /* end input for people relocation and teleport */
   if (mp_type == MOVE_PEOPLE || mp_type == MOVE_TELEPORT) {
@@ -1207,7 +1210,7 @@ mp_quit PARM_0(void)
 
 /* MP_SOUTHWEST -- Move the unit one to the southwest */
 static int
-mp_southwest PARM_0(void)
+mp_southwest(void)
 {
   /* move southwest */
   if (world.hexmap) {
@@ -1223,7 +1226,7 @@ mp_southwest PARM_0(void)
 
 /* MP_WEST -- Move the unit one to the west */
 static int
-mp_west PARM_0(void)
+mp_west(void)
 {
   /* move west */
   if ((world.hexmap) &&
@@ -1239,7 +1242,7 @@ mp_west PARM_0(void)
 
 /* MP_SOUTH -- Move the unit one to the south */
 static int
-mp_south PARM_0(void)
+mp_south(void)
 {
   /* move south */
   mp_ynew = YREAL - 1;
@@ -1250,7 +1253,7 @@ mp_south PARM_0(void)
 
 /* MP_NORTH -- Move the unit one to the north */
 static int
-mp_north PARM_0(void)
+mp_north(void)
 {
   /* move north */
   mp_xnew = xoffset + xcurs;
@@ -1261,7 +1264,7 @@ mp_north PARM_0(void)
 
 /* MP_EAST -- Move the unit one sector to the east */
 static int
-mp_east PARM_0(void)
+mp_east(void)
 {
   /* move east */
   if ((world.hexmap) &&
@@ -1277,7 +1280,7 @@ mp_east PARM_0(void)
 
 /* MP_SOUTHEAST -- Move unit one sector to the south east */
 static int
-mp_southeast PARM_0(void)
+mp_southeast(void)
 {
   /* move southeast */
   if (world.hexmap) {
@@ -1293,7 +1296,7 @@ mp_southeast PARM_0(void)
 
 /* MP_NORTHEAST -- Move unit one sector to the north east */
 static int
-mp_northeast PARM_0(void)
+mp_northeast(void)
 {
   /* move northeast */
   if (world.hexmap) {
@@ -1309,7 +1312,7 @@ mp_northeast PARM_0(void)
 
 /* MP_NORTHWEST -- Move unit one sector to the north west */
 static int
-mp_northwest PARM_0(void)
+mp_northwest(void)
 {
   /* move northwest */
   if (world.hexmap) {
@@ -1325,7 +1328,7 @@ mp_northwest PARM_0(void)
 
 /* MP_EXIT -- Indicate that movement is complete */
 static int
-mp_exit PARM_0(void)
+mp_exit(void)
 {
   /* check for completion */
   mp_done = move_space(mp_type);
@@ -1334,7 +1337,7 @@ mp_exit PARM_0(void)
 
 /* MP_HELP -- List the commands for the movement mode */
 static int
-mp_help PARM_0(void)
+mp_help(void)
 {
   /* show the help list */
   create_help("Conquer Movement Mode Command List",
@@ -1345,7 +1348,7 @@ mp_help PARM_0(void)
 
 /* MOVE_PARSE -- relocate a unit using an interface */
 void
-move_parse PARM_1 (int, type)
+move_parse(int type)
 {
   FNCI fnc_ptr;
   int hold_mvval, hold_m10, just_started = TRUE;
@@ -1552,7 +1555,7 @@ move_parse PARM_1 (int, type)
 
 /* MP_OPTIONS -- Quickie to enable the options for movement */
 static int
-mp_options PARM_0(void)
+mp_options(void)
 {
   option_cmd(mparse_keysys, &mparse_bindings);
   return(0);
@@ -1663,7 +1666,7 @@ KBIND_STRUCT mparse_klist[] = {
 
 /* ALIGN_MOVE_KEYS -- Align all of the movement keys */
 void
-align_move_keys PARM_0(void)
+align_move_keys(void)
 {
   /* initialize the system */
   if (mparse_bindings == NULL) {

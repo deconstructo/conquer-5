@@ -39,7 +39,7 @@
 
 /* CLR_MEMORY -- Clear out a patch of memory */
 void
-clr_memory PARM_2(char *, mem_ptr, int, len)
+clr_memory(char *mem_ptr, int len)
 {
   /* clean out len bytes of data */
 #ifdef BZERO
@@ -51,7 +51,7 @@ clr_memory PARM_2(char *, mem_ptr, int, len)
 
 /* ALIGN_DATA -- Destroy nations and count elements */
 void
-align_data PARM_0(void)
+align_data(void)
 {
   UNUM_PTR unum_ptr;
   MAP_PTR map_ptr;
@@ -156,7 +156,7 @@ align_data PARM_0(void)
               nrows: number of rows, ncols: number of columns
               entrysize: number of bytes in a unit            */
 char **
-m2alloc PARM_3 (int, nrows, int, ncols, int, entrysize)
+m2alloc(int nrows, int ncols, int entrysize)
 {
   char **baseaddr;
   int j;
@@ -182,7 +182,7 @@ m2alloc PARM_3 (int, nrows, int, ncols, int, entrysize)
 /* ARMY_SORT() -- Resort army list into ascending order and connect
                   armies in same sector by the near structure       */
 void
-army_sort PARM_1(int, skipnears)
+army_sort(int skipnears)
 {
   ARMY_PTR a1_ptr, a2_ptr;
   int done = FALSE;
@@ -230,7 +230,7 @@ army_sort PARM_1(int, skipnears)
 
 /* NAVY_SORT() -- Resort navy list into ascending order */
 void
-navy_sort PARM_0(void)
+navy_sort(void)
 {
   NAVY_PTR n1_ptr, n2_ptr;
   int done = FALSE;
@@ -271,7 +271,7 @@ navy_sort PARM_0(void)
 
 /* CITY_SORT() -- Resort city list into ascending order */
 void
-city_sort PARM_0(void)
+city_sort(void)
 {
   CITY_PTR c1_ptr, c2_ptr;
   int done = FALSE;
@@ -312,7 +312,7 @@ city_sort PARM_0(void)
 
 /* CVN_SORT() -- Resort caravan list into ascending order */
 void
-cvn_sort PARM_0(void)
+cvn_sort(void)
 {
   CVN_PTR c1_ptr, c2_ptr;
   int done = FALSE;
@@ -353,7 +353,7 @@ cvn_sort PARM_0(void)
 
 /* ITEM_SORT() -- Resort item list into ascending order */
 void
-item_sort PARM_0(void)
+item_sort(void)
 {
   ITEM_PTR i1_ptr, i2_ptr;
   int done = FALSE;
@@ -394,7 +394,7 @@ item_sort PARM_0(void)
 
 /* ALIGN_ARMYNEAR -- Assign location pointers properly */
 void
-align_armynear PARM_0(void)
+align_armynear(void)
 {
   ARMY_PTR a1_ptr, a2_ptr;
 
@@ -417,7 +417,7 @@ align_armynear PARM_0(void)
 
 /* NEW_MAPCHAR -- Allocate character memory the size of the world */
 char *
-new_mapchar PARM_1(char *, mem_ptr)
+new_mapchar(char *mem_ptr)
 {
   /* check it */
   if (mem_ptr == NULL) {
@@ -434,7 +434,7 @@ new_mapchar PARM_1(char *, mem_ptr)
 
 /* NEW_MAPSHORT -- Allocate short integer memory the size of the world */
 short *
-new_mapshort PARM_1(short *, mem_ptr)
+new_mapshort(short *mem_ptr)
 {
   /* check it */
   if (mem_ptr == NULL) {
@@ -452,7 +452,7 @@ new_mapshort PARM_1(short *, mem_ptr)
 
 /* NEW_MAPLONG -- Allocate long integer memory the size of the world */
 long *
-new_maplong PARM_1(long *, mem_ptr)
+new_maplong(long *mem_ptr)
 {
   /* check it */
   if (mem_ptr == NULL) {
@@ -469,7 +469,7 @@ new_maplong PARM_1(long *, mem_ptr)
 
 /* NEW_DMODE -- Allocate space for a new display entry */
 DMODE_PTR
-new_dmode PARM_0(void)
+new_dmode(void)
 {
   DMODE_PTR d1_ptr;
 
@@ -486,7 +486,7 @@ new_dmode PARM_0(void)
 
 /* NEW_UNUM -- Allocate space for a new unit numbering structure */
 UNUM_PTR
-new_unum PARM_0(void)
+new_unum(void)
 {
   UNUM_PTR u1_ptr;
 
@@ -503,7 +503,7 @@ new_unum PARM_0(void)
 
 /* NEW_MAP -- Allocate space for a new unit mapping structure */
 MAP_PTR
-new_map PARM_0(void)
+new_map(void)
 {
   MAP_PTR m1_ptr;
 
@@ -520,7 +520,7 @@ new_map PARM_0(void)
 
 /* NEW_ARMY -- Allocate space for a new army unit */
 ARMY_PTR
-new_army PARM_0(void)
+new_army(void)
 {
   ARMY_PTR a1_ptr;
 
@@ -537,7 +537,7 @@ new_army PARM_0(void)
 
 /* NEW_NAVY -- Allocate space for a new naval unit */
 NAVY_PTR
-new_navy PARM_0(void)
+new_navy(void)
 {
   NAVY_PTR n1_ptr;
 
@@ -554,7 +554,7 @@ new_navy PARM_0(void)
 
 /* NEW_CVN -- Allocate space for a new cvn unit */
 CVN_PTR
-new_cvn PARM_0(void)
+new_cvn(void)
 {
   CVN_PTR c1_ptr;
 
@@ -571,7 +571,7 @@ new_cvn PARM_0(void)
 
 /* NEW_CITY -- Allocate space for a new city */
 CITY_PTR
-new_city PARM_0(void)
+new_city(void)
 {
   CITY_PTR c1_ptr;
 
@@ -588,7 +588,7 @@ new_city PARM_0(void)
 
 /* NEW_ITEM -- Allocate space for a new item */
 ITEM_PTR
-new_item PARM_0(void)
+new_item(void)
 {
   ITEM_PTR i1_ptr;
 
@@ -605,7 +605,7 @@ new_item PARM_0(void)
 
 /* NEW_NTN -- Allocate space for a new nation */
 NTN_PTR
-new_ntn PARM_0(void)
+new_ntn(void)
 {
   NTN_PTR n1_ptr;
 
@@ -622,7 +622,7 @@ new_ntn PARM_0(void)
 
 /* DEST_ARMY -- Remove an army unit from the army list */
 void
-dest_army PARM_1(int, idnum)
+dest_army(int idnum)
 {
   ARMY_PTR a1_ptr, a2_ptr;
 
@@ -679,7 +679,7 @@ dest_army PARM_1(int, idnum)
 
 /* DEST_NAVY -- Remove a navy unit from the navy list */
 void
-dest_navy PARM_1(int, idnum)
+dest_navy(int idnum)
 {
   NAVY_PTR n1_ptr, n2_ptr;
 
@@ -718,7 +718,7 @@ dest_navy PARM_1(int, idnum)
 
 /* DEST_CVN -- Remove a caravan from the caravan list */
 void
-dest_cvn PARM_1(int, idnum)
+dest_cvn(int idnum)
 {
   CVN_PTR c1_ptr, c2_ptr;
 
@@ -757,7 +757,7 @@ dest_cvn PARM_1(int, idnum)
 
 /* DEST_CITY -- Remove a city from the national city list */
 void
-dest_city PARM_1(char *, cname)
+dest_city(char *cname)
 {
   CITY_PTR c1_ptr, c2_ptr;
 
@@ -796,7 +796,7 @@ dest_city PARM_1(char *, cname)
 
 /* DEST_ITEM -- Remove an item from the national commodity list */
 void
-dest_item PARM_1(int, idnum)
+dest_item(int idnum)
 {
   ITEM_PTR i1_ptr, i2_ptr;
 
@@ -835,7 +835,7 @@ dest_item PARM_1(int, idnum)
 
 /* CRT_DMODE -- Initialize a new display mode into display mode list */
 DMODE_PTR
-crt_dmode PARM_1(char *, dmodename)
+crt_dmode(char *dmodename)
 {
   DMODE_PTR d1_ptr;
   int count;
@@ -876,7 +876,7 @@ crt_dmode PARM_1(char *, dmodename)
 
 /* CRT_NTN -- Initialize a new nation into the world */
 NTN_PTR
-crt_ntn PARM_2(char *, ntnname, int, actval)
+crt_ntn(char *ntnname, int actval)
 {
   int count;
   NTN_PTR n1_ptr, n2_ptr;
@@ -938,7 +938,7 @@ crt_ntn PARM_2(char *, ntnname, int, actval)
 /* CRT_ARMY -- Build an army unit assigning an id number to it
                   based on the type of the new unit.              */
 ARMY_PTR
-crt_army PARM_1(int, utype)
+crt_army(int utype)
 {
   ARMY_PTR a1_ptr;
   int newunum;
@@ -985,7 +985,7 @@ crt_army PARM_1(int, utype)
 
 /* CRT_NAVY -- Add a new navy to the nation list */
 NAVY_PTR
-crt_navy PARM_0(void)
+crt_navy(void)
 {
   NAVY_PTR n1_ptr;
   int i, startnum = EMPTY_HOLD + 1;
@@ -1028,7 +1028,7 @@ crt_navy PARM_0(void)
 
 /* CRT_CVN -- Add a new caravan to the nation list */
 CVN_PTR
-crt_cvn PARM_0(void)
+crt_cvn(void)
 {
   int startnum = 1;
 
@@ -1065,7 +1065,7 @@ crt_cvn PARM_0(void)
 
 /* CRT_ITEM -- Add a new item to the nation list */
 ITEM_PTR
-crt_item PARM_0(void)
+crt_item(void)
 {
   ITEM_PTR i1_ptr;
   int startnum = 1;
@@ -1101,7 +1101,7 @@ crt_item PARM_0(void)
 
 /* CRT_CITY -- Add a new city to the nation city list */
 CITY_PTR
-crt_city PARM_1(char *, cname)
+crt_city(char *cname)
 {
   CITY_PTR c1_ptr;
   int count, num_val = 0, new_num = FALSE;
@@ -1159,7 +1159,7 @@ crt_city PARM_1(char *, cname)
 /* DEST_NTN -- This routines frees up the memory associated with a
                   nation structure.                                   */
 void
-dest_ntn PARM_1 (char *, nname)
+dest_ntn(char *nname)
 {
   ARMY_PTR a1_ptr, a2_ptr;
   NAVY_PTR n1_ptr, n2_ptr;
@@ -1283,7 +1283,7 @@ static ntntype slot_val[ABSMAXNTN];
 
 /* NTN_SWAP -- Swap two nations and keep track of the swap */
 static void
-ntn_swap PARM_2(int, left, int, right)
+ntn_swap(int left, int right)
 {
   NTN_PTR n_ptr;
   int value;
@@ -1301,7 +1301,7 @@ ntn_swap PARM_2(int, left, int, right)
 
 /* NTN_QSORT -- This routine is from K&R Second Edition; Page 110 */
 static void
-ntn_qsort PARM_2(int, left, int, right)
+ntn_qsort(int left, int right)
 {
   int i, last;
 
@@ -1323,7 +1323,7 @@ ntn_qsort PARM_2(int, left, int, right)
 /* NTN_SORT -- This routine places the nations in alphabetical order
                and gets rid of any empty slots.                      */
 void
-ntn_sort PARM_0(void)
+ntn_sort(void)
 {
   register int i, j;
   int count;
@@ -1416,7 +1416,7 @@ ntn_sort PARM_0(void)
 
 /* UNUM_DEFAULTS -- Set the default values */
 void
-unum_defaults PARM_0(void)
+unum_defaults(void)
 {
   /* now initialize the default unit numbering */
   resetnumbers();

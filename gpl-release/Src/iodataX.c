@@ -84,7 +84,7 @@ static DIO_STRUCT dio_structs[DIOS_NUMBER] = {
 
 /* SYSERR_MSG -- Try to make use of perror if the system has it */
 void
-syserr_msg PARM_1(char *, estr)
+syserr_msg(char *estr)
 {
 #ifdef NO_PERROR
   fprintf(fupdate, "%s: %s\n", prog_name, estr);
@@ -96,7 +96,7 @@ syserr_msg PARM_1(char *, estr)
 
 /* FPUT_STRING -- routine to check routine value of fputs */
 void
-fput_string PARM_2(char *, outstr, FILE *, filep)
+fput_string(char *outstr, FILE *filep)
 {
   /* check the output of fputs */
   if (fputs(outstr, filep) == EOF) {
@@ -107,7 +107,7 @@ fput_string PARM_2(char *, outstr, FILE *, filep)
 
 /* WR_HEADER -- Write the header information to the data file */
 static void
-wr_header PARM_1(FILE *, filep)
+wr_header(FILE *filep)
 {
   int i;
 
@@ -132,7 +132,7 @@ wr_header PARM_1(FILE *, filep)
 
 /* WR_UNUMLIST -- Write out the unit numbering list */
 static void
-wr_unumlist PARM_3(FILE *, out_stream, UNUM_PTR, unum_list, int, num_unum)
+wr_unumlist(FILE *out_stream, UNUM_PTR unum_list, int num_unum)
 {
   int count, bytes;
 
@@ -142,7 +142,7 @@ wr_unumlist PARM_3(FILE *, out_stream, UNUM_PTR, unum_list, int, num_unum)
     /* write it out */
     if ((bytes = fwrite(unum_list, sizeof(UNITNUM), 1, out_stream)) != 1) {
       fprintf(fupdate, "\nERROR: unum data not written\n");
-      fprintf(fupdate, "Wrong data size (%ld vs. 1)\n", bytes);
+      fprintf(fupdate, "Wrong data size (%d vs. 1)\n", bytes);
       abrt();
     }
   }
@@ -157,7 +157,7 @@ wr_unumlist PARM_3(FILE *, out_stream, UNUM_PTR, unum_list, int, num_unum)
 
 /* WR_MAPLIST -- Write out the sector mapping list */
 static void
-wr_maplist PARM_3(FILE *, out_stream, MAP_PTR, map_list, int, num_maps)
+wr_maplist(FILE *out_stream, MAP_PTR map_list, int num_maps)
 {
   int count, bytes;
 
@@ -167,7 +167,7 @@ wr_maplist PARM_3(FILE *, out_stream, MAP_PTR, map_list, int, num_maps)
     /* write it out */
     if ((bytes = fwrite(map_list, sizeof(MAP_STRUCT), 1, out_stream)) != 1) {
       fprintf(fupdate, "\nERROR: map data not written\n");
-      fprintf(fupdate, "Wrong data size (%ld vs. 1)\n", bytes);
+      fprintf(fupdate, "Wrong data size (%d vs. 1)\n", bytes);
       abrt();
     }
   }
@@ -182,7 +182,7 @@ wr_maplist PARM_3(FILE *, out_stream, MAP_PTR, map_list, int, num_maps)
 
 /* WRITE_DATA -- Routine to store the user information in a data file */
 void
-write_data PARM_0(void)
+write_data(void)
 {
   FILE *fdata;
   int loop, ntn_count, checkval;
@@ -468,7 +468,7 @@ static long sum_bytes = 0L, bytes;
 
 /* SET_CONVERT -- Set variables for the given conversions */
 static int
-set_convert PARM_1(int, level)
+set_convert(int level)
 {
   int hold = FALSE;
 
@@ -486,7 +486,7 @@ set_convert PARM_1(int, level)
 
 /* RD_HEADER -- Read the header information from the data file */
 static int
-rd_header PARM_1(FILE *, filep)
+rd_header(FILE *filep)
 {
   char line_data[BIGLTH];
   int i;
@@ -574,7 +574,7 @@ rd_header PARM_1(FILE *, filep)
 
 /* RD_WORLDDATA -- Read in the world data from the data file */
 static int
-rd_worlddata PARM_1(FILE *, in_stream)
+rd_worlddata(FILE *in_stream)
 {
   int i;
   struct s24_world world24_data;
@@ -960,7 +960,7 @@ rd_worlddata PARM_1(FILE *, in_stream)
 
 /* RD_MAPLIST -- Read in the given number of MAP_STRUCTs */
 static MAP_PTR
-rd_maplist PARM_2(FILE *, in_stream, int, num_maps)
+rd_maplist(FILE *in_stream, int num_maps)
 {
   MAP_PTR mlist_ptr = NULL, temp_ptr, trace_ptr = NULL;
   int count;
@@ -992,7 +992,7 @@ rd_maplist PARM_2(FILE *, in_stream, int, num_maps)
 
 /* RD_UNUMLIST -- Read in the given number of UNUM_PTRs */
 static UNUM_PTR
-rd_unumlist PARM_2(FILE *, in_stream, int, num_unum)
+rd_unumlist(FILE *in_stream, int num_unum)
 {
   UNUM_PTR ulist_ptr = NULL, temp_ptr, trace_ptr = NULL;
   int count;
@@ -1024,7 +1024,7 @@ rd_unumlist PARM_2(FILE *, in_stream, int, num_unum)
 
 /* SWITCH_24ATTR -- Switchover to the new attribute list */
 static void
-switch_24attr PARM_2(short *, attr_list, short *, oattr_list)
+switch_24attr(short *attr_list, short *oattr_list)
 {
   int i;
 
@@ -1052,7 +1052,7 @@ switch_24attr PARM_2(short *, attr_list, short *, oattr_list)
 
 /* RD_NTNDATA -- Read in the nation data from the data file */
 static NTN_PTR
-rd_ntndata PARM_1(FILE *, in_stream)
+rd_ntndata(FILE *in_stream)
 {
   NTN_PTR n1_ptr;
   struct s24_nation ntn24_data;
@@ -1229,7 +1229,7 @@ rd_ntndata PARM_1(FILE *, in_stream)
 
 /* P26_SHIFT -- Shift of army types for patchlevel 26 */
 static int
-p26_shift PARM_1(int, utype)
+p26_shift(int utype)
 {
   int hold = utype;
 
@@ -1248,7 +1248,7 @@ p26_shift PARM_1(int, utype)
 
 /* RD_ARMYDATA -- Read in the army data from the data file */
 static ARMY_PTR
-rd_armydata PARM_1(FILE *, in_stream)
+rd_armydata(FILE *in_stream)
 {
   ARMY_PTR a1_ptr;
 
@@ -1282,7 +1282,7 @@ rd_armydata PARM_1(FILE *, in_stream)
 
 /* NV26_STATCONVERT -- Convert the navy and caravan status value */
 static int
-nv26_statconvert PARM_1(int, value)
+nv26_statconvert(int value)
 {
   switch (value) {
   case OST_CARRY:
@@ -1325,7 +1325,7 @@ nv26_statconvert PARM_1(int, value)
 
 /* RD_NAVYDATA -- Read in the naval data from the data file */
 static NAVY_PTR
-rd_navydata PARM_1(FILE *, in_stream)
+rd_navydata(FILE *in_stream)
 {
   NAVY_PTR n1_ptr;
   int oldstat;
@@ -1360,7 +1360,7 @@ rd_navydata PARM_1(FILE *, in_stream)
 
 /* RD_CVNDATA -- Read in the caravan data from the data file */
 static CVN_PTR
-rd_cvndata PARM_1(FILE *, in_stream)
+rd_cvndata(FILE *in_stream)
 {
   CVN_PTR v1_ptr;
   int oldstat;
@@ -1395,7 +1395,7 @@ rd_cvndata PARM_1(FILE *, in_stream)
 
 /* RD_CITYDATA -- Read in the city data from the data file */
 static CITY_PTR
-rd_citydata PARM_1(FILE *, in_stream)
+rd_citydata(FILE *in_stream)
 {
   static NTN_PTR nold_ptr = (NTN_PTR) NULL;
   static int city_id_num = 1;
@@ -1461,7 +1461,7 @@ rd_citydata PARM_1(FILE *, in_stream)
 
 /* READ_DATA -- Routine to read world information from a data file */
 int
-read_data PARM_0(void)
+read_data(void)
 {
   int loop, loop2, checkval;
   char sys_str[BIGLTH], dfile_name[FILELTH];
@@ -1754,7 +1754,7 @@ read_data PARM_0(void)
 
 /* EXISTS -- test for the existance of a file */
 int
-exists PARM_1(char *, file)
+exists(char *file)
 {
   struct stat buf;
 
@@ -1764,7 +1764,7 @@ exists PARM_1(char *, file)
 /* MOVE_FILE -- Rename a file; non-zero on failure.
                 implementation suggested by Jerry Pierce */
 int
-move_file PARM_2(char *, from, char *, to)
+move_file(char *from, char *to)
 {
 #ifdef VAXC
   /* just use the rename function */

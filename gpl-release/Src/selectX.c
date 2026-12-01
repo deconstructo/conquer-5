@@ -28,7 +28,7 @@
 
 /* ARMYBYNUM -- Retrieve pointer to a given army number */
 ARMY_PTR
-armybynum PARM_1 (int, idnum)
+armybynum(int idnum)
 {
   ARMY_PTR a1_ptr;
 
@@ -44,7 +44,7 @@ armybynum PARM_1 (int, idnum)
 
 /* NAVYBYNUM -- Retrieve pointer to a given navy number */
 NAVY_PTR 
-navybynum PARM_1 (int, idnum)
+navybynum(int idnum)
 {
   NAVY_PTR n1_ptr;
 
@@ -61,7 +61,7 @@ navybynum PARM_1 (int, idnum)
 
 /* CVNBYNUM -- Retrieve pointer to a given caravan number */
 CVN_PTR 
-cvnbynum PARM_1 (int, idnum)
+cvnbynum(int idnum)
 {
   CVN_PTR c1_ptr;
 
@@ -77,7 +77,7 @@ cvnbynum PARM_1 (int, idnum)
 
 /* ITEMBYNUM -- Retrieve a commodity by its given number */
 ITEM_PTR
-itembynum PARM_1 (int, idnum)
+itembynum(int idnum)
 {
   ITEM_PTR i1_ptr;
 
@@ -95,7 +95,7 @@ itembynum PARM_1 (int, idnum)
 
 /* NTNBYNAME -- Check for a nation by name or number */
 NTN_PTR
-ntnbyname PARM_1 (char *, str)
+ntnbyname(char *str)
 {
   NTN_PTR n1_ptr = NULL;
 
@@ -123,7 +123,7 @@ ntnbyname PARM_1 (char *, str)
 
 /* CITYBYNAME -- Check for a city by name */
 CITY_PTR
-citybyname PARM_1 (char *, str)
+citybyname(char *str)
 {
   CITY_PTR c1_ptr;
 
@@ -138,7 +138,7 @@ citybyname PARM_1 (char *, str)
 
 /* CITYBYLOC -- Check for a city by location */
 CITY_PTR
-citybyloc PARM_3 (NTN_PTR, n1_ptr, int, x, int, y)
+citybyloc(NTN_PTR n1_ptr, int x, int y)
 {
   CITY_PTR c1_ptr;
 
@@ -158,7 +158,7 @@ citybyloc PARM_3 (NTN_PTR, n1_ptr, int, x, int, y)
 
 /* UCLASSBYNAME -- Retrieve a unit class by the name string */
 int
-uclassbyname PARM_1(char *, match_str)
+uclassbyname(char *match_str)
 {
   int i;
 
@@ -173,7 +173,7 @@ uclassbyname PARM_1(char *, match_str)
 
 /* UNITBYNAME -- Retrieve a unit number by the name string */
 int
-unitbyname PARM_1(char *, match_str)
+unitbyname(char *match_str)
 {
   int i;
 
@@ -188,7 +188,7 @@ unitbyname PARM_1(char *, match_str)
 
 /* ITEMBYSCT -- Find the next item pointer to a sector */
 ITEM_PTR
-itembysct PARM_4(ITEM_PTR, i_list, int, x, int, y, int, type)
+itembysct(ITEM_PTR i_list, int x, int y, int type)
 {
   ITEM_PTR i1_ptr;
 
@@ -207,7 +207,7 @@ itembysct PARM_4(ITEM_PTR, i_list, int, x, int, y, int, type)
 
 /* ITEMBYARMY -- Search for the army number in the item list */
 ITEM_PTR
-itembyarmy PARM_1(int, idnum)
+itembyarmy(int idnum)
 {
   ITEM_PTR i1_ptr;
 
@@ -221,7 +221,7 @@ itembyarmy PARM_1(int, idnum)
 
 /* ITEMBYNAVY -- Search for the navy number in the item list */
 ITEM_PTR
-itembynavy PARM_1(int, idnum)
+itembynavy(int idnum)
 {
   ITEM_PTR i1_ptr;
 
@@ -235,7 +235,7 @@ itembynavy PARM_1(int, idnum)
 
 /* ITEMBYCVN -- Search for the caravan number in the item list */
 ITEM_PTR
-itembycvn PARM_1(int, idnum)
+itembycvn(int idnum)
 {
   ITEM_PTR i1_ptr;
 

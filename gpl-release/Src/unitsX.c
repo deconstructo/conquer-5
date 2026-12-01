@@ -44,7 +44,7 @@
 
 /* ARMY_SUPPORT -- Calculate the support costs for an army unit */
 void
-army_support PARM_3(ARMY_PTR, a1_ptr, itemtype *, out_costs, int, amount)
+army_support(ARMY_PTR a1_ptr, itemtype *out_costs, int amount)
 {
   int i, useval;
 
@@ -104,7 +104,7 @@ army_support PARM_3(ARMY_PTR, a1_ptr, itemtype *, out_costs, int, amount)
 
 /* A_ISSUPPLYABLE -- Determine if a unit is or is not supplyable from x, y */
 int
-a_issupplyable PARM_4(ARMY_PTR, a1_ptr, int, x, int, y, int, sayit)
+a_issupplyable(ARMY_PTR a1_ptr, int x, int y, int sayit)
 {
   /* check input */
   if ((a1_ptr == NULL) ||
@@ -132,7 +132,7 @@ a_issupplyable PARM_4(ARMY_PTR, a1_ptr, int, x, int, y, int, sayit)
 
 /* CVN_SUPPORT -- Calculate the supply levels for a caravan */
 void
-cvn_support PARM_3(CVN_PTR, v1_ptr, itemtype *, out_costs, int, amount)
+cvn_support(CVN_PTR v1_ptr, itemtype *out_costs, int amount)
 {
   int i;
 
@@ -154,7 +154,7 @@ cvn_support PARM_3(CVN_PTR, v1_ptr, itemtype *, out_costs, int, amount)
 
 /* CVN_REDOCOSTS -- Calculate the repair costs for the caravan */
 void
-cvn_redocosts PARM_2(CVN_PTR, v1_ptr, itemtype *, out_costs)
+cvn_redocosts(CVN_PTR v1_ptr, itemtype *out_costs)
 {
   int i;
 
@@ -177,7 +177,7 @@ cvn_redocosts PARM_2(CVN_PTR, v1_ptr, itemtype *, out_costs)
 
 /* V_ISSUPPLYABLE -- Determine if a unit is or is not supplyable from x, y */
 int
-v_issupplyable PARM_4(CVN_PTR, v1_ptr, int, x, int, y, int, sayit)
+v_issupplyable(CVN_PTR v1_ptr, int x, int y, int sayit)
 {
   /* check input */
   if ((v1_ptr == NULL) ||
@@ -205,7 +205,7 @@ v_issupplyable PARM_4(CVN_PTR, v1_ptr, int, x, int, y, int, sayit)
 
 /* NAVY_SUPPORT -- Calculate the supply levels for a naval unit */
 void
-navy_support PARM_3(NAVY_PTR, n1_ptr, itemtype *, out_costs, int, amount)
+navy_support(NAVY_PTR n1_ptr, itemtype *out_costs, int amount)
 {
   int i, val;
 
@@ -232,7 +232,7 @@ navy_support PARM_3(NAVY_PTR, n1_ptr, itemtype *, out_costs, int, amount)
 
 /* NAVY_REDOCOSTS -- Calculate the repair costs for the navy */
 void
-navy_redocosts PARM_2(NAVY_PTR, n1_ptr, itemtype *, out_costs)
+navy_redocosts(NAVY_PTR n1_ptr, itemtype *out_costs)
 {
   int i, val;
 
@@ -258,7 +258,7 @@ navy_redocosts PARM_2(NAVY_PTR, n1_ptr, itemtype *, out_costs)
 
 /* N_ISSUPPLYABLE -- Determine if a unit is or is not supplyable from x, y */
 int
-n_issupplyable PARM_4(NAVY_PTR, n1_ptr, int, x, int, y, int, sayit)
+n_issupplyable(NAVY_PTR n1_ptr, int x, int y, int sayit)
 {
   /* check input */
   if ((n1_ptr == NULL) ||
@@ -283,7 +283,7 @@ n_issupplyable PARM_4(NAVY_PTR, n1_ptr, int, x, int, y, int, sayit)
 /* NAVY_ADDSHIPS -- increase element by nships of given type
                     return resulting element or -1 for failure */
 int
-navy_addships PARM_3(uns_short, info, int, sh_size, int, nships)
+navy_addships(uns_short info, int sh_size, int nships)
 {
   int hold = nships;
 
@@ -314,7 +314,7 @@ navy_addships PARM_3(uns_short, info, int, sh_size, int, nships)
 /* NAVY_SUBSHIPS -- remove nships of given shipsize for a given fleet
                     return result or -1 if it is not possible */
 int
-navy_subships PARM_3(uns_short, info, int, sh_size, int, nships)
+navy_subships(uns_short info, int sh_size, int nships)
 {
   short hold;
 
@@ -344,7 +344,7 @@ navy_subships PARM_3(uns_short, info, int, sh_size, int, nships)
 
 /* NAVY_MVPTS --  Find speed of naval fleet */
 int
-navy_mvpts PARM_2(NTN_PTR, nat_ptr, NAVY_PTR, nvy_ptr)
+navy_mvpts(NTN_PTR nat_ptr, NAVY_PTR nvy_ptr)
 {
   int i, j, hold = 999;
 
@@ -400,7 +400,7 @@ navy_mvpts PARM_2(NTN_PTR, nat_ptr, NAVY_PTR, nvy_ptr)
 
 /* CVN_MVPTS --  Find speed of caravan */
 int
-cvn_mvpts PARM_2(NTN_PTR, nat_ptr, CVN_PTR, c_ptr)
+cvn_mvpts(NTN_PTR nat_ptr, CVN_PTR c_ptr)
 {
   int hold;
 
@@ -422,7 +422,7 @@ cvn_mvpts PARM_2(NTN_PTR, nat_ptr, CVN_PTR, c_ptr)
 
 /* MAIN_LEADER -- Get the setting of the guy at the front of a group */
 ARMY_PTR
-main_leader PARM_1( int, idnum )
+main_leader(int idnum)
 {
   ARMY_PTR a1_ptr, a2_ptr;
 
@@ -446,7 +446,7 @@ main_leader PARM_1( int, idnum )
 
 /* MEN_INGROUP -- Return the number of soldiers in a given group */
 int
-men_ingroup PARM_2( int, idnum, int, onlyaair )
+men_ingroup(int idnum, int onlyaair)
 {
   ARMY_PTR a1_ptr, a2_ptr;
   long count = 0L;
@@ -511,7 +511,7 @@ men_ingroup PARM_2( int, idnum, int, onlyaair )
 
 /* SHIPS_IN_SECTOR -- Retrun the number of ships in a given sector */
 int
-ships_in_sector PARM_2( int, x, int, y)
+ships_in_sector(int x, int y)
 {
   NAVY_PTR n1_ptr;
   int i, j, num = 0;
@@ -539,7 +539,7 @@ ships_in_sector PARM_2( int, x, int, y)
 
 /* WAGONS_IN_SECTOR -- Return the number of caravan wagons in a given sector */
 int
-wagons_in_sector PARM_2( int, x, int, y)
+wagons_in_sector(int x, int y)
 {
   CVN_PTR c1_ptr;
   int num = 0;
@@ -563,7 +563,7 @@ wagons_in_sector PARM_2( int, x, int, y)
 
 /* MEN_INGARRISON -- Return the number of men garrisoned in the sector */
 long
-men_ingarrison PARM_3( int, x, int, y, int, onlyaair )
+men_ingarrison(int x, int y, int onlyaair)
 {
   NTN_PTR n1_ptr;
   ARMY_PTR a1_ptr;
@@ -637,7 +637,7 @@ men_ingarrison PARM_3( int, x, int, y, int, onlyaair )
 
 /* SET_GRPMOVE -- Assign a given movement to an entire group */
 void
-set_grpmove PARM_3(int, idnum, int, speed, int, mval)
+set_grpmove(int idnum, int speed, int mval)
 {
   ARMY_PTR a1_ptr, a2_ptr;
   static int depth = 0;
@@ -709,7 +709,7 @@ set_grpmove PARM_3(int, idnum, int, speed, int, mval)
 
 /* SET_GRPLOC -- Assign a given location to an entire group */
 void
-set_grploc PARM_3(int, idnum, int, x, int, y)
+set_grploc(int idnum, int x, int y)
 {
   ARMY_PTR a1_ptr, a2_ptr;
   static int depth = 0;
@@ -788,7 +788,7 @@ set_grploc PARM_3(int, idnum, int, x, int, y)
 
 /* GROUP_STAT -- Return the status of the given group */
 int
-group_stat PARM_1(int, idnum)
+group_stat(int idnum)
 {
   ARMY_PTR a1_ptr, a2_ptr;
   int count, ival, statval = ST_DEFEND;
@@ -824,7 +824,7 @@ group_stat PARM_1(int, idnum)
 
 /* REAL_STAT -- Return the real status of the army unit */
 int
-real_stat PARM_1(ARMY_PTR, a1_ptr)
+real_stat(ARMY_PTR a1_ptr)
 {
   int hold;
 
@@ -837,7 +837,7 @@ real_stat PARM_1(ARMY_PTR, a1_ptr)
 
 /* DEFAULTUNIT -- Selection of the default unit for drafting */
 int
-defaultunit PARM_0(void)
+defaultunit(void)
 {
   int hold = -1;
 
@@ -885,7 +885,7 @@ defaultunit PARM_0(void)
 
 /* GETRULER -- Return the major leader for the national class */
 int
-getruler PARM_1(int, class)
+getruler(int class)
 {
   int lead_val;
 
@@ -907,7 +907,7 @@ getruler PARM_1(int, class)
 
 /* GETMINLEADER -- Return the minor leader for the national class */
 int
-getminleader PARM_1(int, class)
+getminleader(int class)
 {
   int lead_val;
 
@@ -929,7 +929,7 @@ getminleader PARM_1(int, class)
 
 /* CARGO_HOLDS -- The number of holds in the given ship information */
 int
-cargo_holds PARM_1(int, shipinfo)
+cargo_holds(int shipinfo)
 {
   register int i;
   int count = 0;
@@ -946,14 +946,14 @@ cargo_holds PARM_1(int, shipinfo)
 
 /* NAVY_HOLDS -- The number of holds among a class of ships in a given fleet */
 int
-navy_holds PARM_2(NAVY_PTR, n1_ptr, int, classnum)
+navy_holds(NAVY_PTR n1_ptr, int classnum)
 {
   return( cargo_holds(n1_ptr->ships[classnum]) );
 }
 
 /* CHECK_LEADER -- return TRUE or FALSE if a leader is really leading */
 int
-check_leader PARM_1(int, idnum)
+check_leader(int idnum)
 {
   ARMY_PTR a1_ptr, a2_ptr;
 
@@ -979,7 +979,7 @@ check_leader PARM_1(int, idnum)
 
 /* ARMY_MVPTS -- Return the starting movement for the specified unit */
 int
-army_mvpts PARM_2(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr)
+army_mvpts(NTN_PTR n1_ptr, ARMY_PTR a1_ptr)
 {
   ARMY_PTR a2_ptr;
   int hold, hld2, speed_val;
@@ -1031,7 +1031,7 @@ army_mvpts PARM_2(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr)
 
 /* TAKE_VALUE -- Status adjustment for land capture */
 static int
-take_value PARM_1(int, statval)
+take_value(int statval)
 {
   int hold = 1;
 
@@ -1051,7 +1051,7 @@ take_value PARM_1(int, statval)
 
 /* ARMY_CAPTSIZE -- Strength of the unit in relation to sector taking */
 long
-army_captsize PARM_2(ARMY_PTR, a1_ptr, int, takefigure)
+army_captsize(ARMY_PTR a1_ptr, int takefigure)
 {
   long lvalue;
   int multval, statval;
@@ -1094,7 +1094,7 @@ army_captsize PARM_2(ARMY_PTR, a1_ptr, int, takefigure)
 
 /* ARMY_WORKSIZE -- Strength of the unit in relation to building potential */
 long
-army_worksize PARM_1(ARMY_PTR, a1_ptr)
+army_worksize(ARMY_PTR a1_ptr)
 {
   long lvalue;
 
@@ -1117,7 +1117,7 @@ army_worksize PARM_1(ARMY_PTR, a1_ptr)
 
 /* RAND_MONSTUNIT -- Give random monster unit as limited by size */
 int
-rand_monstunit PARM_1(int, maxstrength)
+rand_monstunit(int maxstrength)
 {
   int count, number = 0;
 
@@ -1147,7 +1147,7 @@ rand_monstunit PARM_1(int, maxstrength)
 
 /* MTRLS_LOAD -- Return the value of the load of a set of raw materials */
 long
-mtrls_load PARM_1(itemtype *, m_ptr)
+mtrls_load(itemtype *m_ptr)
 {
   int i;
   long lng_sum = 0L;
@@ -1165,7 +1165,7 @@ mtrls_load PARM_1(itemtype *, m_ptr)
 
 /* ARMY_LOAD -- The amount of load within an army unit */
 long
-army_load PARM_1(ARMY_PTR, a_ptr)
+army_load(ARMY_PTR a_ptr)
 {
   long lng_sum = 0L;
   int utype;
@@ -1197,7 +1197,7 @@ army_load PARM_1(ARMY_PTR, a_ptr)
 /* CVN_LOAD -- The amount of load within a caravan unit;
                This will need to later have mtrls weight added */
 long
-cvn_load PARM_1(CVN_PTR, v_ptr)
+cvn_load(CVN_PTR v_ptr)
 {
   long lng_sum = 0L;
 
@@ -1215,7 +1215,7 @@ cvn_load PARM_1(CVN_PTR, v_ptr)
 
 /* ARMY_SHIPLEADER -- Return leader if onboard otherwise EMPTY_HOLD */
 int
-army_shipleader PARM_1(ARMY_PTR, a1_ptr)
+army_shipleader(ARMY_PTR a1_ptr)
 {
   int hold = EMPTY_HOLD;
 
@@ -1246,7 +1246,7 @@ army_shipleader PARM_1(ARMY_PTR, a1_ptr)
 
 /* WALLPAT_CHECK -- check for neighboring walls to patrol */
 static void
-wallpat_check PARM_2(int, x, int, y)
+wallpat_check(int x, int y)
 {
   /* must have an owned wall nearby */
   if ((sct[x][y].owner == global_int) &&
@@ -1257,7 +1257,7 @@ wallpat_check PARM_2(int, x, int, y)
 
 /* WALL_PATROL -- Is an army unit acting as a wall patrol? */
 int
-wall_patrol PARM_2(int, cntry, ARMY_PTR, a1_ptr)
+wall_patrol(int cntry, ARMY_PTR a1_ptr)
 {
   SCT_PTR s1_ptr;
 
@@ -1298,8 +1298,7 @@ wall_patrol PARM_2(int, cntry, ARMY_PTR, a1_ptr)
 
 /* SET_ARMYCOSTS -- Set the costs of the given unit of given size */
 void
-set_armycosts PARM_4(NTN_PTR, n1_ptr, itemtype *, cost_ptr,
-		     int, type, int, size)
+set_armycosts(NTN_PTR n1_ptr, itemtype *cost_ptr, int type, int size)
 {
   int cnt;
 
@@ -1345,8 +1344,7 @@ set_armycosts PARM_4(NTN_PTR, n1_ptr, itemtype *, cost_ptr,
 
 /* SET_UPGCOSTS -- Set the to upgrade to the given unit of given size */
 void
-set_upgcosts PARM_4(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr,
-		    itemtype *, cost_ptr, int, newtype)
+set_upgcosts(NTN_PTR n1_ptr, ARMY_PTR a1_ptr, itemtype *cost_ptr, int newtype)
 {
   itemtype old_cost[MTRLS_NUMBER], new_cost[MTRLS_NUMBER];
   itemtype diff;
@@ -1431,7 +1429,7 @@ set_upgcosts PARM_4(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr,
 
 /* MAX_NUMUNIT -- Return the value of the number of men possible */
 long
-max_numunit PARM_4(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype, int, spts)
+max_numunit(NTN_PTR n1_ptr, CITY_PTR c1_ptr, int utype, int spts)
 {
   itemtype cost_mtrls[MTRLS_NUMBER];
   ITEM_PTR i_ptr;
@@ -1439,7 +1437,7 @@ max_numunit PARM_4(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype, int, spts)
   int cnt;
 
   /* check the input */
-  if ((n1_ptr == NULL)) return(hold);
+  if (n1_ptr == NULL) return(hold);
   if ((utype < 0) ||
       (utype >= num_armytypes)) return(hold);
 
@@ -1525,7 +1523,7 @@ max_numunit PARM_4(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype, int, spts)
 
 /* UTYPE_MAYUSE -- Check if the given unit type may be used by the nation */
 int
-utype_mayuse PARM_2(NTN_PTR, n1_ptr, int, utype)
+utype_mayuse(NTN_PTR n1_ptr, int utype)
 {
   int count;
 
@@ -1581,8 +1579,7 @@ utype_mayuse PARM_2(NTN_PTR, n1_ptr, int, utype)
 
 /* UTYPE_OK -- Check if the given unit type is okay for the current city */
 int
-utype_ok PARM_5(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype,
-		int, upg_men, int, eout)
+utype_ok(NTN_PTR n1_ptr, CITY_PTR c1_ptr, int utype, int upg_men, int eout)
 {
   int maxmen;
 
@@ -1675,7 +1672,7 @@ utype_ok PARM_5(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype,
 
 /* NAVY_CARRYING -- Return TRUE if the given unit has something onboard */
 int
-navy_carrying PARM_1(NAVY_PTR, n1_ptr)
+navy_carrying(NAVY_PTR n1_ptr)
 {
   int i;
 
@@ -1696,7 +1693,7 @@ navy_carrying PARM_1(NAVY_PTR, n1_ptr)
 
 /* CVN_CARRYING -- Return TRUE if the given unit has something onboard */
 int
-cvn_carrying PARM_1(CVN_PTR, c1_ptr)
+cvn_carrying(CVN_PTR c1_ptr)
 {
   int i;
 
@@ -1716,7 +1713,7 @@ cvn_carrying PARM_1(CVN_PTR, c1_ptr)
 
 /* UPG_CLASS -- Return TRUE or FALSE if the class is upgradable */
 static int
-upg_class PARM_1(int, class)
+upg_class(int class)
 {
   switch (class) {
   case AC_LEADER:
@@ -1736,7 +1733,7 @@ upg_class PARM_1(int, class)
 
 /* MAY_UPGRADE -- Is the army unit able to be upgraded? */
 int
-may_upgrade PARM_4(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype, int, men)
+may_upgrade(NTN_PTR n1_ptr, CITY_PTR c1_ptr, int utype, int men)
 {
   int i, cls;
 
@@ -1761,7 +1758,7 @@ may_upgrade PARM_4(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype, int, men)
   for (i = utype + 1; i < num_armytypes; i++) {
 
     /* it is a better unit of the same class? */
-    if (ainfo_list[i].class == cls) {
+    if ((int) ainfo_list[i].class == cls) {
 
       /* is it ok? */
       if (utype_ok(n1_ptr, c1_ptr, i, men, FALSE)) {
@@ -1778,7 +1775,7 @@ may_upgrade PARM_4(NTN_PTR, n1_ptr, CITY_PTR, c1_ptr, int, utype, int, men)
 
 /* HEAL_RATE -- The percentage of health healed for an army unit */
 int
-heal_rate PARM_2(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr)
+heal_rate(NTN_PTR n1_ptr, ARMY_PTR a1_ptr)
 {
   /* base heal rate times two of a unit */
   int hold = 10, rstat;
@@ -1883,7 +1880,7 @@ heal_rate PARM_2(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr)
 
 /* ARMIES_IN_SECTOR -- Report the number of army units in a sector */
 int
-armies_in_sector PARM_3 (int, natn, int, xloc, int, yloc)
+armies_in_sector(int natn, int xloc, int yloc)
 {
   ARMY_PTR a1_ptr;
   NTN_PTR nt_ptr;
@@ -1921,7 +1918,7 @@ armies_in_sector PARM_3 (int, natn, int, xloc, int, yloc)
 
 /* NAVIES_IN_SECTOR -- Report the number of naval units in a sector */
 int
-navies_in_sector PARM_3 (int, natn, int, xloc, int, yloc)
+navies_in_sector(int natn, int xloc, int yloc)
 {
   NAVY_PTR n1_ptr;
   NTN_PTR nt_ptr;
@@ -1956,7 +1953,7 @@ navies_in_sector PARM_3 (int, natn, int, xloc, int, yloc)
 
 /* CVNS_IN_SECTOR -- Report the number of caravans in a sector */
 int
-cvns_in_sector PARM_3 (int, natn, int, xloc, int, yloc)
+cvns_in_sector(int natn, int xloc, int yloc)
 {
   CVN_PTR c1_ptr;
   NTN_PTR nt_ptr;
@@ -1992,7 +1989,7 @@ cvns_in_sector PARM_3 (int, natn, int, xloc, int, yloc)
 /* UNITS_IN_SECTOR -- return the number of armies, caravans, and
                       navies in a sector for a nation.           */
 int
-units_in_sector PARM_3 (int, natn, int, x, int, y)
+units_in_sector(int natn, int x, int y)
 {
   int hold = 0;
 
@@ -2005,7 +2002,7 @@ units_in_sector PARM_3 (int, natn, int, x, int, y)
 
 /* MAKE_MADUNIT -- Create an army of given type size and location */
 int
-make_madunit PARM_5(int, own, int, atype, int, asize, int, axloc, int, ayloc)
+make_madunit(int own, int atype, int asize, int axloc, int ayloc)
 {
   NTN_PTR tmp_nptr = ntn_ptr;
   ARMY_PTR tmp_aptr = army_ptr;
@@ -2055,7 +2052,7 @@ make_madunit PARM_5(int, own, int, atype, int, asize, int, axloc, int, ayloc)
 
 /* RESETNUMBERS -- Clear out the default numbering scheme */
 void
-resetnumbers PARM_0(void)
+resetnumbers(void)
 {
   UNUM_PTR holdlist_ptr, holdunum_ptr;
 
@@ -2077,7 +2074,7 @@ resetnumbers PARM_0(void)
 
 /* STARTNUMBER -- Assign a starting number using the given string */
 int
-startnumber PARM_2(char *, str, char *, estr)
+startnumber(char *str, char *estr)
 {
   int slot, which, type;
   char s1[LINELTH], strtype[LINELTH];
@@ -2124,7 +2121,7 @@ startnumber PARM_2(char *, str, char *, estr)
 
 /* UNUM_COPYDEFAULT -- Copy the default numbering scheme */
 void
-unum_copydefault PARM_0(void)
+unum_copydefault(void)
 {
   UNUM_PTR trace_ptr;
 
@@ -2140,7 +2137,7 @@ unum_copydefault PARM_0(void)
 
 /* NEWSLOTNUMBER -- set the default number to the given value */
 void
-newslotnumber PARM_3(int, base, int, idnum, int, numtype)
+newslotnumber(int base, int idnum, int numtype)
 {
   UNUM_PTR temp_ptr, trace_ptr;
 
@@ -2192,7 +2189,7 @@ newslotnumber PARM_3(int, base, int, idnum, int, numtype)
 
 /* UNIT_BASENUM -- Determine the base unit number of a unit */
 int
-unit_basenum PARM_1(int, utype)
+unit_basenum(int utype)
 {
   int hold = 1, curlevel = -1;
   UNUM_PTR unum_ptr;
@@ -2215,7 +2212,7 @@ unit_basenum PARM_1(int, utype)
 	break;
       case 1:
 	/* matches proper unit class */
-	if (ainfo_list[utype].class == unum_ptr->ident) {
+	if ((int) ainfo_list[utype].class == unum_ptr->ident) {
 	  curlevel = unum_ptr->type;
 	  hold = unum_ptr->number;
 	}
@@ -2236,7 +2233,7 @@ unit_basenum PARM_1(int, utype)
 
 /* ARMY_RENUM -- Renumber the current army unit in the current nation */
 void
-army_renum PARM_1(int, newnum)
+army_renum(int newnum)
 {
   /* check data */
   if ((ntn_ptr == NULL) || (army_ptr == NULL)) return;
@@ -2273,7 +2270,7 @@ army_renum PARM_1(int, newnum)
 
 /* NAVY_RENUM -- Renumber the current navy unit in the current nation */
 void
-navy_renum PARM_1(int, newnum)
+navy_renum(int newnum)
 {
   /* check data */
   if ((ntn_ptr == NULL) || (navy_ptr == NULL)) return;
@@ -2291,7 +2288,7 @@ navy_renum PARM_1(int, newnum)
 
 /* CVN_RENUM -- Renumber the current caravan unit in the current nation */
 void
-cvn_renum PARM_1(int, newnum)
+cvn_renum(int newnum)
 {
   /* check data */
   if ((ntn_ptr == NULL) || (cvn_ptr == NULL)) return;
@@ -2319,7 +2316,7 @@ cvn_renum PARM_1(int, newnum)
 
 /* ARMY_SPELLPTS -- How many spell points maximum should a unit get? */
 int
-army_spellpts PARM_2(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr)
+army_spellpts(NTN_PTR n1_ptr, ARMY_PTR a1_ptr)
 {
   int hold = 0;
 
@@ -2358,7 +2355,7 @@ army_spellpts PARM_2(NTN_PTR, n1_ptr, ARMY_PTR, a1_ptr)
 
 /* START_UNITSPLY -- Return the standard starting supply value for new units */
 int
-start_unitsply PARM_0(void)
+start_unitsply(void)
 {
   if (MAXSUPPLIES < 2) {
     return(MAXSUPPLIES);

@@ -97,14 +97,10 @@
 #define SEASON_NUMBER	4	/* how many seasons are there, anyway? */
 
 /* integer function pointer */
-typedef int (*FNCI)();
+typedef int (*FNCI)(void);
 
 /* void function pointer */
-#ifdef __STDC__
 typedef void (*FNCV2)(int x, int y);
-#else /* FNCV */
-typedef void (*FNCV2)();
-#endif /* FNCV */
 
 /* Spread Sheet Data Structure */
 typedef struct s_sheet {

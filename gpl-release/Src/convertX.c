@@ -29,7 +29,7 @@
 
 /* FORM_STR -- Create a string of characters for later use */
 void
-form_str PARM_3(char *, out_str, char *, in_str, int, full)
+form_str(char *out_str, char *in_str, int full)
 {
   int o_cnt = 1, i_cnt, ch;
 
@@ -73,7 +73,7 @@ form_str PARM_3(char *, out_str, char *, in_str, int, full)
 
 /* LIST_MAGICS -- List any magic powers encountered into a string */
 int
-list_magics PARM_3(char *, out_str, int, mcls, long, powlist)
+list_magics(char *out_str, int mcls, long powlist)
 {
   int i, num = 0;
 
@@ -107,7 +107,7 @@ list_magics PARM_3(char *, out_str, int, mcls, long, powlist)
 
 /* ROMAN_VALUE -- Integer value of the given base */
 static long
-roman_value PARM_1 (int, value)
+roman_value(int value)
 {
   long hold;
   int count;
@@ -129,7 +129,7 @@ roman_value PARM_1 (int, value)
 /* ROMAN_BASE -- Return the nearest base value I,V,X,... etc.
                  note that 4 => 5, 9 => 10, 40 => 50, etc.    */
 int
-roman_base PARM_1 (int, value)
+roman_base(int value)
 {
   long hold = 4L, base = 5L;
   int count = 0;
@@ -155,7 +155,7 @@ roman_base PARM_1 (int, value)
 /* ROMAN_NUMBER -- This routine places a string containing the roman
                    numeral representation of a number.               */
 void
-roman_number PARM_2 ( char *, str, int, value )
+roman_number(char *str, int value)
 {
   int neg = FALSE, count = 0, base;
   long bval;
@@ -198,7 +198,7 @@ roman_number PARM_2 ( char *, str, int, value )
 
 /* CHAR_IN_STR -- function to check if a character is in a character array */
 int
-char_in_str PARM_2( char, ch, char *, str)
+char_in_str(char ch, char *str)
 {
   int i, l = strlen(str);
   
@@ -209,7 +209,7 @@ char_in_str PARM_2( char, ch, char *, str)
 
 /* NON_CNTRL -- return the non-control value of a control character */
 int
-non_cntrl PARM_1(int, ch)
+non_cntrl(int ch)
 {
   int hold;
 
@@ -227,7 +227,7 @@ non_cntrl PARM_1(int, ch)
 
 /* TO_CNTRL -- return the control value of a non-control character */
 int
-to_cntrl PARM_1(int, ch)
+to_cntrl(int ch)
 {
   int hold;
 
@@ -241,7 +241,7 @@ to_cntrl PARM_1(int, ch)
 
 /* CONVERT_KBIND -- Convert the textual keybinding to an actual keybinding */
 void
-convert_kbind PARM_1(char *, str)
+convert_kbind(char *str)
 {
   int ch, out_cnt = 0, in_cnt = 0, num;
 
@@ -313,7 +313,7 @@ convert_kbind PARM_1(char *, str)
 /* COMPLETION -- Returns TRUE if second string is a possible
                  completion of the first.  Aka stncmp(a,b,strlen(a)) */
 int
-completion PARM_2 (char *, s1, char *, s2)
+completion(char *s1, char *s2)
 {
   int ch1, ch2, hold = TRUE;
 
@@ -332,7 +332,7 @@ completion PARM_2 (char *, s1, char *, s2)
 
 /* NTN_REALNAME -- Find the proper name for a nation */
 int
-ntn_realname PARM_2(char *, outstr, int, who)
+ntn_realname(char *outstr, int who)
 {
   switch (who) {
   case NEWSPAPER:
@@ -362,7 +362,7 @@ ntn_realname PARM_2(char *, outstr, int, who)
 
 /* TRIM_STR -- remove blank space, and comments if so desired */
 int
-trim_str PARM_2(char *, str, int, killpound)
+trim_str(char *str, int killpound)
 {
   register int i = 0, j = 0;
   int last_space = -1;
@@ -396,7 +396,7 @@ trim_str PARM_2(char *, str, int, killpound)
 
 /* XLOC_RELATIVE -- return X value relative to centralize location */
 int
-xloc_relative PARM_1(int, given_xloc)
+xloc_relative(int given_xloc)
 {
   int hold;
 
@@ -418,7 +418,7 @@ xloc_relative PARM_1(int, given_xloc)
 
 /* YLOC_RELATIVE -- return Y value relative to centralize location */
 int
-yloc_relative PARM_1(int, given_yloc)
+yloc_relative(int given_yloc)
 {
   int hold;
 
@@ -434,7 +434,7 @@ yloc_relative PARM_1(int, given_yloc)
 
 /* POPTOWORKERS -- Determine the number of workers based on population */
 long
-poptoworkers PARM_1(long, population)
+poptoworkers(long population)
 {
   long workpop = 0L;
   int div_val = 1;

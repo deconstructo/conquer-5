@@ -28,7 +28,7 @@
 
 /* PARSE -- interpret pending or upcoming keyboard input */
 void
-parse PARM_0(void)
+parse(void)
 {
   FNCI fnc_ptr;
 
@@ -308,7 +308,7 @@ KLIST_PTR cq_bindings = NULL;
 
 /* NUM_BINDINGS -- Report the the number of keys bound to a function */
 int
-num_bindings PARM_2(KLIST_PTR, klist_ptr, FNCI, f_ptr)
+num_bindings(KLIST_PTR klist_ptr, FNCI f_ptr)
 {
   int count = 0;
 
@@ -324,7 +324,7 @@ num_bindings PARM_2(KLIST_PTR, klist_ptr, FNCI, f_ptr)
 
 /* SORT_KEYS -- Re-sort the entire key binding list */
 void
-sort_keys PARM_1(KLIST_PTR *, klist_ptr)
+sort_keys(KLIST_PTR *klist_ptr)
 {
   KLIST_PTR k1_ptr, k2_ptr;
   int done = FALSE;
@@ -367,7 +367,7 @@ sort_keys PARM_1(KLIST_PTR *, klist_ptr)
 
 /* KEYS_CLASH -- Does a key binding clash? */
 static int
-keys_clash PARM_2(char *, s1, char *, s2)
+keys_clash(char *s1, char *s2)
 {
   int count = 0;
 
@@ -399,7 +399,7 @@ keys_clash PARM_2(char *, s1, char *, s2)
 
 /* CHECK_KEYS -- Verify that the key bindings are set properly */
 int
-check_keys PARM_2(KLIST_PTR *, l_of_keys, KEYSYS_STRUCT, key_info)
+check_keys(KLIST_PTR *l_of_keys, KEYSYS_STRUCT key_info)
 {
   KLIST_PTR kl_tmp, kl_last = NULL;
   register int i;
@@ -480,7 +480,7 @@ check_keys PARM_2(KLIST_PTR *, l_of_keys, KEYSYS_STRUCT, key_info)
 
 /* FIND_FUNC -- Return the pointer to the function information */
 PARSE_PTR
-find_func PARM_3(FNCI, f_ptr, PARSE_PTR, p_list, int, maxnum)
+find_func(FNCI f_ptr, PARSE_PTR p_list, int maxnum)
 {
   int i;
 
@@ -495,7 +495,7 @@ find_func PARM_3(FNCI, f_ptr, PARSE_PTR, p_list, int, maxnum)
 
 /* FIND_KEYS -- Locate a key binding from within the list */
 KLIST_PTR
-find_keys PARM_2(KLIST_PTR, klist_ptr, char *, kstr)
+find_keys(KLIST_PTR klist_ptr, char *kstr)
 {
   KLIST_PTR tmp_ptr;
 
@@ -510,7 +510,7 @@ find_keys PARM_2(KLIST_PTR, klist_ptr, char *, kstr)
 
 /* BIND_KEYS -- Attach a key binding to the list */
 void
-bind_keys PARM_3(KLIST_PTR *, klist_ptr, char *, kstr, FNCI, f_ptr)
+bind_keys(KLIST_PTR *klist_ptr, char *kstr, FNCI f_ptr)
 {
   KLIST_PTR tmp_kptr;
 
@@ -531,7 +531,7 @@ bind_keys PARM_3(KLIST_PTR *, klist_ptr, char *, kstr, FNCI, f_ptr)
 
 /* GET_KEYS -- Read in a list of keys to be bound */
 int
-get_keys PARM_2(char *, pr_str, char *, out_str)
+get_keys(char *pr_str, char *out_str)
 {
   int ch, done = FALSE, count = 0, xloc, yloc;
 
@@ -574,7 +574,7 @@ get_keys PARM_2(char *, pr_str, char *, out_str)
       move(yloc, --xloc);
       addch(' ');
       move(yloc, xloc);
-      /* falls through */
+      FALLTHROUGH;
     default:
       /* add it in */
       if (count < MAXKEYS) {
@@ -592,7 +592,7 @@ get_keys PARM_2(char *, pr_str, char *, out_str)
 
 /* RM_KEYS -- Remove a key from the list */
 int
-rm_keys PARM_2(KLIST_PTR *, klist_ptr, char *, kstr)
+rm_keys(KLIST_PTR *klist_ptr, char *kstr)
 {
   KLIST_PTR n_ptr = NULL, tmp_ptr;
 
@@ -620,7 +620,7 @@ rm_keys PARM_2(KLIST_PTR *, klist_ptr, char *, kstr)
 
 /* INIT_KEYS -- Initialize all of the key bindings */
 void
-init_keys PARM_3(KLIST_PTR *, klist_ptr, KBIND_PTR, kbind_list, int, numbind)
+init_keys(KLIST_PTR *klist_ptr, KBIND_PTR kbind_list, int numbind)
 {
   int i;
 
@@ -643,7 +643,7 @@ init_keys PARM_3(KLIST_PTR *, klist_ptr, KBIND_PTR, kbind_list, int, numbind)
 
 /* FREE_KEYS -- Free up the memory of the key bindings */
 void
-free_keys PARM_1(KLIST_PTR *, klist_ptr)
+free_keys(KLIST_PTR *klist_ptr)
 {
   KLIST_PTR tmp_ptr;
 
@@ -660,7 +660,7 @@ free_keys PARM_1(KLIST_PTR *, klist_ptr)
 
 /* PARSE_KEYS -- Find a function from the given key list */
 FNCI
-parse_keys PARM_2(KLIST_PTR, klist_ptr, int, echo_key)
+parse_keys(KLIST_PTR klist_ptr, int echo_key)
 {
   char inp_str[MAXKEYS + 1];
   KLIST_PTR kl_ptr;
@@ -721,7 +721,7 @@ parse_keys PARM_2(KLIST_PTR, klist_ptr, int, echo_key)
 
 /* FUNC_MATCH -- Return the matching function given the string name */
 FNCI
-func_match PARM_3(char *, namestr, PARSE_PTR, p_list, int, maxnum)
+func_match(char *namestr, PARSE_PTR p_list, int maxnum)
 {
   int i;
 
@@ -736,7 +736,7 @@ func_match PARM_3(char *, namestr, PARSE_PTR, p_list, int, maxnum)
 
 /* ALIGN_GLOBAL_KEYS -- Align all of the global keys */
 void
-align_global_keys PARM_0(void)
+align_global_keys(void)
 {
   /* initialize the system */
   if (cq_bindings == NULL) {

@@ -35,7 +35,7 @@
 
 /* SORT_NEWS -- Resort the newspaper file */
 void
-sort_news PARM_1(int, newsturn)
+sort_news(int newsturn)
 {
   char fname[FILELTH];
 
@@ -56,11 +56,12 @@ sort_news PARM_1(int, newsturn)
 
 /* RANDOM_NAME -- Generate a random name given the type */
 void
-random_name PARM_2( char *, str, int, race )
+random_name(char *str, int race)
 {
-  /*ARGSUSED*/
   register int i;
   int length = rand_val(NAMELTH - 5) + 3;
+
+  UNUSED(race);
 
   /* give it a capital letter to begin */
   str[0] = rand_val(26) + 'A';
@@ -74,7 +75,7 @@ random_name PARM_2( char *, str, int, race )
 
 /* NTN_STATS -- Provide information summary for each nation */
 void
-ntn_stats PARM_1(NTN_PTR, n1_ptr)
+ntn_stats(NTN_PTR n1_ptr)
 {
   int count, count2, sumint1 = 0, sumint2 = 0, sumint3 = 0;
   long sumlong = 0, numcivs = 0L;
@@ -184,7 +185,7 @@ ntn_stats PARM_1(NTN_PTR, n1_ptr)
 
 /* WORLD_STATS -- Display statistics on the world data */
 void
-world_stats PARM_0(void)
+world_stats(void)
 {
   /* show some world statistics */
   fprintf(fupdate, " World Size: %d x %d\n", MAPX, MAPY);
@@ -213,14 +214,14 @@ world_stats PARM_0(void)
 
 /* MK_SECT -- Set the influence within the sector */
 static void
-mk_sect PARM_2(int, x, int, y)
+mk_sect(int x, int y)
 {
   VIS_STORE(x, y, TRUE);
 }
 
 /* MARK_LEADERS -- Set has_seen list to indicate leader influence */
 void
-mark_leaders PARM_0(void)
+mark_leaders(void)
 {
   /* initialize storage */
   visibility_data = new_maplong(visibility_data);
@@ -251,7 +252,7 @@ mark_leaders PARM_0(void)
 
 /* DICE_TESTER -- Simply provide a nice test routine for the dice */
 void
-dice_tester PARM_0(void)
+dice_tester(void)
 {
   short data_out[101];
   int how_many, outside, highest, lowest;

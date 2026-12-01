@@ -24,12 +24,16 @@
  * For relicensing documentation, see RELICENSING-PERMISSIONS.md
  */
 #include <stdio.h>
+#include <stdlib.h>
 
-/* At the top of ezconv.c */
-#if defined(__STDC__) || defined(__STDC_VERSION__)
-    #include <stdlib.h>
-#else
-    extern void exit();
+/* mark intentional switch fall through for both gcc and clang */
+#if defined(__has_attribute)
+#if __has_attribute(fallthrough)
+#define FALLTHROUGH __attribute__((fallthrough))
+#endif
+#endif
+#ifndef FALLTHROUGH
+#define FALLTHROUGH do {} while (0)
 #endif
 
 #ifndef TRUE
@@ -38,11 +42,9 @@
 #endif /* TRUE */
 
 /* syntax */
-char *usage = "Usage: %s [infile [outfile]]\n";
+static const char usage[] = "Usage: %s [infile [outfile]]\n";
 
-int main(argc,argv)
-  int argc;
-  char *argv[];
+int main(int argc, char *argv[])
 {
   FILE *fpi = stdin, *fpo = stdout;
   int ch, count = 1, posit;
@@ -95,8 +97,8 @@ int main(argc,argv)
 	}
       }
       /* just let it go by */
+      FALLTHROUGH;
     default:
-    Finish_Off:
       /* check for finish */
       if (ch == EOF) break;
 
@@ -106,7 +108,7 @@ int main(argc,argv)
 	count--;
 	posit = 0;
       }
-      putc((char)ch,fpo);
+      putc(ch,fpo);
       count = 0;
       posit++;
       break;
@@ -117,5 +119,5 @@ int main(argc,argv)
   /* close up shop */
   if (fpi != stdin) fclose(fpi);
   if (fpo != stdout) fclose(fpo);
-  exit(0);
+  return(0);
 }

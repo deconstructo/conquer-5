@@ -49,7 +49,7 @@ extern int cntryI, cntryP;
 
 /* GOD_CVNEDIT -- Adjust a caravan in god mode */
 void
-god_cvnedit PARM_2(int, line, int, cvnnum)
+god_cvnedit(int line, int cvnnum)
 {
   long lval;
   int value, holdnum, xloc, yloc;
@@ -335,7 +335,7 @@ god_cvnedit PARM_2(int, line, int, cvnnum)
 
 /* GOD_NAVYEDIT -- Adjust a navy in god mode */
 void
-god_navyedit PARM_2(int, line, int, navynum)
+god_navyedit(int line, int navynum)
 {
   long lval;
   int i, value, holdnum = 0, xloc, yloc;
@@ -635,7 +635,7 @@ god_navyedit PARM_2(int, line, int, navynum)
 
 /* GOD_ARMYEDIT -- Adjust an army in god mode */
 void
-god_armyedit PARM_3 (int, line, int, choice, int, armynum)
+god_armyedit(int line, int choice, int armynum)
 {
   long value;
   int xloc, yloc;
@@ -990,7 +990,7 @@ god_armyedit PARM_3 (int, line, int, choice, int, armynum)
 
 /* EDIT_INFO -- Allow the user to alter some of the information */
 void
-edit_info PARM_2 (int, line, int, choice)
+edit_info(int line, int choice)
 {
   long value;
   int i, number, holdnum, ship_info;
@@ -1174,6 +1174,7 @@ edit_info PARM_2 (int, line, int, choice)
 	}
 	break;
       }
+      FALLTHROUGH;
     default:
       /* invalid command */
       errormsg("That is not one of the available options!");
@@ -1297,6 +1298,7 @@ edit_info PARM_2 (int, line, int, choice)
 	}
 	break;
       }
+      FALLTHROUGH;
     default:
       /* I don't know nothing! */
       errormsg("That isn't any of the options I told you about!");
@@ -1420,6 +1422,7 @@ edit_info PARM_2 (int, line, int, choice)
 	}
 	break;
       }
+      FALLTHROUGH;
     default:
       /* unknown command */
       errormsg("That is not among the options I gave you!");
@@ -1539,7 +1542,7 @@ edit_info PARM_2 (int, line, int, choice)
 	  errormsg("You may not break an alliance");
 	  break;
 	}
-	if ((i == DIP_JIHAD)) {
+	if (i == DIP_JIHAD) {
 	  errormsg("You may not end a Jihad until all the infidels are dead");
 	  break;
 	}

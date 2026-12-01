@@ -48,7 +48,7 @@ itemtype j_produced, m_produced;
 
 /* UPD_INIT -- Initialize update data storages */
 static void
-upd_init PARM_0(void)
+upd_init(void)
 {
   /* obtain the memory */
   sct_status = new_mapchar(sct_status);
@@ -63,7 +63,7 @@ upd_init PARM_0(void)
 
 /* UPD_FINISH -- Release memory and close up shop */
 static void
-upd_finish PARM_0(void)
+upd_finish(void)
 {
   /* finish up on the news */
   roman_number(string, YEAR(TURN));
@@ -89,7 +89,7 @@ upd_finish PARM_0(void)
 
 /* UPD_ROVERS -- Relocate all roving units */
 static void
-upd_rovers PARM_0(void)
+upd_rovers(void)
 {
   /* go through all of the nations */
   fprintf(fupdate, "=== Relocating Roving Units\n");
@@ -117,7 +117,7 @@ upd_rovers PARM_0(void)
 
 /* UPD_ARMY -- Adjust all of the army statuses and movements */
 static void
-upd_army PARM_0(void)
+upd_army(void)
 {
   ARMY_PTR a2_ptr = NULL;
   int pt_limit, chance, ival;
@@ -521,7 +521,7 @@ upd_army PARM_0(void)
 
 /* UPD_NAVY -- Adjust all of the navy statuses and movements */
 static void
-upd_navy PARM_0(void)
+upd_navy(void)
 {
   int nstat;
 
@@ -556,7 +556,7 @@ upd_navy PARM_0(void)
 
 /* UPD_CVN -- Adjust all of the caravan statuses and movements */
 static void
-upd_cvn PARM_0(void)
+upd_cvn(void)
 {
   int vstat;
 
@@ -603,7 +603,7 @@ upd_cvn PARM_0(void)
 
 /* UPD_MILITARY -- Call all of the appropriate army, navy, caravan routines */
 void
-upd_military PARM_1(int, cntry)
+upd_military(int cntry)
 {
   int start, end;
 
@@ -657,7 +657,7 @@ upd_military PARM_1(int, cntry)
 
 /* UPD_INPUT -- Read in the exec files and automate nation moves */
 static void
-upd_input PARM_0(void)
+upd_input(void)
 {
   char update_done[ABSMAXNTN];
   int i, number, hold, monst_done = FALSE;
@@ -731,7 +731,7 @@ upd_input PARM_0(void)
 
 /* UPD_SPELLS -- Perform the spells in various sectors */
 static void
-upd_spells PARM_0(void)
+upd_spells(void)
 {
   SPLINFO_PTR spell_ptr;
   char caster_name[NAMELTH + 1];
@@ -771,7 +771,7 @@ upd_spells PARM_0(void)
 
 /* SCORE_NTN -- Compute the score for a single nation */
 static void
-score_ntn PARM_1(NTN_PTR, n1_ptr)
+score_ntn(NTN_PTR n1_ptr)
 {
   int i, hold = n1_ptr->score;
   long lvalue = 0;
@@ -816,7 +816,7 @@ score_ntn PARM_1(NTN_PTR, n1_ptr)
 
 /* UPD_SEENEM -- Check if two nations have met yet */
 static void
-upd_seenem PARM_2(int, x, int, y)
+upd_seenem(int x, int y)
 {
   int cntry = sct[x][y].owner;
 
@@ -838,7 +838,7 @@ upd_seenem PARM_2(int, x, int, y)
 
 /* UPD_CNTREACH -- Count the relocation value of neighboring sectors */
 static void
-upd_cntreach PARM_2(int, x, int, y)
+upd_cntreach(int x, int y)
 {
   int d;
 
@@ -854,7 +854,7 @@ int x_focus, y_focus;
 
 /* UPD_MOVEPOP -- Relocate civilians based on sector values */
 static void
-upd_movepop PARM_2(int, x, int, y)
+upd_movepop(int x, int y)
 {
   long templng;
   int d;
@@ -871,7 +871,7 @@ upd_movepop PARM_2(int, x, int, y)
 
 /* WRLD_TOTALS -- Routine to compute all of the world totals */
 static void
-wrld_totals PARM_0(void)
+wrld_totals(void)
 {
   NTN_PTR n1_ptr;
   int i, cntry;
@@ -945,7 +945,7 @@ wrld_totals PARM_0(void)
 
 /* UCHECK_TGSETTING -- Is the designation right for the tradegood */
 static int
-ucheck_tgsetting PARM_2(int, value, int, setting)
+ucheck_tgsetting(int value, int setting)
 {
   /* check it out */
   switch (value) {
@@ -969,13 +969,13 @@ ucheck_tgsetting PARM_2(int, value, int, setting)
 
 /* UPD_NATIONS -- Now update population and nation statistics */
 void
-upd_nations PARM_1(int, which)
+upd_nations(int which)
 {
   NTN_PTR nhold_ptr = ntn_ptr;
   int hold_cntry = country, start, end, good, buteval, buteweight;
   register int x, y;
   long cityfolk, townfolk, blksmths, mercs;
-  itemtype foodval, mineval, jewelval, itemtemp;
+  itemtype mineval, jewelval, itemtemp;
   long temp1, temp2;
   int x_there, schools, roads, churchs;
   int ngrain, ntowns, ncities, d = 0;
@@ -1022,7 +1022,7 @@ upd_nations PARM_1(int, which)
 #endif /* DEBUG */
     old_pop = new_maplong(old_pop);
     cityfolk = townfolk = 0;
-    foodval = jewelval = mineval = 0;
+    jewelval = mineval = 0;
     roads = churchs = schools = ngrain = ntowns = ncities = blksmths = 0;
     ntn_ptr->tsctrs = 0;
 
@@ -1053,16 +1053,19 @@ upd_nations PARM_1(int, which)
 	  case MAJ_CAPITAL:
 	    /* count the capital as 3 cities */
 	    ncities += 2;
+	    FALLTHROUGH;
 	  case MAJ_CITY:
 	    /* add 'em up */
 	    cityfolk += sct_ptr->people;
 	    ncities++;
+	    FALLTHROUGH;
 	  case MAJ_TOWN:
 	    /* townies... */
 	    if (d == MAJ_TOWN) {
 	      townfolk += sct_ptr->people;
 	      ntowns++;
 	    }
+	    FALLTHROUGH;
 	  case MAJ_STOCKADE:
 	    /* adjust for certain minor designations */
 	    if (minor_desg(sct_ptr->designation, MIN_BLACKSMITH)) {
@@ -1088,7 +1091,6 @@ upd_nations PARM_1(int, which)
 	  case MAJ_FERTILE:
 	  case MAJ_FRUITFUL:
 	    /* food food food -- upgrade farms */
-	    foodval += d * sct_ptr->people * tofood (sct_ptr, country);
 	    if ((TURN % 3) == 0) {
 	      switch (SEASON(TURN)) {
 	      case SPRING_SEASON:
@@ -1426,7 +1428,7 @@ upd_nations PARM_1(int, which)
 
 /* UPDATE -- Go through the entire updating routine list */
 void
-update PARM_0(void)
+update(void)
 {
   /* initialize everything */
   upd_init();

@@ -35,7 +35,7 @@ RMAIL_PTR cur_message = NULL;
 
 /* MAIL_HEADER -- Send a mail header to the current target */
 void
-mail_header PARM_5(char *, nnstr, char *, nkstr, char *, subj, char *, dstr, int, statval)
+mail_header(char *nnstr, char *nkstr, char *subj, char *dstr, int statval)
 {
   char buf[LINELTH];
 
@@ -79,7 +79,7 @@ mail_header PARM_5(char *, nnstr, char *, nkstr, char *, subj, char *, dstr, int
 
 /* INIT_MAIL -- Initialize the storage structure for the current message */
 void
-init_mail PARM_0(void)
+init_mail(void)
 {
   int i;
 
@@ -106,7 +106,7 @@ init_mail PARM_0(void)
 
 /* FREE_MAIL -- Deallocate all of the current mail memory in use */
 void
-free_mail PARM_0(void)
+free_mail(void)
 {
   MAILD_PTR maild_ptr, mdnext_ptr;
 
@@ -141,7 +141,7 @@ free_mail PARM_0(void)
 
 /* KILL_MAIL -- Remove the currently pointed to mail message from the list */
 void
-kill_mail PARM_0(void)
+kill_mail(void)
 {
   /* ain't nothing to delete */
   if (cur_message == NULL) return;
@@ -162,7 +162,7 @@ kill_mail PARM_0(void)
 
 /* DELIVER_MAIL -- Send the current mail message to the indicated countries */
 void
-deliver_mail PARM_0(void)
+deliver_mail(void)
 {
   MAILD_PTR travel_ptr;
   int i, target = UNOWNED, nl_last;

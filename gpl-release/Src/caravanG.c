@@ -36,7 +36,7 @@
 
 /* DISB_CVN -- Destroy a caravan */
 void
-disb_cvn PARM_1 (CVN_PTR, v1_ptr)
+disb_cvn(CVN_PTR v1_ptr)
 {
   ITEM_STRUCT supply_items;
   CVN_PTR chold_ptr = cvn_ptr;
@@ -130,7 +130,7 @@ disb_cvn PARM_1 (CVN_PTR, v1_ptr)
 
 /* CHANGE_VSPEED -- Adjust the movement rate of a caravan unit */
 static void
-change_vspeed PARM_2(CVN_PTR, v1_ptr, int, new_speed)
+change_vspeed(CVN_PTR v1_ptr, int new_speed)
 {
   /* get the caravan */
   if (v1_ptr == NULL) {
@@ -156,7 +156,7 @@ change_vspeed PARM_2(CVN_PTR, v1_ptr, int, new_speed)
 
 /* COMB_CVNS -- Merge the second cvn into the first */
 static void
-comb_cvns PARM_2 (CVN_PTR, v1_ptr, CVN_PTR, v2_ptr)
+comb_cvns(CVN_PTR v1_ptr, CVN_PTR v2_ptr)
 {
   long lvalue;
   int stat1, stat2;
@@ -299,7 +299,7 @@ comb_cvns PARM_2 (CVN_PTR, v1_ptr, CVN_PTR, v2_ptr)
 
 /* CVN_TRANSPORT -- Load/Unload the given caravan unit */
 void
-cvn_transport PARM_1(CVN_PTR, v1_ptr)
+cvn_transport(CVN_PTR v1_ptr)
 {
   NAVY_PTR n2_ptr;
   CITY_PTR c2_ptr;
@@ -596,7 +596,7 @@ cvn_transport PARM_1(CVN_PTR, v1_ptr)
 
 /* CHANGE_VSTATUS -- Adjust the status of a cvn unit */
 static void
-change_vstatus PARM_2(CVN_PTR, v1_ptr, int, new_stat)
+change_vstatus(CVN_PTR v1_ptr, int new_stat)
 {
   /* get the cvn */
   if (v1_ptr == NULL) {
@@ -619,7 +619,7 @@ change_vstatus PARM_2(CVN_PTR, v1_ptr, int, new_stat)
 
 /* SPLIT_CVN -- Create a new caravan unit as specified */
 static void
-split_cvn PARM_2(CVN_PTR, v1_ptr, int, number)
+split_cvn(CVN_PTR v1_ptr, int number)
 {
   itemtype tempival;
   int maxval;
@@ -709,7 +709,7 @@ split_cvn PARM_2(CVN_PTR, v1_ptr, int, number)
 
 /* SUPPLY_CVN -- Attempt to dole out supplies to the caravan unit */
 int
-supply_cvn PARM_3(CVN_PTR, v1_ptr, int, level, int, doquery)
+supply_cvn(CVN_PTR v1_ptr, int level, int doquery)
 {
   CVN_PTR vhold_ptr = cvn_ptr;
   ITEM_PTR itest_ptr;
@@ -870,7 +870,7 @@ supply_cvn PARM_3(CVN_PTR, v1_ptr, int, level, int, doquery)
 
 /* CVN_REPAIR -- Attempt to repair a caravan */
 void
-cvn_repair PARM_1(CVN_PTR, v1_ptr)
+cvn_repair(CVN_PTR v1_ptr)
 {
   itemtype cost_mtrls[MTRLS_NUMBER];
   int i, okval = TRUE;
@@ -955,7 +955,7 @@ cvn_repair PARM_1(CVN_PTR, v1_ptr)
 
 /* VSTAT_OK -- Is the given caravan status okay? */
 static int
-vstat_ok PARM_2(int, new_stat, int, verbal)
+vstat_ok(int new_stat, int verbal)
 {
   int old_stat;
 
@@ -994,7 +994,7 @@ vstat_ok PARM_2(int, new_stat, int, verbal)
 
 /* VSPEED_OK -- Is the given caravan speed possible for the unit? */
 static int
-vspeed_ok PARM_2(int, new_speed, int, verbal)
+vspeed_ok(int new_speed, int verbal)
 {
   /* check the navy */
   if (cvn_ptr == NULL) {
@@ -1029,7 +1029,7 @@ vspeed_ok PARM_2(int, new_speed, int, verbal)
 
 /* EXT_CVNINFO -- Provide extended information about the caravan */
 void
-ext_cvninfo PARM_1(CVN_PTR, v1_ptr)
+ext_cvninfo(CVN_PTR v1_ptr)
 {
   ITEM_STRUCT supt_cost;
   long lval;
@@ -1124,7 +1124,7 @@ ext_cvninfo PARM_1(CVN_PTR, v1_ptr)
 
 /* EXT_CVNCMD -- Perform an extended caravan operation */
 void
-ext_cvncmd PARM_1 (int, cvan)
+ext_cvncmd(int cvan)
 {
   CVN_PTR vhold_ptr, v2_ptr;
   int i, last_ch, x, y;
@@ -1182,7 +1182,7 @@ ext_cvncmd PARM_1 (int, cvan)
 	vunit_stat(i)) {
 
       /* check for overruns */
-      if (x + strlen(stat_info[i].input) > COLS - 8) {
+      if (x + (int) strlen(stat_info[i].input) > COLS - 8) {
 	addstr(",");
 	x = 1;
 	move(y++, x);

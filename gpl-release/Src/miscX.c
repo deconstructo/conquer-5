@@ -34,7 +34,7 @@
 
 /* STR_TEST -- This function is basically a casefolding strcmp */
 int
-str_test PARM_2(char *, s1, char *, s2)
+str_test(char *s1, char *s2)
 {
   int ch1, ch2;
 
@@ -48,7 +48,7 @@ str_test PARM_2(char *, s1, char *, s2)
 
 /* STR_NTEST -- This function is basically a casefolding strncmp */
 int
-str_ntest PARM_3(char *, s1, char *, s2, int, num)
+str_ntest(char *s1, char *s2, int num)
 {
   int ch1, ch2, count = 0;
 
@@ -66,7 +66,7 @@ long nrand_number;
 
 /* NRAND_SEED -- Set the storage value for the nrand_val() function */
 void
-nrand_seed PARM_0(void)
+nrand_seed(void)
 {
   int i, digit = 1;
 
@@ -82,7 +82,7 @@ nrand_seed PARM_0(void)
 
 /* NRAND_VAL -- Adjusted random value to gain the same results each time */
 long
-nrand_val PARM_2(long, limit, long, adj)
+nrand_val(long limit, long adj)
 {
   /* overflow here might be desired */
   return((nrand_number + adj) % limit);
@@ -90,7 +90,7 @@ nrand_val PARM_2(long, limit, long, adj)
 
 /* RAND_SEED -- Seed the random number generator */
 void
-rand_seed PARM_0(void)
+rand_seed(void)
 {
 #ifdef LRAND48
   srand48((long) time ((long *) 0));
@@ -106,7 +106,7 @@ rand_seed PARM_0(void)
 /* RAND_VAL -- This routine is used for generating a random number
                from 0 to N - 1.                                    */
 long
-rand_val PARM_1(int, limit)
+rand_val(int limit)
 {
 #ifdef LRAND48
   return(lrand48() % limit);
@@ -121,7 +121,7 @@ rand_val PARM_1(int, limit)
 
 /* MACH_TIME -- Return a pointer to a string containing the date */
 char *
-mach_time PARM_0(void)
+mach_time(void)
 {
   long timeval;
 
@@ -134,7 +134,7 @@ mach_time PARM_0(void)
 
 /* MARKOK -- Is the nation mark valid?  If so, return TRUE */
 int
-markok PARM_3( int, mark, int, racetype, int, showwhy )
+markok(int mark, int racetype, int showwhy)
 {
   NTN_PTR n1_ptr;
   register int i;
@@ -196,7 +196,7 @@ markok PARM_3( int, mark, int, racetype, int, showwhy )
 
 /* RAND_TGOOD -- Select a random tradegood of given class of > min value */
 int
-rand_tgood PARM_2(int, tg_class, int, minval)
+rand_tgood(int tg_class, int minval)
 {
   static int sum_rates = 0, num_elems = 0;
   static int old_class = -1, old_minval = 0;
@@ -223,7 +223,7 @@ rand_tgood PARM_2(int, tg_class, int, minval)
     /* count 'em up and lay 'em down */
     for (count = 0; count < tgoods_number; count++) {
       /* check it */
-      if ((tg_info[count].class == tg_class) &&
+      if (((int) tg_info[count].class == tg_class) &&
 	  (tg_info[count].value >= minval)) {
 	/* grab it */
 	tg_list[num_elems++] = count;
@@ -256,7 +256,7 @@ rand_tgood PARM_2(int, tg_class, int, minval)
 
 /* NUM_BITS_ON -- Return the number of active bits in the given long */
 int
-num_bits_on PARM_1(long, lng_list)
+num_bits_on(long lng_list)
 {
   int i, count = 0;
 
@@ -271,7 +271,7 @@ num_bits_on PARM_1(long, lng_list)
 
 /* HL_TARGETS -- Does the highlight method need a target value */
 int
-hl_targets PARM_1(int, style)
+hl_targets(int style)
 {
   switch (style) {
   case HI_MINDESG:
@@ -291,7 +291,7 @@ hl_targets PARM_1(int, style)
 
 /* GIVE_SPELLCASTERS -- Generate spell casters for each nation */
 void
-give_spellcasters PARM_0(void)
+give_spellcasters(void)
 {
   int count, chance = 50;
 

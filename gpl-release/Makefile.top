@@ -107,10 +107,10 @@ BUILD ?= release
 
 # Hardening that is safe on every supported platform.
 HARDEN_CFLAGS = -fstack-protector-strong -fPIE
-HARDEN_LDFLAGS = -pie
 ifneq ($(PLATFORM),macos)
-    # ELF platforms: full RELRO and non-executable stack
-    HARDEN_LDFLAGS += -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack
+    # ELF platforms: PIE, full RELRO and non-executable stack
+    # (macOS executables are always position independent)
+    HARDEN_LDFLAGS = -pie -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack
 endif
 
 ifeq ($(BUILD),release)

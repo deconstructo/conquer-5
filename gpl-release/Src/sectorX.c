@@ -40,12 +40,13 @@
 
 /* MAJDESG_COSTS -- Calculate the resource price to build a selection */
 ITEM_PTR
-majdesg_costs PARM_4(int, which, int, x, int, y, int, verbal)
+majdesg_costs(int which, int x, int y, int verbal)
 {
-  /*ARGSUSED*/
   ITEM_PTR cost_ptr = NULL;
   SCT_PTR sptr;
   int olddesg, mult, i, j;
+
+  UNUSED(verbal);
 
   /* input check */
   if (!XY_ONMAP(x, y) ||
@@ -88,7 +89,7 @@ majdesg_costs PARM_4(int, which, int, x, int, y, int, verbal)
 
 /* DGOK_OWNCHECK -- Looks for unowned land */
 static
-void dgok_owncheck PARM_2(int, x, int, y)
+void dgok_owncheck(int x, int y)
 {
   if (sct[x][y].altitude != ELE_WATER) {
     global_long++;
@@ -100,7 +101,7 @@ void dgok_owncheck PARM_2(int, x, int, y)
 
 /* DESG_OK -- Determine if the major designation is valid for the sector */
 int
-desg_ok PARM_4(int, x, int, y, int, dtype, int, verbal)
+desg_ok(int x, int y, int dtype, int verbal)
 {
   CITY_PTR c1_ptr = NULL;
   SCT_PTR sptr;
@@ -304,6 +305,7 @@ desg_ok PARM_4(int, x, int, y, int, dtype, int, verbal)
 	if (verbal) errormsg("The elevation prevents canal construction");
 	return(FALSE);
       }
+      FALLTHROUGH;
     default:
       if ((olddesg == MAJ_CITY) &&
 	  !minor_desg(sptr->designation, MIN_DEVASTATED)) {
@@ -356,7 +358,7 @@ desg_ok PARM_4(int, x, int, y, int, dtype, int, verbal)
 
 /* WATER_NEARBY -- Determine if water is in a sector */
 static void
-water_nearby PARM_2(int, x, int, y)
+water_nearby(int x, int y)
 {
   if (sct[x][y].altitude == ELE_WATER) {
     global_int = TRUE;
@@ -365,7 +367,7 @@ water_nearby PARM_2(int, x, int, y)
 
 /* CANAL_NEARBY -- Determine if a canal is in a nearby sector */
 static void
-canal_nearby PARM_2(int, x, int, y)
+canal_nearby(int x, int y)
 {
   if ((sct[x][y].owner == country) &&
       (major_desg(sct[x][y].designation) == MAJ_CANAL)) {
@@ -375,7 +377,7 @@ canal_nearby PARM_2(int, x, int, y)
 
 /* MINDESG_COSTS -- Compute the cost for the minor designation */
 ITEM_PTR
-mindesg_costs PARM_4(int, which, int, x, int, y, int, verbal)
+mindesg_costs(int which, int x, int y, int verbal)
 {
   ITEM_PTR cost_ptr = NULL;
   SCT_PTR sptr;
@@ -478,11 +480,11 @@ mindesg_costs PARM_4(int, which, int, x, int, y, int, verbal)
 
 /* MINDESG_OK -- Check if a minor designation is valid for a sector */
 int
-mindesg_ok PARM_4(int, x, int, y, int, mdtype, int, verbal)
+mindesg_ok(int x, int y, int mdtype, int verbal)
 {
   CITY_PTR c1_ptr;
   SCT_PTR sptr;
-  int i, closed_harbor = FALSE, majdesg, value, is_sieged = FALSE;
+  int i, majdesg, value, is_sieged = FALSE;
 
   /* check the input */
   if (!XY_ONMAP(x, y)) {
@@ -533,7 +535,6 @@ mindesg_ok PARM_4(int, x, int, y, int, mdtype, int, verbal)
       global_int = FALSE;
       map_loop(x, y, 1, water_nearby);
       if (global_int == FALSE) {
-	closed_harbor = TRUE;
 	map_loop(x, y, 1, canal_nearby);
 	if (global_int == FALSE) {
 	  if (verbal) errormsg("A harbor needs access to water");
@@ -623,7 +624,7 @@ mindesg_ok PARM_4(int, x, int, y, int, mdtype, int, verbal)
 
 /* FR_ACCUME -- accumulation routine */
 static ITEM_PTR
-fr_accume PARM_4(ITEM_PTR, i_ptr, itemtype *, stash_ptr, int, xloc, int, yloc)
+fr_accume(ITEM_PTR i_ptr, itemtype *stash_ptr, int xloc, int yloc)
 {
   int i;
 
@@ -658,7 +659,7 @@ fr_accume PARM_4(ITEM_PTR, i_ptr, itemtype *, stash_ptr, int, xloc, int, yloc)
 
 /* FIND_RESOURCES -- Build an item_struct holding all nearby resources */
 ITEM_PTR
-find_resources PARM_3(int, xloc, int, yloc, int, insect_only)
+find_resources(int xloc, int yloc, int insect_only)
 {
   int range, check_val;
   CITY_PTR c1_ptr;
@@ -770,8 +771,7 @@ find_resources PARM_3(int, xloc, int, yloc, int, insect_only)
 
 /* TR_CONSUME -- Perform the syphoning off of materials */
 static void
-tr_consume PARM_3(itemtype *, need_ptr, itemtype *, stash_ptr,
-		  itemtype *, extra_ptr)
+tr_consume(itemtype *need_ptr, itemtype *stash_ptr, itemtype *extra_ptr)
 {
   double tvalue;
   int i;
@@ -824,7 +824,7 @@ tr_consume PARM_3(itemtype *, need_ptr, itemtype *, stash_ptr,
 
 /* TAKE_RESOURCES -- Remove resources from neighoring areas */
 int
-take_resources PARM_4(int, xloc, int, yloc, ITEM_PTR, take_ptr, int, insect)
+take_resources(int xloc, int yloc, ITEM_PTR take_ptr, int insect)
 {
   CITY_PTR c1_ptr;
   NAVY_PTR n1_ptr;
@@ -951,7 +951,7 @@ take_resources PARM_4(int, xloc, int, yloc, ITEM_PTR, take_ptr, int, insect)
 
 /* SEND_RESOURCES -- Redistribute materials to nearby supply centers */
 int
-send_resources PARM_4(int, xloc, int, yloc, ITEM_PTR, give_ptr, int, insect)
+send_resources(int xloc, int yloc, ITEM_PTR give_ptr, int insect)
 {
   CITY_PTR c1_ptr;
   int check_val, range;
@@ -1008,7 +1008,7 @@ send_resources PARM_4(int, xloc, int, yloc, ITEM_PTR, give_ptr, int, insect)
 
 /* FORT_VAL -- Compute the fortification value of a sector */
 int
-fort_val PARM_2(int, x, int, y)
+fort_val(int x, int y)
 {
   int sown, value = 0;
   NTN_PTR targ_nptr;
@@ -1059,7 +1059,7 @@ fort_val PARM_2(int, x, int, y)
 
 /* DEFENSE_VAL -- Compute the defensive value for a sector */
 int
-defense_val PARM_2(int, x, int, y)
+defense_val(int x, int y)
 {
   int value = 0;
 
@@ -1107,7 +1107,7 @@ defense_val PARM_2(int, x, int, y)
 
 /* GETMETAL -- Assign a metal value to a given sector */
 void
-getmetal PARM_1(SCT_PTR, sptr)
+getmetal(SCT_PTR sptr)
 {
   int tgoodnum, rand1, rand2;
 
@@ -1134,7 +1134,7 @@ getmetal PARM_1(SCT_PTR, sptr)
 
 /* GETJEWEL -- Assign value and type to a sector's jewels */
 void
-getjewel PARM_1(SCT_PTR, sptr)
+getjewel(SCT_PTR sptr)
 {
   int tgoodnum, rand1, rand2;
 
@@ -1161,7 +1161,7 @@ getjewel PARM_1(SCT_PTR, sptr)
 
 /* GETSPELL -- Assign magic spell enchantment sectors */
 void
-getspell PARM_1( SCT_PTR, sptr )
+getspell(SCT_PTR sptr)
 {
   int tgoodnum;
   int rand1, rand2;
@@ -1189,7 +1189,7 @@ getspell PARM_1( SCT_PTR, sptr )
 
 /* TG_OK -- TRUE if a trade good can be seen by the given nation */
 int
-tg_ok PARM_2( SCT_PTR, sptr, int, nation )
+tg_ok(SCT_PTR sptr, int nation)
 {
   NTN_PTR n1_ptr;
   int mdesg, tdesg;
@@ -1235,7 +1235,7 @@ tg_ok PARM_2( SCT_PTR, sptr, int, nation )
 
 /* TOFOOD -- Compute the food value of a sector */
 int
-tofood PARM_2(SCT_PTR, sptr, int, cntry)
+tofood(SCT_PTR sptr, int cntry)
 {
   NTN_PTR n1_ptr;
   int foodvalue;
@@ -1287,7 +1287,7 @@ tofood PARM_2(SCT_PTR, sptr, int, cntry)
 
 /* TOWOOD -- Compute the lumber value of a sector */
 int
-towood PARM_2(SCT_PTR, sptr, int, cntry)
+towood(SCT_PTR sptr, int cntry)
 {
   NTN_PTR n1_ptr;
   int woodvalue;
@@ -1322,7 +1322,7 @@ towood PARM_2(SCT_PTR, sptr, int, cntry)
 
 /* IS_HABITABLE -- Determine if a sector can be lived in */
 int
-is_habitable PARM_2( int, x, int, y )
+is_habitable(int x, int y)
 {
   int tval;
 
@@ -1351,7 +1351,7 @@ is_habitable PARM_2( int, x, int, y )
 
 /* JEWEL_VALUE -- Return the value of the jewels in the sector */
 int
-jewel_value PARM_1(SCT_PTR, sptr)
+jewel_value(SCT_PTR sptr)
 {
   int hold;
 
@@ -1366,7 +1366,7 @@ jewel_value PARM_1(SCT_PTR, sptr)
 
 /* MAGIC_VALUE -- Return the value of the spells in the sector */
 int
-magic_value PARM_1(SCT_PTR, sptr)
+magic_value(SCT_PTR sptr)
 {
   int hold;
 
@@ -1381,7 +1381,7 @@ magic_value PARM_1(SCT_PTR, sptr)
 
 /* METAL_VALUE -- Return the value of the metals in the sector */
 int
-metal_value PARM_1(SCT_PTR, sptr)
+metal_value(SCT_PTR sptr)
 {
   int hold;
 
@@ -1396,7 +1396,7 @@ metal_value PARM_1(SCT_PTR, sptr)
 
 /* SECTOR_PRODUCE -- Calculate all of the production ability */
 void
-sector_produce PARM_3(int, xloc, int, yloc, SHEET_PTR, out_ptr)
+sector_produce(int xloc, int yloc, SHEET_PTR out_ptr)
 {
   long prod_amount, workpop;
   int dtype, pval, count, dcval = 0;
@@ -1515,7 +1515,7 @@ sector_produce PARM_3(int, xloc, int, yloc, SHEET_PTR, out_ptr)
 
 /* SECTOR_CONSUME -- Calculate all of the sector needs */
 void
-sector_consume PARM_3(int, xloc, int, yloc, SHEET_PTR, out_ptr)
+sector_consume(int xloc, int yloc, SHEET_PTR out_ptr)
 {
   int count, i;
   int dtype, pval;
@@ -1582,7 +1582,7 @@ sector_consume PARM_3(int, xloc, int, yloc, SHEET_PTR, out_ptr)
 
 /* SCT_COST_ADJUST -- Adjustment due to what is in the sector */
 void
-sct_cost_adjust PARM_3(int, type, SCT_PTR, s1_ptr, itemtype *, expenses)
+sct_cost_adjust(int type, SCT_PTR s1_ptr, itemtype *expenses)
 {
   /* check owner */
   if ((s1_ptr == NULL) ||
@@ -1618,7 +1618,7 @@ sct_cost_adjust PARM_3(int, type, SCT_PTR, s1_ptr, itemtype *, expenses)
 
 /* S_USELEVEL -- Usage level of the sector within it's discipline */
 int
-s_uselevel PARM_1(SCT_PTR, s1_ptr)
+s_uselevel(SCT_PTR s1_ptr)
 {
   /* check for null value */
   if (tofood(s1_ptr, country) == 0) return(0);
@@ -1674,7 +1674,7 @@ s_uselevel PARM_1(SCT_PTR, s1_ptr)
 
 /* EXPOSURE_VALUE -- The amount of exposure troops face in a sector */
 int
-exposure_value PARM_2(NTN_PTR, n1_ptr, SCT_PTR, s1_ptr)
+exposure_value(NTN_PTR n1_ptr, SCT_PTR s1_ptr)
 {
   int hold = 0, vegval, eleval;
 
@@ -1759,7 +1759,7 @@ exposure_value PARM_2(NTN_PTR, n1_ptr, SCT_PTR, s1_ptr)
 
 /* DISTORT_VISION -- Distort numerical values based on vision of a sector */
 long
-distort_vision PARM_4(int, xval, int, yval, long, trueval, long, distval)
+distort_vision(int xval, int yval, long trueval, long distval)
 {
   int sown, distortion = 25;
   long lval = trueval;
@@ -1809,7 +1809,7 @@ distort_vision PARM_4(int, xval, int, yval, long, trueval, long, distval)
 
 /* RAND_SECTOR -- Set the global int and global longs to a random locale */
 void
-rand_sector PARM_5(int, x, int, y, int, range, int, nowater, int, visionrand)
+rand_sector(int x, int y, int range, int nowater, int visionrand)
 {
   int count = 0, newx, newy;
 

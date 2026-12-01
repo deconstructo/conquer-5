@@ -35,7 +35,7 @@
 
 /* SEND_KEYS -- Send to FILE* keybindings that differ, with identifier */
 static void
-send_keys PARM_3(FILE *, fp, KEYSYS_STRUCT, key_info, KLIST_PTR, klist_p)
+send_keys(FILE *fp, KEYSYS_STRUCT key_info, KLIST_PTR klist_p)
 {
   int count, max_kb;
   PARSE_PTR parse_ptr;
@@ -106,7 +106,7 @@ send_keys PARM_3(FILE *, fp, KEYSYS_STRUCT, key_info, KLIST_PTR, klist_p)
 
 /* TARGET_STR -- Conversion routine to send string from target */
 static char *
-target_str PARM_2(int, hstyle, int, value)
+target_str(int hstyle, int value)
 {
   static char output_str[LINELTH];
 
@@ -163,7 +163,7 @@ target_str PARM_2(int, hstyle, int, value)
 
 /* SEND_DISPLAY -- Create the output of all of the display settings */
 static void
-send_display PARM_1(FILE *, fp)
+send_display(FILE *fp)
 {
   DMODE_PTR travel_dmode;
   char fnd_mode[DMODE_NUMBER];
@@ -287,7 +287,7 @@ send_display PARM_1(FILE *, fp)
 
 /* ALLKEYS_INIT -- Initialize all of the key bindings at once */
 void
-allkeys_init PARM_0(void)
+allkeys_init(void)
 {
   align_global_keys();
   align_move_keys();
@@ -300,7 +300,7 @@ allkeys_init PARM_0(void)
 
 /* ALLKEYS_CHECK -- Check all of the key bindings at once */
 int
-allkeys_check PARM_0(void)
+allkeys_check(void)
 {
   int hold;
 
@@ -318,7 +318,7 @@ allkeys_check PARM_0(void)
 
 /* WRITE_KEYBINDS -- Write out the keybindings to the customization file */
 static void
-write_keybinds PARM_1(FILE *, fp)
+write_keybinds(FILE *fp)
 {
   /* call each of the key binding functions */
   fprintf(fp, "#\n# key binding information (if any)\n");
@@ -333,7 +333,7 @@ write_keybinds PARM_1(FILE *, fp)
 
 /* WRITE_CUSTOM -- This function writes out the list of currently options */
 int
-write_custom PARM_1(char *, fname)
+write_custom(char *fname)
 {
   FILE *cust_fp;
   int count;

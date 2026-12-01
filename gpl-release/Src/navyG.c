@@ -38,7 +38,7 @@
 
 /* CHANGE_NSPEED -- Adjust the movement rate of a navy unit */
 static void
-change_nspeed PARM_2(NAVY_PTR, n1_ptr, int, new_speed)
+change_nspeed(NAVY_PTR n1_ptr, int new_speed)
 {
   /* get the navy */
   if (n1_ptr == NULL) {
@@ -64,7 +64,7 @@ change_nspeed PARM_2(NAVY_PTR, n1_ptr, int, new_speed)
 
 /* DISB_NAVY -- Get rid of a naval unit */
 void
-disb_navy PARM_1 (NAVY_PTR, n1_ptr)
+disb_navy(NAVY_PTR n1_ptr)
 {
   ITEM_STRUCT supply_items;
   NAVY_PTR nhold_ptr = navy_ptr;
@@ -165,7 +165,7 @@ disb_navy PARM_1 (NAVY_PTR, n1_ptr)
 
 /* COMB_NAVIES -- Merge the second navy into the first */
 static void
-comb_navies PARM_2 (NAVY_PTR, n1_ptr, NAVY_PTR, n2_ptr)
+comb_navies(NAVY_PTR n1_ptr, NAVY_PTR n2_ptr)
 {
   long lvalue;
   int stat1, stat2;
@@ -344,7 +344,7 @@ comb_navies PARM_2 (NAVY_PTR, n1_ptr, NAVY_PTR, n2_ptr)
 
 /* CHANGE_NAVYSTATUS -- Adjust the status of a navy unit */
 static void
-change_nstatus PARM_2(NAVY_PTR, n1_ptr, int, new_stat)
+change_nstatus(NAVY_PTR n1_ptr, int new_stat)
 {
   /* get the navy */
   if (n1_ptr == NULL) {
@@ -367,7 +367,7 @@ change_nstatus PARM_2(NAVY_PTR, n1_ptr, int, new_stat)
 
 /* SPLIT_NAVY -- Create a new naval unit with the ships specified */
 static void
-split_navy PARM_1(NAVY_PTR, n1_ptr)
+split_navy(NAVY_PTR n1_ptr)
 {
   int i, j, k, maxval = 0, number, was_asked = FALSE;
   int new_ships[NSHP_NUMBER];
@@ -515,7 +515,7 @@ split_navy PARM_1(NAVY_PTR, n1_ptr)
 
 /* SEPARATE_NAVY -- Separate out a specified ship class from the fleet */
 static void
-separate_navy PARM_1(NAVY_PTR, n1_ptr)
+separate_navy(NAVY_PTR n1_ptr)
 {
   int i, info[NSHP_NUMBER], type, count;
   char qstr[LINELTH];
@@ -667,7 +667,7 @@ separate_navy PARM_1(NAVY_PTR, n1_ptr)
 
 /* SUPPLY_NAVY -- Attempt to set the supply value of a navy unit */
 int
-supply_navy PARM_3(NAVY_PTR, n1_ptr, int, level, int, doquery)
+supply_navy(NAVY_PTR n1_ptr, int level, int doquery)
 {
   NAVY_PTR nhold_ptr = navy_ptr;
   ITEM_PTR itest_ptr;
@@ -828,7 +828,7 @@ supply_navy PARM_3(NAVY_PTR, n1_ptr, int, level, int, doquery)
 
 /* NAVY_REPAIR -- Attempt to repair a navy */
 void
-navy_repair PARM_1(NAVY_PTR, n1_ptr)
+navy_repair(NAVY_PTR n1_ptr)
 {
   itemtype cost_mtrls[MTRLS_NUMBER];
   int i, okval = TRUE;
@@ -917,7 +917,7 @@ navy_repair PARM_1(NAVY_PTR, n1_ptr)
 
 /* NSTAT_OK -- Is the naval status okay? */
 static int
-nstat_ok PARM_2(int, new_stat, int, verbal)
+nstat_ok(int new_stat, int verbal)
 {
   int old_stat;
 
@@ -956,7 +956,7 @@ nstat_ok PARM_2(int, new_stat, int, verbal)
 
 /* NSPEED_OK -- Is the given navy speed possible for the unit */
 static int
-nspeed_ok PARM_2(int, new_speed, int, verbal)
+nspeed_ok(int new_speed, int verbal)
 {
   /* check the navy */
   if (navy_ptr == NULL) {
@@ -991,7 +991,7 @@ nspeed_ok PARM_2(int, new_speed, int, verbal)
 
 /* EXT_NAVYINFO -- Provide extended information about the naval fleet */
 void
-ext_navyinfo PARM_1(NAVY_PTR, n1_ptr)
+ext_navyinfo(NAVY_PTR n1_ptr)
 {
   ITEM_STRUCT supt_cost;
   long lval;
@@ -1103,7 +1103,7 @@ ext_navyinfo PARM_1(NAVY_PTR, n1_ptr)
 
 /* EXT_NAVYCMD -- Perform an extended navy operation */
 void
-ext_navycmd PARM_1 (int, navie)
+ext_navycmd(int navie)
 {
   NAVY_PTR nhold_ptr, n2_ptr;
   int i, x, y, last_ch, need_repairs = FALSE;
@@ -1168,7 +1168,7 @@ ext_navycmd PARM_1 (int, navie)
 	nunit_stat(i)) {
 
       /* check for overruns */
-      if (x + strlen(stat_info[i].input) > COLS - 8) {
+      if (x + (int) strlen(stat_info[i].input) > COLS - 8) {
 	addstr(",");
 	x = 1;
 	move(y++, x);
@@ -1384,7 +1384,7 @@ ext_navycmd PARM_1 (int, navie)
 
 /* NAVY_TRANSPORT -- Load/Unload the given naval unit */
 void
-navy_transport PARM_1(NAVY_PTR, n1_ptr)
+navy_transport(NAVY_PTR n1_ptr)
 {
   NAVY_PTR n2_ptr;
   CITY_PTR c2_ptr;

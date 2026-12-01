@@ -27,7 +27,7 @@ va_dcl
 }
 
 void
-getlogon PARM_1 (int, user)
+getlogon(int user)
 {
   char temp[13];
   char *temp2;
@@ -41,7 +41,7 @@ getlogon PARM_1 (int, user)
 }
 
 char *
-getpass PARM_1(char *, prompt)
+getpass(char *prompt)
 {
   static unsigned char buffer[PASSLTH + 1];
 
